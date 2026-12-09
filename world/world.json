@@ -1,0 +1,11537 @@
+{
+ "seed": 94,
+ "start": "R0",
+ "ladder": [
+  "dash",
+  "wall",
+  "doublejump",
+  "shadowdash",
+  "dive",
+  "swim",
+  "longdash",
+  "light"
+ ],
+ "abilityAt": {
+  "dash": "R28",
+  "wall": "R45",
+  "doublejump": "R109",
+  "shadowdash": "R121",
+  "light": "R46",
+  "dive": "R107",
+  "longdash": "R85",
+  "swim": "R135"
+ },
+ "tiers": [
+  [
+   "tutorial-pass",
+   "surface-town",
+   "hub-caverns"
+  ],
+  [
+   "overgrown-garden",
+   "fungal-caves",
+   "mist-canyon"
+  ],
+  [
+   "rain-city",
+   "flooded-sewers",
+   "crystal-mines"
+  ],
+  [
+   "dark-nest",
+   "ash-edge"
+  ],
+  [
+   "abyss",
+   "trap-palace"
+  ]
+ ],
+ "rooms": [
+  {
+   "id": "R0",
+   "biome": "tutorial-pass",
+   "tier": 0,
+   "x": 0,
+   "y": 0,
+   "w": 200,
+   "h": 80,
+   "links": [
+    {
+     "a": "R0",
+     "b": "R1",
+     "kind": "open",
+     "gateA": "g0",
+     "gateB": "g1"
+    },
+    {
+     "a": "R0",
+     "b": "R3",
+     "kind": "biome",
+     "gateA": "g2",
+     "gateB": "g3"
+    },
+    {
+     "a": "R0",
+     "b": "R48",
+     "kind": "biome",
+     "gateA": "g4",
+     "gateB": "g5"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g0",
+     "side": "T",
+     "pos": 189,
+     "to": "R1",
+     "entry": "g1"
+    },
+    {
+     "id": "g2",
+     "side": "T",
+     "pos": 55,
+     "to": "R3",
+     "entry": "g3"
+    },
+    {
+     "id": "g4",
+     "side": "B",
+     "pos": 134,
+     "to": "R48",
+     "entry": "g5",
+     "lock": "dash"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "intake"
+  },
+  {
+   "id": "R1",
+   "biome": "surface-town",
+   "tier": 0,
+   "x": 125,
+   "y": 80,
+   "w": 115,
+   "h": 70,
+   "links": [
+    {
+     "a": "R0",
+     "b": "R1",
+     "kind": "open",
+     "gateA": "g0",
+     "gateB": "g1"
+    },
+    {
+     "a": "R1",
+     "b": "R2",
+     "kind": "open",
+     "gateA": "g6",
+     "gateB": "g7"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g1",
+     "side": "B",
+     "pos": 64,
+     "to": "R0",
+     "entry": "g0"
+    },
+    {
+     "id": "g6",
+     "side": "L",
+     "pos": 22,
+     "to": "R2",
+     "entry": "g7"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "relay-town"
+  },
+  {
+   "id": "R2",
+   "biome": "surface-town",
+   "tier": 0,
+   "x": 65,
+   "y": 100,
+   "w": 60,
+   "h": 40,
+   "links": [
+    {
+     "a": "R1",
+     "b": "R2",
+     "kind": "open",
+     "gateA": "g6",
+     "gateB": "g7"
+    },
+    {
+     "a": "R2",
+     "b": "R3",
+     "kind": "open",
+     "gateA": "g8",
+     "gateB": "g9"
+    },
+    {
+     "a": "R2",
+     "b": "R4",
+     "kind": "open",
+     "gateA": "g10",
+     "gateB": "g11"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g7",
+     "side": "R",
+     "pos": 2,
+     "to": "R1",
+     "entry": "g6"
+    },
+    {
+     "id": "g8",
+     "side": "L",
+     "pos": 7,
+     "to": "R3",
+     "entry": "g9"
+    },
+    {
+     "id": "g10",
+     "side": "L",
+     "pos": 31,
+     "to": "R4",
+     "entry": "g11"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": true
+   },
+   "zone": "relay-town"
+  },
+  {
+   "id": "R3",
+   "biome": "surface-town",
+   "tier": 0,
+   "x": 15,
+   "y": 80,
+   "w": 50,
+   "h": 35,
+   "links": [
+    {
+     "a": "R2",
+     "b": "R3",
+     "kind": "open",
+     "gateA": "g8",
+     "gateB": "g9"
+    },
+    {
+     "a": "R0",
+     "b": "R3",
+     "kind": "biome",
+     "gateA": "g2",
+     "gateB": "g3"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g3",
+     "side": "B",
+     "pos": 40,
+     "to": "R0",
+     "entry": "g2"
+    },
+    {
+     "id": "g9",
+     "side": "R",
+     "pos": 27,
+     "to": "R2",
+     "entry": "g8"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "relay-town"
+  },
+  {
+   "id": "R4",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -50,
+   "y": 120,
+   "w": 115,
+   "h": 25,
+   "links": [
+    {
+     "a": "R2",
+     "b": "R4",
+     "kind": "open",
+     "gateA": "g10",
+     "gateB": "g11"
+    },
+    {
+     "a": "R4",
+     "b": "R5",
+     "kind": "open",
+     "gateA": "g12",
+     "gateB": "g13"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g11",
+     "side": "R",
+     "pos": 11,
+     "to": "R2",
+     "entry": "g10"
+    },
+    {
+     "id": "g12",
+     "side": "L",
+     "pos": 5,
+     "to": "R5",
+     "entry": "g13"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R5",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -125,
+   "y": 110,
+   "w": 75,
+   "h": 30,
+   "links": [
+    {
+     "a": "R4",
+     "b": "R5",
+     "kind": "open",
+     "gateA": "g12",
+     "gateB": "g13"
+    },
+    {
+     "a": "R5",
+     "b": "R6",
+     "kind": "open",
+     "gateA": "g14",
+     "gateB": "g15"
+    },
+    {
+     "a": "R5",
+     "b": "R12",
+     "kind": "open",
+     "gateA": "g16",
+     "gateB": "g17"
+    },
+    {
+     "a": "R5",
+     "b": "R15",
+     "kind": "shortcut",
+     "gateA": "g18",
+     "gateB": "g19"
+    },
+    {
+     "a": "R5",
+     "b": "R16",
+     "kind": "shortcut",
+     "gateA": "g20",
+     "gateB": "g21"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g13",
+     "side": "R",
+     "pos": 15,
+     "to": "R4",
+     "entry": "g12"
+    },
+    {
+     "id": "g14",
+     "side": "T",
+     "pos": 12,
+     "to": "R6",
+     "entry": "g15"
+    },
+    {
+     "id": "g16",
+     "side": "L",
+     "pos": 5,
+     "to": "R12",
+     "entry": "g17"
+    },
+    {
+     "id": "g18",
+     "side": "B",
+     "pos": 55,
+     "to": "R15",
+     "entry": "g19",
+     "lock": "lever"
+    },
+    {
+     "id": "g20",
+     "side": "T",
+     "pos": 39,
+     "to": "R16",
+     "entry": "g21",
+     "lock": "lever"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R6",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -170,
+   "y": 140,
+   "w": 80,
+   "h": 30,
+   "links": [
+    {
+     "a": "R5",
+     "b": "R6",
+     "kind": "open",
+     "gateA": "g14",
+     "gateB": "g15"
+    },
+    {
+     "a": "R6",
+     "b": "R7",
+     "kind": "open",
+     "gateA": "g22",
+     "gateB": "g23"
+    },
+    {
+     "a": "R6",
+     "b": "R16",
+     "kind": "open",
+     "gateA": "g24",
+     "gateB": "g25"
+    },
+    {
+     "a": "R6",
+     "b": "R11",
+     "kind": "shortcut",
+     "gateA": "g26",
+     "gateB": "g27"
+    },
+    {
+     "a": "R6",
+     "b": "R163",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g15",
+     "side": "B",
+     "pos": 57,
+     "to": "R5",
+     "entry": "g14"
+    },
+    {
+     "id": "g22",
+     "side": "T",
+     "pos": 66,
+     "to": "R7",
+     "entry": "g23"
+    },
+    {
+     "id": "g24",
+     "side": "R",
+     "pos": 20,
+     "to": "R16",
+     "entry": "g25"
+    },
+    {
+     "id": "g26",
+     "side": "L",
+     "pos": 20,
+     "to": "R11",
+     "entry": "g27",
+     "lock": "lever"
+    },
+    {
+     "id": "g374",
+     "side": "D",
+     "pos": 43,
+     "to": "R163",
+     "entry": "g375"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R7",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -150,
+   "y": 170,
+   "w": 80,
+   "h": 45,
+   "links": [
+    {
+     "a": "R6",
+     "b": "R7",
+     "kind": "open",
+     "gateA": "g22",
+     "gateB": "g23"
+    },
+    {
+     "a": "R7",
+     "b": "R8",
+     "kind": "open",
+     "gateA": "g28",
+     "gateB": "g29"
+    },
+    {
+     "a": "R7",
+     "b": "R17",
+     "kind": "shortcut",
+     "gateA": "g30",
+     "gateB": "g31"
+    },
+    {
+     "a": "R7",
+     "b": "R16",
+     "kind": "shortcut",
+     "gateA": "g32",
+     "gateB": "g33"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g23",
+     "side": "B",
+     "pos": 46,
+     "to": "R6",
+     "entry": "g22"
+    },
+    {
+     "id": "g28",
+     "side": "L",
+     "pos": 27,
+     "to": "R8",
+     "entry": "g29"
+    },
+    {
+     "id": "g30",
+     "side": "R",
+     "pos": 14,
+     "to": "R17",
+     "entry": "g31",
+     "lock": "lever"
+    },
+    {
+     "id": "g32",
+     "side": "B",
+     "pos": 71,
+     "to": "R16",
+     "entry": "g33",
+     "lock": "lever"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R8",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -195,
+   "y": 190,
+   "w": 45,
+   "h": 40,
+   "links": [
+    {
+     "a": "R7",
+     "b": "R8",
+     "kind": "open",
+     "gateA": "g28",
+     "gateB": "g29"
+    },
+    {
+     "a": "R8",
+     "b": "R9",
+     "kind": "open",
+     "gateA": "g34",
+     "gateB": "g35"
+    },
+    {
+     "a": "R8",
+     "b": "R10",
+     "kind": "open",
+     "gateA": "g36",
+     "gateB": "g37"
+    },
+    {
+     "a": "R8",
+     "b": "R11",
+     "kind": "open",
+     "gateA": "g38",
+     "gateB": "g39"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g29",
+     "side": "R",
+     "pos": 7,
+     "to": "R7",
+     "entry": "g28"
+    },
+    {
+     "id": "g34",
+     "side": "L",
+     "pos": 21,
+     "to": "R9",
+     "entry": "g35"
+    },
+    {
+     "id": "g36",
+     "side": "T",
+     "pos": 3,
+     "to": "R10",
+     "entry": "g37"
+    },
+    {
+     "id": "g38",
+     "side": "B",
+     "pos": 12,
+     "to": "R11",
+     "entry": "g39"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R9",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -275,
+   "y": 195,
+   "w": 80,
+   "h": 25,
+   "links": [
+    {
+     "a": "R8",
+     "b": "R9",
+     "kind": "open",
+     "gateA": "g34",
+     "gateB": "g35"
+    },
+    {
+     "a": "R9",
+     "b": "R18",
+     "kind": "open",
+     "gateA": "g40",
+     "gateB": "g41"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g35",
+     "side": "R",
+     "pos": 16,
+     "to": "R8",
+     "entry": "g34"
+    },
+    {
+     "id": "g40",
+     "side": "L",
+     "pos": 2,
+     "to": "R18",
+     "entry": "g41"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R10",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -225,
+   "y": 230,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R8",
+     "b": "R10",
+     "kind": "open",
+     "gateA": "g36",
+     "gateB": "g37"
+    },
+    {
+     "a": "R10",
+     "b": "R24",
+     "kind": "open",
+     "gateA": "g42",
+     "gateB": "g43"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g37",
+     "side": "B",
+     "pos": 33,
+     "to": "R8",
+     "entry": "g36"
+    },
+    {
+     "id": "g42",
+     "side": "L",
+     "pos": 11,
+     "to": "R24",
+     "entry": "g43"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R11",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -250,
+   "y": 125,
+   "w": 80,
+   "h": 65,
+   "links": [
+    {
+     "a": "R8",
+     "b": "R11",
+     "kind": "open",
+     "gateA": "g38",
+     "gateB": "g39"
+    },
+    {
+     "a": "R11",
+     "b": "R12",
+     "kind": "shortcut",
+     "gateA": "g44",
+     "gateB": "g45"
+    },
+    {
+     "a": "R6",
+     "b": "R11",
+     "kind": "shortcut",
+     "gateA": "g26",
+     "gateB": "g27"
+    },
+    {
+     "a": "R11",
+     "b": "R166",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g27",
+     "side": "R",
+     "pos": 35,
+     "to": "R6",
+     "entry": "g26",
+     "oneWayOpen": true
+    },
+    {
+     "id": "g39",
+     "side": "T",
+     "pos": 67,
+     "to": "R8",
+     "entry": "g38"
+    },
+    {
+     "id": "g44",
+     "side": "B",
+     "pos": 51,
+     "to": "R12",
+     "entry": "g45",
+     "lock": "lever"
+    },
+    {
+     "id": "g380",
+     "side": "D",
+     "pos": 58,
+     "to": "R166",
+     "entry": "g381"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R12",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -210,
+   "y": 100,
+   "w": 85,
+   "h": 25,
+   "links": [
+    {
+     "a": "R5",
+     "b": "R12",
+     "kind": "open",
+     "gateA": "g16",
+     "gateB": "g17"
+    },
+    {
+     "a": "R12",
+     "b": "R13",
+     "kind": "open",
+     "gateA": "g46",
+     "gateB": "g47"
+    },
+    {
+     "a": "R12",
+     "b": "R14",
+     "kind": "open",
+     "gateA": "g48",
+     "gateB": "g49"
+    },
+    {
+     "a": "R11",
+     "b": "R12",
+     "kind": "shortcut",
+     "gateA": "g44",
+     "gateB": "g45"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g17",
+     "side": "R",
+     "pos": 15,
+     "to": "R5",
+     "entry": "g16"
+    },
+    {
+     "id": "g45",
+     "side": "T",
+     "pos": 11,
+     "to": "R11",
+     "entry": "g44",
+     "oneWayOpen": true
+    },
+    {
+     "id": "g46",
+     "side": "B",
+     "pos": 30,
+     "to": "R13",
+     "entry": "g47"
+    },
+    {
+     "id": "g48",
+     "side": "B",
+     "pos": 66,
+     "to": "R14",
+     "entry": "g49"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R13",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -240,
+   "y": 40,
+   "w": 80,
+   "h": 60,
+   "links": [
+    {
+     "a": "R12",
+     "b": "R13",
+     "kind": "open",
+     "gateA": "g46",
+     "gateB": "g47"
+    },
+    {
+     "a": "R13",
+     "b": "R30",
+     "kind": "biome",
+     "gateA": "g50",
+     "gateB": "g51"
+    },
+    {
+     "a": "R13",
+     "b": "R162",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g47",
+     "side": "T",
+     "pos": 60,
+     "to": "R12",
+     "entry": "g46"
+    },
+    {
+     "id": "g50",
+     "side": "R",
+     "pos": 5,
+     "to": "R30",
+     "entry": "g51",
+     "lock": "dash"
+    },
+    {
+     "id": "g372",
+     "side": "D",
+     "pos": 46,
+     "to": "R162",
+     "entry": "g373"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": true,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R14",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -155,
+   "y": 70,
+   "w": 45,
+   "h": 30,
+   "links": [
+    {
+     "a": "R12",
+     "b": "R14",
+     "kind": "open",
+     "gateA": "g48",
+     "gateB": "g49"
+    },
+    {
+     "a": "R14",
+     "b": "R15",
+     "kind": "open",
+     "gateA": "g52",
+     "gateB": "g53"
+    },
+    {
+     "a": "R14",
+     "b": "R30",
+     "kind": "biome",
+     "gateA": "g54",
+     "gateB": "g55"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g49",
+     "side": "T",
+     "pos": 11,
+     "to": "R12",
+     "entry": "g48"
+    },
+    {
+     "id": "g52",
+     "side": "R",
+     "pos": 16,
+     "to": "R15",
+     "entry": "g53"
+    },
+    {
+     "id": "g54",
+     "side": "B",
+     "pos": 13,
+     "to": "R30",
+     "entry": "g55",
+     "lock": "dash"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R15",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -110,
+   "y": 45,
+   "w": 110,
+   "h": 65,
+   "links": [
+    {
+     "a": "R14",
+     "b": "R15",
+     "kind": "open",
+     "gateA": "g52",
+     "gateB": "g53"
+    },
+    {
+     "a": "R5",
+     "b": "R15",
+     "kind": "shortcut",
+     "gateA": "g18",
+     "gateB": "g19"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g19",
+     "side": "T",
+     "pos": 40,
+     "to": "R5",
+     "entry": "g18",
+     "oneWayOpen": true
+    },
+    {
+     "id": "g53",
+     "side": "L",
+     "pos": 41,
+     "to": "R14",
+     "entry": "g52"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R16",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -90,
+   "y": 140,
+   "w": 40,
+   "h": 30,
+   "links": [
+    {
+     "a": "R6",
+     "b": "R16",
+     "kind": "open",
+     "gateA": "g24",
+     "gateB": "g25"
+    },
+    {
+     "a": "R16",
+     "b": "R17",
+     "kind": "open",
+     "gateA": "g56",
+     "gateB": "g57"
+    },
+    {
+     "a": "R7",
+     "b": "R16",
+     "kind": "shortcut",
+     "gateA": "g32",
+     "gateB": "g33"
+    },
+    {
+     "a": "R5",
+     "b": "R16",
+     "kind": "shortcut",
+     "gateA": "g20",
+     "gateB": "g21"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g21",
+     "side": "B",
+     "pos": 4,
+     "to": "R5",
+     "entry": "g20",
+     "oneWayOpen": true
+    },
+    {
+     "id": "g25",
+     "side": "L",
+     "pos": 20,
+     "to": "R6",
+     "entry": "g24"
+    },
+    {
+     "id": "g33",
+     "side": "T",
+     "pos": 11,
+     "to": "R7",
+     "entry": "g32",
+     "oneWayOpen": true
+    },
+    {
+     "id": "g56",
+     "side": "T",
+     "pos": 32,
+     "to": "R17",
+     "entry": "g57"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R17",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -70,
+   "y": 170,
+   "w": 45,
+   "h": 25,
+   "links": [
+    {
+     "a": "R16",
+     "b": "R17",
+     "kind": "open",
+     "gateA": "g56",
+     "gateB": "g57"
+    },
+    {
+     "a": "R7",
+     "b": "R17",
+     "kind": "shortcut",
+     "gateA": "g30",
+     "gateB": "g31"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g31",
+     "side": "L",
+     "pos": 14,
+     "to": "R7",
+     "entry": "g30",
+     "oneWayOpen": true
+    },
+    {
+     "id": "g57",
+     "side": "B",
+     "pos": 12,
+     "to": "R16",
+     "entry": "g56"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R18",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -325,
+   "y": 175,
+   "w": 50,
+   "h": 30,
+   "links": [
+    {
+     "a": "R9",
+     "b": "R18",
+     "kind": "open",
+     "gateA": "g40",
+     "gateB": "g41"
+    },
+    {
+     "a": "R18",
+     "b": "R19",
+     "kind": "open",
+     "gateA": "g58",
+     "gateB": "g59"
+    },
+    {
+     "a": "R18",
+     "b": "R20",
+     "kind": "open",
+     "gateA": "g60",
+     "gateB": "g61"
+    },
+    {
+     "a": "R18",
+     "b": "R29",
+     "kind": "open",
+     "gateA": "g62",
+     "gateB": "g63"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g41",
+     "side": "R",
+     "pos": 22,
+     "to": "R9",
+     "entry": "g40"
+    },
+    {
+     "id": "g58",
+     "side": "B",
+     "pos": 16,
+     "to": "R19",
+     "entry": "g59"
+    },
+    {
+     "id": "g60",
+     "side": "T",
+     "pos": 8,
+     "to": "R20",
+     "entry": "g61"
+    },
+    {
+     "id": "g62",
+     "side": "L",
+     "pos": 15,
+     "to": "R29",
+     "entry": "g63"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R19",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -340,
+   "y": 125,
+   "w": 80,
+   "h": 50,
+   "links": [
+    {
+     "a": "R18",
+     "b": "R19",
+     "kind": "open",
+     "gateA": "g58",
+     "gateB": "g59"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g59",
+     "side": "T",
+     "pos": 31,
+     "to": "R18",
+     "entry": "g58"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "health-shard",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R20",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -400,
+   "y": 205,
+   "w": 110,
+   "h": 25,
+   "links": [
+    {
+     "a": "R18",
+     "b": "R20",
+     "kind": "open",
+     "gateA": "g60",
+     "gateB": "g61"
+    },
+    {
+     "a": "R20",
+     "b": "R21",
+     "kind": "open",
+     "gateA": "g64",
+     "gateB": "g65"
+    },
+    {
+     "a": "R20",
+     "b": "R29",
+     "kind": "open",
+     "gateA": "g66",
+     "gateB": "g67"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g61",
+     "side": "B",
+     "pos": 83,
+     "to": "R18",
+     "entry": "g60"
+    },
+    {
+     "id": "g64",
+     "side": "L",
+     "pos": 2,
+     "to": "R21",
+     "entry": "g65"
+    },
+    {
+     "id": "g66",
+     "side": "B",
+     "pos": 54,
+     "to": "R29",
+     "entry": "g67"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": true,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": true,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R21",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -500,
+   "y": 170,
+   "w": 100,
+   "h": 45,
+   "links": [
+    {
+     "a": "R20",
+     "b": "R21",
+     "kind": "open",
+     "gateA": "g64",
+     "gateB": "g65"
+    },
+    {
+     "a": "R21",
+     "b": "R22",
+     "kind": "open",
+     "gateA": "g68",
+     "gateB": "g69"
+    },
+    {
+     "a": "R21",
+     "b": "R167",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g65",
+     "side": "R",
+     "pos": 37,
+     "to": "R20",
+     "entry": "g64"
+    },
+    {
+     "id": "g68",
+     "side": "L",
+     "pos": 30,
+     "to": "R22",
+     "entry": "g69"
+    },
+    {
+     "id": "g382",
+     "side": "D",
+     "pos": 48,
+     "to": "R167",
+     "entry": "g383"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R22",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -555,
+   "y": 185,
+   "w": 55,
+   "h": 25,
+   "links": [
+    {
+     "a": "R21",
+     "b": "R22",
+     "kind": "open",
+     "gateA": "g68",
+     "gateB": "g69"
+    },
+    {
+     "a": "R22",
+     "b": "R23",
+     "kind": "open",
+     "gateA": "g70",
+     "gateB": "g71"
+    },
+    {
+     "a": "R22",
+     "b": "R168",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g69",
+     "side": "R",
+     "pos": 15,
+     "to": "R21",
+     "entry": "g68"
+    },
+    {
+     "id": "g70",
+     "side": "T",
+     "pos": 10,
+     "to": "R23",
+     "entry": "g71"
+    },
+    {
+     "id": "g384",
+     "side": "D",
+     "pos": 22,
+     "to": "R168",
+     "entry": "g385"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R23",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -620,
+   "y": 210,
+   "w": 90,
+   "h": 25,
+   "links": [
+    {
+     "a": "R22",
+     "b": "R23",
+     "kind": "open",
+     "gateA": "g70",
+     "gateB": "g71"
+    },
+    {
+     "a": "R23",
+     "b": "R25",
+     "kind": "open",
+     "gateA": "g72",
+     "gateB": "g73"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g71",
+     "side": "B",
+     "pos": 75,
+     "to": "R22",
+     "entry": "g70"
+    },
+    {
+     "id": "g72",
+     "side": "T",
+     "pos": 78,
+     "to": "R25",
+     "entry": "g73"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R24",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -310,
+   "y": 235,
+   "w": 85,
+   "h": 80,
+   "links": [
+    {
+     "a": "R10",
+     "b": "R24",
+     "kind": "open",
+     "gateA": "g42",
+     "gateB": "g43"
+    },
+    {
+     "a": "R24",
+     "b": "R27",
+     "kind": "open",
+     "gateA": "g74",
+     "gateB": "g75"
+    },
+    {
+     "a": "R24",
+     "b": "R61",
+     "kind": "biome",
+     "gateA": "g76",
+     "gateB": "g77"
+    },
+    {
+     "a": "R24",
+     "b": "R62",
+     "kind": "biome",
+     "gateA": "g78",
+     "gateB": "g79"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g43",
+     "side": "R",
+     "pos": 6,
+     "to": "R10",
+     "entry": "g42"
+    },
+    {
+     "id": "g74",
+     "side": "L",
+     "pos": 41,
+     "to": "R27",
+     "entry": "g75"
+    },
+    {
+     "id": "g76",
+     "side": "L",
+     "pos": 63,
+     "to": "R61",
+     "entry": "g77",
+     "lock": "dash"
+    },
+    {
+     "id": "g78",
+     "side": "T",
+     "pos": 18,
+     "to": "R62",
+     "entry": "g79",
+     "lock": "dash"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R25",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -550,
+   "y": 235,
+   "w": 85,
+   "h": 40,
+   "links": [
+    {
+     "a": "R23",
+     "b": "R25",
+     "kind": "open",
+     "gateA": "g72",
+     "gateB": "g73"
+    },
+    {
+     "a": "R25",
+     "b": "R26",
+     "kind": "open",
+     "gateA": "g80",
+     "gateB": "g81"
+    },
+    {
+     "a": "R25",
+     "b": "R28",
+     "kind": "open",
+     "gateA": "g82",
+     "gateB": "g83"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g73",
+     "side": "B",
+     "pos": 8,
+     "to": "R23",
+     "entry": "g72"
+    },
+    {
+     "id": "g80",
+     "side": "R",
+     "pos": 16,
+     "to": "R26",
+     "entry": "g81"
+    },
+    {
+     "id": "g82",
+     "side": "T",
+     "pos": 14,
+     "to": "R28",
+     "entry": "g83"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R26",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -465,
+   "y": 245,
+   "w": 40,
+   "h": 30,
+   "links": [
+    {
+     "a": "R25",
+     "b": "R26",
+     "kind": "open",
+     "gateA": "g80",
+     "gateB": "g81"
+    },
+    {
+     "a": "R26",
+     "b": "R27",
+     "kind": "open",
+     "gateA": "g84",
+     "gateB": "g85"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g81",
+     "side": "L",
+     "pos": 6,
+     "to": "R25",
+     "entry": "g80"
+    },
+    {
+     "id": "g84",
+     "side": "R",
+     "pos": 3,
+     "to": "R27",
+     "entry": "g85"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R27",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -425,
+   "y": 245,
+   "w": 115,
+   "h": 40,
+   "links": [
+    {
+     "a": "R24",
+     "b": "R27",
+     "kind": "open",
+     "gateA": "g74",
+     "gateB": "g75"
+    },
+    {
+     "a": "R27",
+     "b": "R66",
+     "kind": "biome",
+     "gateA": "g86",
+     "gateB": "g87"
+    },
+    {
+     "a": "R26",
+     "b": "R27",
+     "kind": "open",
+     "gateA": "g84",
+     "gateB": "g85"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g75",
+     "side": "R",
+     "pos": 31,
+     "to": "R24",
+     "entry": "g74"
+    },
+    {
+     "id": "g85",
+     "side": "L",
+     "pos": 3,
+     "to": "R26",
+     "entry": "g84"
+    },
+    {
+     "id": "g86",
+     "side": "T",
+     "pos": 45,
+     "to": "R66",
+     "entry": "g87",
+     "lock": "dash"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R28",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -545,
+   "y": 275,
+   "w": 40,
+   "h": 45,
+   "links": [
+    {
+     "a": "R25",
+     "b": "R28",
+     "kind": "open",
+     "gateA": "g82",
+     "gateB": "g83"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g83",
+     "side": "B",
+     "pos": 9,
+     "to": "R25",
+     "entry": "g82"
+    }
+   ],
+   "ability": "dash",
+   "content": "ability",
+   "arena": true,
+   "bench": false,
+   "dark": false,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": true,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R29",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": -365,
+   "y": 180,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R18",
+     "b": "R29",
+     "kind": "open",
+     "gateA": "g62",
+     "gateB": "g63"
+    },
+    {
+     "a": "R20",
+     "b": "R29",
+     "kind": "open",
+     "gateA": "g66",
+     "gateB": "g67"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g63",
+     "side": "R",
+     "pos": 10,
+     "to": "R18",
+     "entry": "g62"
+    },
+    {
+     "id": "g67",
+     "side": "T",
+     "pos": 19,
+     "to": "R20",
+     "entry": "g66"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "trunkways"
+  },
+  {
+   "id": "R30",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -160,
+   "y": -20,
+   "w": 40,
+   "h": 90,
+   "links": [
+    {
+     "a": "R14",
+     "b": "R30",
+     "kind": "biome",
+     "gateA": "g54",
+     "gateB": "g55"
+    },
+    {
+     "a": "R30",
+     "b": "R31",
+     "kind": "open",
+     "gateA": "g88",
+     "gateB": "g89"
+    },
+    {
+     "a": "R30",
+     "b": "R32",
+     "kind": "open",
+     "gateA": "g90",
+     "gateB": "g91"
+    },
+    {
+     "a": "R30",
+     "b": "R34",
+     "kind": "open",
+     "gateA": "g92",
+     "gateB": "g93"
+    },
+    {
+     "a": "R13",
+     "b": "R30",
+     "kind": "biome",
+     "gateA": "g50",
+     "gateB": "g51"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g51",
+     "side": "L",
+     "pos": 65,
+     "to": "R13",
+     "entry": "g50",
+     "lockFar": "dash"
+    },
+    {
+     "id": "g55",
+     "side": "T",
+     "pos": 18,
+     "to": "R14",
+     "entry": "g54",
+     "lockFar": "dash"
+    },
+    {
+     "id": "g88",
+     "side": "L",
+     "pos": 33,
+     "to": "R31",
+     "entry": "g89"
+    },
+    {
+     "id": "g90",
+     "side": "L",
+     "pos": 7,
+     "to": "R32",
+     "entry": "g91"
+    },
+    {
+     "id": "g92",
+     "side": "R",
+     "pos": 4,
+     "to": "R34",
+     "entry": "g93"
+    }
+   ],
+   "bench": true,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R31",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -235,
+   "y": 0,
+   "w": 75,
+   "h": 25,
+   "links": [
+    {
+     "a": "R30",
+     "b": "R31",
+     "kind": "open",
+     "gateA": "g88",
+     "gateB": "g89"
+    },
+    {
+     "a": "R31",
+     "b": "R40",
+     "kind": "open",
+     "gateA": "g94",
+     "gateB": "g95"
+    },
+    {
+     "a": "R31",
+     "b": "R32",
+     "kind": "shortcut",
+     "gateA": "g96",
+     "gateB": "g97"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g89",
+     "side": "R",
+     "pos": 13,
+     "to": "R30",
+     "entry": "g88"
+    },
+    {
+     "id": "g94",
+     "side": "L",
+     "pos": 13,
+     "to": "R40",
+     "entry": "g95"
+    },
+    {
+     "id": "g96",
+     "side": "B",
+     "pos": 39,
+     "to": "R32",
+     "entry": "g97",
+     "lock": "lever"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R32",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -345,
+   "y": -65,
+   "w": 185,
+   "h": 65,
+   "links": [
+    {
+     "a": "R30",
+     "b": "R32",
+     "kind": "open",
+     "gateA": "g90",
+     "gateB": "g91"
+    },
+    {
+     "a": "R32",
+     "b": "R33",
+     "kind": "open",
+     "gateA": "g98",
+     "gateB": "g99"
+    },
+    {
+     "a": "R31",
+     "b": "R32",
+     "kind": "shortcut",
+     "gateA": "g96",
+     "gateB": "g97"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g91",
+     "side": "R",
+     "pos": 52,
+     "to": "R30",
+     "entry": "g90"
+    },
+    {
+     "id": "g97",
+     "side": "T",
+     "pos": 149,
+     "to": "R31",
+     "entry": "g96",
+     "oneWayOpen": true
+    },
+    {
+     "id": "g98",
+     "side": "L",
+     "pos": 35,
+     "to": "R33",
+     "entry": "g99"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R33",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -515,
+   "y": -85,
+   "w": 170,
+   "h": 85,
+   "links": [
+    {
+     "a": "R32",
+     "b": "R33",
+     "kind": "open",
+     "gateA": "g98",
+     "gateB": "g99"
+    },
+    {
+     "a": "R33",
+     "b": "R36",
+     "kind": "open",
+     "gateA": "g100",
+     "gateB": "g101"
+    },
+    {
+     "a": "R33",
+     "b": "R37",
+     "kind": "open",
+     "gateA": "g102",
+     "gateB": "g103"
+    },
+    {
+     "a": "R33",
+     "b": "R87",
+     "kind": "biome",
+     "gateA": "g104",
+     "gateB": "g105"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g99",
+     "side": "R",
+     "pos": 55,
+     "to": "R32",
+     "entry": "g98"
+    },
+    {
+     "id": "g100",
+     "side": "L",
+     "pos": 60,
+     "to": "R36",
+     "entry": "g101"
+    },
+    {
+     "id": "g102",
+     "side": "R",
+     "pos": 4,
+     "to": "R37",
+     "entry": "g103"
+    },
+    {
+     "id": "g104",
+     "side": "B",
+     "pos": 18,
+     "to": "R87",
+     "entry": "g105",
+     "lock": "wall"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R34",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -120,
+   "y": -50,
+   "w": 115,
+   "h": 85,
+   "links": [
+    {
+     "a": "R30",
+     "b": "R34",
+     "kind": "open",
+     "gateA": "g92",
+     "gateB": "g93"
+    },
+    {
+     "a": "R34",
+     "b": "R35",
+     "kind": "open",
+     "gateA": "g106",
+     "gateB": "g107"
+    },
+    {
+     "a": "R34",
+     "b": "R157",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g93",
+     "side": "L",
+     "pos": 34,
+     "to": "R30",
+     "entry": "g92"
+    },
+    {
+     "id": "g106",
+     "side": "R",
+     "pos": 8,
+     "to": "R35",
+     "entry": "g107"
+    },
+    {
+     "id": "g362",
+     "side": "D",
+     "pos": 25,
+     "to": "R157",
+     "entry": "g363"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R35",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -5,
+   "y": -60,
+   "w": 40,
+   "h": 45,
+   "links": [
+    {
+     "a": "R34",
+     "b": "R35",
+     "kind": "open",
+     "gateA": "g106",
+     "gateB": "g107"
+    },
+    {
+     "a": "R35",
+     "b": "R39",
+     "kind": "open",
+     "gateA": "g108",
+     "gateB": "g109"
+    },
+    {
+     "a": "R35",
+     "b": "R47",
+     "kind": "open",
+     "gateA": "g110",
+     "gateB": "g111"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g107",
+     "side": "L",
+     "pos": 18,
+     "to": "R34",
+     "entry": "g106"
+    },
+    {
+     "id": "g108",
+     "side": "B",
+     "pos": 15,
+     "to": "R39",
+     "entry": "g109"
+    },
+    {
+     "id": "g110",
+     "side": "R",
+     "pos": 33,
+     "to": "R47",
+     "entry": "g111"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R36",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -610,
+   "y": -35,
+   "w": 95,
+   "h": 25,
+   "links": [
+    {
+     "a": "R33",
+     "b": "R36",
+     "kind": "open",
+     "gateA": "g100",
+     "gateB": "g101"
+    },
+    {
+     "a": "R36",
+     "b": "R38",
+     "kind": "open",
+     "gateA": "g112",
+     "gateB": "g113"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g101",
+     "side": "R",
+     "pos": 10,
+     "to": "R33",
+     "entry": "g100"
+    },
+    {
+     "id": "g112",
+     "side": "L",
+     "pos": 16,
+     "to": "R38",
+     "entry": "g113"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R37",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -345,
+   "y": -95,
+   "w": 55,
+   "h": 25,
+   "links": [
+    {
+     "a": "R33",
+     "b": "R37",
+     "kind": "open",
+     "gateA": "g102",
+     "gateB": "g103"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g103",
+     "side": "L",
+     "pos": 14,
+     "to": "R33",
+     "entry": "g102"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "pickup",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R38",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -795,
+   "y": -35,
+   "w": 185,
+   "h": 35,
+   "links": [
+    {
+     "a": "R36",
+     "b": "R38",
+     "kind": "open",
+     "gateA": "g112",
+     "gateB": "g113"
+    },
+    {
+     "a": "R38",
+     "b": "R43",
+     "kind": "open",
+     "gateA": "g114",
+     "gateB": "g115"
+    },
+    {
+     "a": "R38",
+     "b": "R44",
+     "kind": "open",
+     "gateA": "g116",
+     "gateB": "g117"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g113",
+     "side": "R",
+     "pos": 16,
+     "to": "R36",
+     "entry": "g112"
+    },
+    {
+     "id": "g114",
+     "side": "L",
+     "pos": 12,
+     "to": "R43",
+     "entry": "g115"
+    },
+    {
+     "id": "g116",
+     "side": "T",
+     "pos": 168,
+     "to": "R44",
+     "entry": "g117"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R39",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -120,
+   "y": -95,
+   "w": 140,
+   "h": 35,
+   "links": [
+    {
+     "a": "R35",
+     "b": "R39",
+     "kind": "open",
+     "gateA": "g108",
+     "gateB": "g109"
+    },
+    {
+     "a": "R39",
+     "b": "R42",
+     "kind": "open",
+     "gateA": "g118",
+     "gateB": "g119"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g109",
+     "side": "T",
+     "pos": 130,
+     "to": "R35",
+     "entry": "g108"
+    },
+    {
+     "id": "g118",
+     "side": "L",
+     "pos": 13,
+     "to": "R42",
+     "entry": "g119"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R40",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -380,
+   "y": 5,
+   "w": 145,
+   "h": 25,
+   "links": [
+    {
+     "a": "R31",
+     "b": "R40",
+     "kind": "open",
+     "gateA": "g94",
+     "gateB": "g95"
+    },
+    {
+     "a": "R40",
+     "b": "R41",
+     "kind": "open",
+     "gateA": "g120",
+     "gateB": "g121"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g95",
+     "side": "R",
+     "pos": 8,
+     "to": "R31",
+     "entry": "g94"
+    },
+    {
+     "id": "g120",
+     "side": "L",
+     "pos": 18,
+     "to": "R41",
+     "entry": "g121"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R41",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -485,
+   "y": 20,
+   "w": 105,
+   "h": 65,
+   "links": [
+    {
+     "a": "R40",
+     "b": "R41",
+     "kind": "open",
+     "gateA": "g120",
+     "gateB": "g121"
+    },
+    {
+     "a": "R41",
+     "b": "R159",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g121",
+     "side": "R",
+     "pos": 3,
+     "to": "R40",
+     "entry": "g120"
+    },
+    {
+     "id": "g366",
+     "side": "D",
+     "pos": 77,
+     "to": "R159",
+     "entry": "g367"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R42",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -275,
+   "y": -130,
+   "w": 155,
+   "h": 55,
+   "links": [
+    {
+     "a": "R39",
+     "b": "R42",
+     "kind": "open",
+     "gateA": "g118",
+     "gateB": "g119"
+    },
+    {
+     "a": "R42",
+     "b": "R68",
+     "kind": "biome",
+     "gateA": "g122",
+     "gateB": "g123"
+    },
+    {
+     "a": "R42",
+     "b": "R73",
+     "kind": "biome",
+     "gateA": "g124",
+     "gateB": "g125"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g119",
+     "side": "R",
+     "pos": 48,
+     "to": "R39",
+     "entry": "g118"
+    },
+    {
+     "id": "g122",
+     "side": "L",
+     "pos": 15,
+     "to": "R68",
+     "entry": "g123",
+     "lock": "wall"
+    },
+    {
+     "id": "g124",
+     "side": "B",
+     "pos": 34,
+     "to": "R73",
+     "entry": "g125",
+     "lock": "wall"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R43",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -835,
+   "y": -35,
+   "w": 40,
+   "h": 60,
+   "links": [
+    {
+     "a": "R38",
+     "b": "R43",
+     "kind": "open",
+     "gateA": "g114",
+     "gateB": "g115"
+    },
+    {
+     "a": "R43",
+     "b": "R45",
+     "kind": "open",
+     "gateA": "g126",
+     "gateB": "g127"
+    },
+    {
+     "a": "R43",
+     "b": "R174",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g115",
+     "side": "R",
+     "pos": 12,
+     "to": "R38",
+     "entry": "g114"
+    },
+    {
+     "id": "g126",
+     "side": "L",
+     "pos": 53,
+     "to": "R45",
+     "entry": "g127"
+    },
+    {
+     "id": "g396",
+     "side": "D",
+     "pos": 23,
+     "to": "R174",
+     "entry": "g397"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R44",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -630,
+   "y": 0,
+   "w": 95,
+   "h": 60,
+   "links": [
+    {
+     "a": "R38",
+     "b": "R44",
+     "kind": "open",
+     "gateA": "g116",
+     "gateB": "g117"
+    },
+    {
+     "a": "R44",
+     "b": "R46",
+     "kind": "open",
+     "gateA": "g128",
+     "gateB": "g129"
+    },
+    {
+     "a": "R44",
+     "b": "R187",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g117",
+     "side": "B",
+     "pos": 3,
+     "to": "R38",
+     "entry": "g116"
+    },
+    {
+     "id": "g128",
+     "side": "L",
+     "pos": 29,
+     "to": "R46",
+     "entry": "g129"
+    },
+    {
+     "id": "g422",
+     "side": "D",
+     "pos": 67,
+     "to": "R187",
+     "entry": "g423"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R45",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -1020,
+   "y": 15,
+   "w": 185,
+   "h": 75,
+   "links": [
+    {
+     "a": "R43",
+     "b": "R45",
+     "kind": "open",
+     "gateA": "g126",
+     "gateB": "g127"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g127",
+     "side": "R",
+     "pos": 3,
+     "to": "R43",
+     "entry": "g126"
+    }
+   ],
+   "ability": "wall",
+   "content": "ability",
+   "arena": true,
+   "bench": false,
+   "dark": false,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": true,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R46",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": -670,
+   "y": 10,
+   "w": 40,
+   "h": 35,
+   "links": [
+    {
+     "a": "R44",
+     "b": "R46",
+     "kind": "open",
+     "gateA": "g128",
+     "gateB": "g129"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g129",
+     "side": "R",
+     "pos": 19,
+     "to": "R44",
+     "entry": "g128"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "ability",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "fiberwood",
+   "ability": "light"
+  },
+  {
+   "id": "R47",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 35,
+   "y": -145,
+   "w": 65,
+   "h": 125,
+   "links": [
+    {
+     "a": "R35",
+     "b": "R47",
+     "kind": "open",
+     "gateA": "g110",
+     "gateB": "g111"
+    },
+    {
+     "a": "R47",
+     "b": "R48",
+     "kind": "open",
+     "gateA": "g130",
+     "gateB": "g131"
+    },
+    {
+     "a": "R47",
+     "b": "R49",
+     "kind": "open",
+     "gateA": "g132",
+     "gateB": "g133"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g111",
+     "side": "L",
+     "pos": 118,
+     "to": "R35",
+     "entry": "g110"
+    },
+    {
+     "id": "g130",
+     "side": "R",
+     "pos": 84,
+     "to": "R48",
+     "entry": "g131"
+    },
+    {
+     "id": "g132",
+     "side": "L",
+     "pos": 4,
+     "to": "R49",
+     "entry": "g133"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R48",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 100,
+   "y": -120,
+   "w": 165,
+   "h": 120,
+   "links": [
+    {
+     "a": "R47",
+     "b": "R48",
+     "kind": "open",
+     "gateA": "g130",
+     "gateB": "g131"
+    },
+    {
+     "a": "R48",
+     "b": "R50",
+     "kind": "open",
+     "gateA": "g134",
+     "gateB": "g135"
+    },
+    {
+     "a": "R48",
+     "b": "R57",
+     "kind": "open",
+     "gateA": "g136",
+     "gateB": "g137"
+    },
+    {
+     "a": "R48",
+     "b": "R59",
+     "kind": "open",
+     "gateA": "g138",
+     "gateB": "g139"
+    },
+    {
+     "a": "R0",
+     "b": "R48",
+     "kind": "biome",
+     "gateA": "g4",
+     "gateB": "g5"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g5",
+     "side": "T",
+     "pos": 34,
+     "to": "R0",
+     "entry": "g4",
+     "lockFar": "dash"
+    },
+    {
+     "id": "g131",
+     "side": "L",
+     "pos": 59,
+     "to": "R47",
+     "entry": "g130"
+    },
+    {
+     "id": "g134",
+     "side": "R",
+     "pos": 10,
+     "to": "R50",
+     "entry": "g135"
+    },
+    {
+     "id": "g136",
+     "side": "R",
+     "pos": 113,
+     "to": "R57",
+     "entry": "g137"
+    },
+    {
+     "id": "g138",
+     "side": "B",
+     "pos": 140,
+     "to": "R59",
+     "entry": "g139"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": true,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R49",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": -10,
+   "y": -175,
+   "w": 45,
+   "h": 50,
+   "links": [
+    {
+     "a": "R47",
+     "b": "R49",
+     "kind": "open",
+     "gateA": "g132",
+     "gateB": "g133"
+    },
+    {
+     "a": "R49",
+     "b": "R52",
+     "kind": "open",
+     "gateA": "g140",
+     "gateB": "g141"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g133",
+     "side": "R",
+     "pos": 34,
+     "to": "R47",
+     "entry": "g132"
+    },
+    {
+     "id": "g140",
+     "side": "R",
+     "pos": 3,
+     "to": "R52",
+     "entry": "g141"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R50",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 265,
+   "y": -125,
+   "w": 40,
+   "h": 35,
+   "links": [
+    {
+     "a": "R48",
+     "b": "R50",
+     "kind": "open",
+     "gateA": "g134",
+     "gateB": "g135"
+    },
+    {
+     "a": "R50",
+     "b": "R51",
+     "kind": "open",
+     "gateA": "g142",
+     "gateB": "g143"
+    },
+    {
+     "a": "R50",
+     "b": "R53",
+     "kind": "open",
+     "gateA": "g144",
+     "gateB": "g145"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g135",
+     "side": "L",
+     "pos": 15,
+     "to": "R48",
+     "entry": "g134"
+    },
+    {
+     "id": "g142",
+     "side": "T",
+     "pos": 31,
+     "to": "R51",
+     "entry": "g143"
+    },
+    {
+     "id": "g144",
+     "side": "R",
+     "pos": 7,
+     "to": "R53",
+     "entry": "g145"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R51",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 285,
+   "y": -90,
+   "w": 60,
+   "h": 50,
+   "links": [
+    {
+     "a": "R50",
+     "b": "R51",
+     "kind": "open",
+     "gateA": "g142",
+     "gateB": "g143"
+    },
+    {
+     "a": "R51",
+     "b": "R175",
+     "kind": "door"
+    },
+    {
+     "a": "R51",
+     "b": "R181",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g143",
+     "side": "B",
+     "pos": 11,
+     "to": "R50",
+     "entry": "g142"
+    },
+    {
+     "id": "g398",
+     "side": "D",
+     "pos": 16,
+     "to": "R175",
+     "entry": "g399"
+    },
+    {
+     "id": "g410",
+     "side": "D",
+     "pos": 24,
+     "to": "R181",
+     "entry": "g411"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R52",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 35,
+   "y": -245,
+   "w": 55,
+   "h": 90,
+   "links": [
+    {
+     "a": "R49",
+     "b": "R52",
+     "kind": "open",
+     "gateA": "g140",
+     "gateB": "g141"
+    },
+    {
+     "a": "R52",
+     "b": "R60",
+     "kind": "open",
+     "gateA": "g146",
+     "gateB": "g147"
+    },
+    {
+     "a": "R52",
+     "b": "R160",
+     "kind": "door"
+    },
+    {
+     "a": "R52",
+     "b": "R165",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g141",
+     "side": "L",
+     "pos": 73,
+     "to": "R49",
+     "entry": "g140"
+    },
+    {
+     "id": "g146",
+     "side": "L",
+     "pos": 11,
+     "to": "R60",
+     "entry": "g147"
+    },
+    {
+     "id": "g368",
+     "side": "D",
+     "pos": 16,
+     "to": "R160",
+     "entry": "g369"
+    },
+    {
+     "id": "g378",
+     "side": "D",
+     "pos": 39,
+     "to": "R165",
+     "entry": "g379"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R53",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 305,
+   "y": -155,
+   "w": 90,
+   "h": 45,
+   "links": [
+    {
+     "a": "R50",
+     "b": "R53",
+     "kind": "open",
+     "gateA": "g144",
+     "gateB": "g145"
+    },
+    {
+     "a": "R53",
+     "b": "R54",
+     "kind": "open",
+     "gateA": "g148",
+     "gateB": "g149"
+    },
+    {
+     "a": "R53",
+     "b": "R178",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g145",
+     "side": "L",
+     "pos": 37,
+     "to": "R50",
+     "entry": "g144"
+    },
+    {
+     "id": "g148",
+     "side": "T",
+     "pos": 81,
+     "to": "R54",
+     "entry": "g149"
+    },
+    {
+     "id": "g404",
+     "side": "D",
+     "pos": 71,
+     "to": "R178",
+     "entry": "g405"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R54",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 380,
+   "y": -110,
+   "w": 135,
+   "h": 100,
+   "links": [
+    {
+     "a": "R53",
+     "b": "R54",
+     "kind": "open",
+     "gateA": "g148",
+     "gateB": "g149"
+    },
+    {
+     "a": "R54",
+     "b": "R55",
+     "kind": "open",
+     "gateA": "g150",
+     "gateB": "g151"
+    },
+    {
+     "a": "R54",
+     "b": "R56",
+     "kind": "open",
+     "gateA": "g152",
+     "gateB": "g153"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g149",
+     "side": "B",
+     "pos": 6,
+     "to": "R53",
+     "entry": "g148"
+    },
+    {
+     "id": "g150",
+     "side": "R",
+     "pos": 72,
+     "to": "R55",
+     "entry": "g151"
+    },
+    {
+     "id": "g152",
+     "side": "R",
+     "pos": 17,
+     "to": "R56",
+     "entry": "g153"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R55",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 515,
+   "y": -80,
+   "w": 90,
+   "h": 115,
+   "links": [
+    {
+     "a": "R54",
+     "b": "R55",
+     "kind": "open",
+     "gateA": "g150",
+     "gateB": "g151"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g151",
+     "side": "L",
+     "pos": 42,
+     "to": "R54",
+     "entry": "g150"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "chest",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R56",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 515,
+   "y": -115,
+   "w": 165,
+   "h": 30,
+   "links": [
+    {
+     "a": "R54",
+     "b": "R56",
+     "kind": "open",
+     "gateA": "g152",
+     "gateB": "g153"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g153",
+     "side": "L",
+     "pos": 22,
+     "to": "R54",
+     "entry": "g152"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "health-shard",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R57",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 265,
+   "y": -10,
+   "w": 55,
+   "h": 60,
+   "links": [
+    {
+     "a": "R48",
+     "b": "R57",
+     "kind": "open",
+     "gateA": "g136",
+     "gateB": "g137"
+    },
+    {
+     "a": "R57",
+     "b": "R58",
+     "kind": "open",
+     "gateA": "g154",
+     "gateB": "g155"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g137",
+     "side": "L",
+     "pos": 3,
+     "to": "R48",
+     "entry": "g136"
+    },
+    {
+     "id": "g154",
+     "side": "R",
+     "pos": 44,
+     "to": "R58",
+     "entry": "g155"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R58",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 320,
+   "y": 30,
+   "w": 70,
+   "h": 125,
+   "links": [
+    {
+     "a": "R57",
+     "b": "R58",
+     "kind": "open",
+     "gateA": "g154",
+     "gateB": "g155"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g155",
+     "side": "L",
+     "pos": 4,
+     "to": "R57",
+     "entry": "g154"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "charm",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R59",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": 205,
+   "y": -160,
+   "w": 55,
+   "h": 40,
+   "links": [
+    {
+     "a": "R48",
+     "b": "R59",
+     "kind": "open",
+     "gateA": "g138",
+     "gateB": "g139"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g139",
+     "side": "T",
+     "pos": 35,
+     "to": "R48",
+     "entry": "g138"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "chest",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R60",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": -30,
+   "y": -265,
+   "w": 65,
+   "h": 60,
+   "links": [
+    {
+     "a": "R52",
+     "b": "R60",
+     "kind": "open",
+     "gateA": "g146",
+     "gateB": "g147"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g147",
+     "side": "R",
+     "pos": 31,
+     "to": "R52",
+     "entry": "g146"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "energy-shard",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": true,
+    "lift": false
+   },
+   "zone": "saltworks"
+  },
+  {
+   "id": "R61",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": -360,
+   "y": 285,
+   "w": 50,
+   "h": 40,
+   "links": [
+    {
+     "a": "R24",
+     "b": "R61",
+     "kind": "biome",
+     "gateA": "g76",
+     "gateB": "g77"
+    },
+    {
+     "a": "R61",
+     "b": "R62",
+     "kind": "open",
+     "gateA": "g156",
+     "gateB": "g157"
+    },
+    {
+     "a": "R61",
+     "b": "R66",
+     "kind": "open",
+     "gateA": "g158",
+     "gateB": "g159"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g77",
+     "side": "R",
+     "pos": 13,
+     "to": "R24",
+     "entry": "g76",
+     "lockFar": "dash"
+    },
+    {
+     "id": "g156",
+     "side": "R",
+     "pos": 33,
+     "to": "R62",
+     "entry": "g157"
+    },
+    {
+     "id": "g158",
+     "side": "L",
+     "pos": 31,
+     "to": "R66",
+     "entry": "g159"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": true,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "driftyard"
+  },
+  {
+   "id": "R62",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": -310,
+   "y": 315,
+   "w": 110,
+   "h": 40,
+   "links": [
+    {
+     "a": "R61",
+     "b": "R62",
+     "kind": "open",
+     "gateA": "g156",
+     "gateB": "g157"
+    },
+    {
+     "a": "R62",
+     "b": "R63",
+     "kind": "open",
+     "gateA": "g160",
+     "gateB": "g161"
+    },
+    {
+     "a": "R24",
+     "b": "R62",
+     "kind": "biome",
+     "gateA": "g78",
+     "gateB": "g79"
+    },
+    {
+     "a": "R62",
+     "b": "R182",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g79",
+     "side": "B",
+     "pos": 18,
+     "to": "R24",
+     "entry": "g78",
+     "lockFar": "dash"
+    },
+    {
+     "id": "g157",
+     "side": "L",
+     "pos": 3,
+     "to": "R61",
+     "entry": "g156"
+    },
+    {
+     "id": "g160",
+     "side": "R",
+     "pos": 32,
+     "to": "R63",
+     "entry": "g161"
+    },
+    {
+     "id": "g412",
+     "side": "D",
+     "pos": 48,
+     "to": "R182",
+     "entry": "g413"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "driftyard"
+  },
+  {
+   "id": "R63",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": -200,
+   "y": 335,
+   "w": 90,
+   "h": 40,
+   "links": [
+    {
+     "a": "R62",
+     "b": "R63",
+     "kind": "open",
+     "gateA": "g160",
+     "gateB": "g161"
+    },
+    {
+     "a": "R63",
+     "b": "R64",
+     "kind": "open",
+     "gateA": "g162",
+     "gateB": "g163"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g161",
+     "side": "L",
+     "pos": 12,
+     "to": "R62",
+     "entry": "g160"
+    },
+    {
+     "id": "g162",
+     "side": "R",
+     "pos": 27,
+     "to": "R64",
+     "entry": "g163"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "driftyard"
+  },
+  {
+   "id": "R64",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": -110,
+   "y": 345,
+   "w": 70,
+   "h": 40,
+   "links": [
+    {
+     "a": "R63",
+     "b": "R64",
+     "kind": "open",
+     "gateA": "g162",
+     "gateB": "g163"
+    },
+    {
+     "a": "R64",
+     "b": "R65",
+     "kind": "open",
+     "gateA": "g164",
+     "gateB": "g165"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g163",
+     "side": "L",
+     "pos": 17,
+     "to": "R63",
+     "entry": "g162"
+    },
+    {
+     "id": "g164",
+     "side": "B",
+     "pos": 29,
+     "to": "R65",
+     "entry": "g165"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "driftyard"
+  },
+  {
+   "id": "R65",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": -95,
+   "y": 265,
+   "w": 85,
+   "h": 80,
+   "links": [
+    {
+     "a": "R64",
+     "b": "R65",
+     "kind": "open",
+     "gateA": "g164",
+     "gateB": "g165"
+    },
+    {
+     "a": "R65",
+     "b": "R67",
+     "kind": "open",
+     "gateA": "g166",
+     "gateB": "g167"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g165",
+     "side": "T",
+     "pos": 14,
+     "to": "R64",
+     "entry": "g164"
+    },
+    {
+     "id": "g166",
+     "side": "L",
+     "pos": 7,
+     "to": "R67",
+     "entry": "g167"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "driftyard"
+  },
+  {
+   "id": "R66",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": -455,
+   "y": 285,
+   "w": 95,
+   "h": 40,
+   "links": [
+    {
+     "a": "R61",
+     "b": "R66",
+     "kind": "open",
+     "gateA": "g158",
+     "gateB": "g159"
+    },
+    {
+     "a": "R27",
+     "b": "R66",
+     "kind": "biome",
+     "gateA": "g86",
+     "gateB": "g87"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g87",
+     "side": "B",
+     "pos": 75,
+     "to": "R27",
+     "entry": "g86",
+     "lockFar": "dash"
+    },
+    {
+     "id": "g159",
+     "side": "R",
+     "pos": 31,
+     "to": "R61",
+     "entry": "g158"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "driftyard"
+  },
+  {
+   "id": "R67",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": -140,
+   "y": 250,
+   "w": 45,
+   "h": 50,
+   "links": [
+    {
+     "a": "R65",
+     "b": "R67",
+     "kind": "open",
+     "gateA": "g166",
+     "gateB": "g167"
+    },
+    {
+     "a": "R67",
+     "b": "R156",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g167",
+     "side": "R",
+     "pos": 22,
+     "to": "R65",
+     "entry": "g166"
+    },
+    {
+     "id": "g360",
+     "side": "D",
+     "pos": 34,
+     "to": "R156",
+     "entry": "g361"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "driftyard"
+  },
+  {
+   "id": "R68",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -320,
+   "y": -170,
+   "w": 45,
+   "h": 70,
+   "links": [
+    {
+     "a": "R42",
+     "b": "R68",
+     "kind": "biome",
+     "gateA": "g122",
+     "gateB": "g123"
+    },
+    {
+     "a": "R68",
+     "b": "R69",
+     "kind": "open",
+     "gateA": "g168",
+     "gateB": "g169"
+    },
+    {
+     "a": "R68",
+     "b": "R70",
+     "kind": "open",
+     "gateA": "g170",
+     "gateB": "g171"
+    },
+    {
+     "a": "R68",
+     "b": "R73",
+     "kind": "open",
+     "gateA": "g172",
+     "gateB": "g173"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g123",
+     "side": "R",
+     "pos": 55,
+     "to": "R42",
+     "entry": "g122",
+     "lockFar": "wall"
+    },
+    {
+     "id": "g168",
+     "side": "L",
+     "pos": 2,
+     "to": "R69",
+     "entry": "g169"
+    },
+    {
+     "id": "g170",
+     "side": "L",
+     "pos": 49,
+     "to": "R70",
+     "entry": "g171"
+    },
+    {
+     "id": "g172",
+     "side": "R",
+     "pos": 4,
+     "to": "R73",
+     "entry": "g173"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R69",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -445,
+   "y": -200,
+   "w": 125,
+   "h": 45,
+   "links": [
+    {
+     "a": "R68",
+     "b": "R69",
+     "kind": "open",
+     "gateA": "g168",
+     "gateB": "g169"
+    },
+    {
+     "a": "R69",
+     "b": "R71",
+     "kind": "open",
+     "gateA": "g174",
+     "gateB": "g175"
+    },
+    {
+     "a": "R69",
+     "b": "R72",
+     "kind": "open",
+     "gateA": "g176",
+     "gateB": "g177"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g169",
+     "side": "R",
+     "pos": 32,
+     "to": "R68",
+     "entry": "g168"
+    },
+    {
+     "id": "g174",
+     "side": "R",
+     "pos": 12,
+     "to": "R71",
+     "entry": "g175"
+    },
+    {
+     "id": "g176",
+     "side": "L",
+     "pos": 37,
+     "to": "R72",
+     "entry": "g177"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R70",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -435,
+   "y": -140,
+   "w": 115,
+   "h": 35,
+   "links": [
+    {
+     "a": "R68",
+     "b": "R70",
+     "kind": "open",
+     "gateA": "g170",
+     "gateB": "g171"
+    },
+    {
+     "a": "R70",
+     "b": "R154",
+     "kind": "door"
+    },
+    {
+     "a": "R70",
+     "b": "R155",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g171",
+     "side": "R",
+     "pos": 19,
+     "to": "R68",
+     "entry": "g170"
+    },
+    {
+     "id": "g356",
+     "side": "D",
+     "pos": 31,
+     "to": "R154",
+     "entry": "g357"
+    },
+    {
+     "id": "g358",
+     "side": "D",
+     "pos": 84,
+     "to": "R155",
+     "entry": "g359"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R71",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -320,
+   "y": -200,
+   "w": 85,
+   "h": 25,
+   "links": [
+    {
+     "a": "R69",
+     "b": "R71",
+     "kind": "open",
+     "gateA": "g174",
+     "gateB": "g175"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g175",
+     "side": "L",
+     "pos": 12,
+     "to": "R69",
+     "entry": "g174"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "charm",
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R72",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -590,
+   "y": -275,
+   "w": 145,
+   "h": 140,
+   "links": [
+    {
+     "a": "R69",
+     "b": "R72",
+     "kind": "open",
+     "gateA": "g176",
+     "gateB": "g177"
+    },
+    {
+     "a": "R72",
+     "b": "R74",
+     "kind": "open",
+     "gateA": "g178",
+     "gateB": "g179"
+    },
+    {
+     "a": "R72",
+     "b": "R75",
+     "kind": "open",
+     "gateA": "g180",
+     "gateB": "g181"
+    },
+    {
+     "a": "R72",
+     "b": "R80",
+     "kind": "open",
+     "gateA": "g182",
+     "gateB": "g183"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g177",
+     "side": "R",
+     "pos": 112,
+     "to": "R69",
+     "entry": "g176"
+    },
+    {
+     "id": "g178",
+     "side": "R",
+     "pos": 6,
+     "to": "R74",
+     "entry": "g179"
+    },
+    {
+     "id": "g180",
+     "side": "L",
+     "pos": 109,
+     "to": "R75",
+     "entry": "g181"
+    },
+    {
+     "id": "g182",
+     "side": "R",
+     "pos": 43,
+     "to": "R80",
+     "entry": "g183"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": true
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R73",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -275,
+   "y": -170,
+   "w": 120,
+   "h": 40,
+   "links": [
+    {
+     "a": "R68",
+     "b": "R73",
+     "kind": "open",
+     "gateA": "g172",
+     "gateB": "g173"
+    },
+    {
+     "a": "R42",
+     "b": "R73",
+     "kind": "biome",
+     "gateA": "g124",
+     "gateB": "g125"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g125",
+     "side": "T",
+     "pos": 34,
+     "to": "R42",
+     "entry": "g124",
+     "lockFar": "wall"
+    },
+    {
+     "id": "g173",
+     "side": "L",
+     "pos": 4,
+     "to": "R68",
+     "entry": "g172"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": true
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R74",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -445,
+   "y": -385,
+   "w": 50,
+   "h": 125,
+   "links": [
+    {
+     "a": "R72",
+     "b": "R74",
+     "kind": "open",
+     "gateA": "g178",
+     "gateB": "g179"
+    },
+    {
+     "a": "R74",
+     "b": "R76",
+     "kind": "open",
+     "gateA": "g184",
+     "gateB": "g185"
+    },
+    {
+     "a": "R74",
+     "b": "R77",
+     "kind": "open",
+     "gateA": "g186",
+     "gateB": "g187"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g179",
+     "side": "L",
+     "pos": 116,
+     "to": "R72",
+     "entry": "g178"
+    },
+    {
+     "id": "g184",
+     "side": "L",
+     "pos": 5,
+     "to": "R76",
+     "entry": "g185"
+    },
+    {
+     "id": "g186",
+     "side": "R",
+     "pos": 45,
+     "to": "R77",
+     "entry": "g187"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R75",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -735,
+   "y": -190,
+   "w": 145,
+   "h": 80,
+   "links": [
+    {
+     "a": "R72",
+     "b": "R75",
+     "kind": "open",
+     "gateA": "g180",
+     "gateB": "g181"
+    },
+    {
+     "a": "R75",
+     "b": "R110",
+     "kind": "biome",
+     "gateA": "g188",
+     "gateB": "g189"
+    },
+    {
+     "a": "R75",
+     "b": "R87",
+     "kind": "biome",
+     "gateA": "g190",
+     "gateB": "g191"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g181",
+     "side": "R",
+     "pos": 24,
+     "to": "R72",
+     "entry": "g180"
+    },
+    {
+     "id": "g188",
+     "side": "B",
+     "pos": 73,
+     "to": "R110",
+     "entry": "g189",
+     "lock": "doublejump"
+    },
+    {
+     "id": "g190",
+     "side": "T",
+     "pos": 120,
+     "to": "R87",
+     "entry": "g191"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R76",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -535,
+   "y": -415,
+   "w": 90,
+   "h": 45,
+   "links": [
+    {
+     "a": "R74",
+     "b": "R76",
+     "kind": "open",
+     "gateA": "g184",
+     "gateB": "g185"
+    },
+    {
+     "a": "R76",
+     "b": "R78",
+     "kind": "open",
+     "gateA": "g192",
+     "gateB": "g193"
+    },
+    {
+     "a": "R76",
+     "b": "R79",
+     "kind": "open",
+     "gateA": "g194",
+     "gateB": "g195"
+    },
+    {
+     "a": "R76",
+     "b": "R127",
+     "kind": "biome",
+     "gateA": "g196",
+     "gateB": "g197"
+    },
+    {
+     "a": "R76",
+     "b": "R185",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g185",
+     "side": "R",
+     "pos": 35,
+     "to": "R74",
+     "entry": "g184"
+    },
+    {
+     "id": "g192",
+     "side": "L",
+     "pos": 10,
+     "to": "R78",
+     "entry": "g193"
+    },
+    {
+     "id": "g194",
+     "side": "L",
+     "pos": 38,
+     "to": "R79",
+     "entry": "g195"
+    },
+    {
+     "id": "g196",
+     "side": "B",
+     "pos": 80,
+     "to": "R127",
+     "entry": "g197",
+     "lock": "doublejump"
+    },
+    {
+     "id": "g418",
+     "side": "D",
+     "pos": 23,
+     "to": "R185",
+     "entry": "g419"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R77",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -395,
+   "y": -370,
+   "w": 40,
+   "h": 60,
+   "links": [
+    {
+     "a": "R74",
+     "b": "R77",
+     "kind": "open",
+     "gateA": "g186",
+     "gateB": "g187"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g187",
+     "side": "L",
+     "pos": 30,
+     "to": "R74",
+     "entry": "g186"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "charm",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R78",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -660,
+   "y": -420,
+   "w": 125,
+   "h": 40,
+   "links": [
+    {
+     "a": "R76",
+     "b": "R78",
+     "kind": "open",
+     "gateA": "g192",
+     "gateB": "g193"
+    },
+    {
+     "a": "R78",
+     "b": "R84",
+     "kind": "open",
+     "gateA": "g198",
+     "gateB": "g199"
+    },
+    {
+     "a": "R78",
+     "b": "R79",
+     "kind": "shortcut",
+     "gateA": "g200",
+     "gateB": "g201"
+    },
+    {
+     "a": "R78",
+     "b": "R164",
+     "kind": "door"
+    },
+    {
+     "a": "R78",
+     "b": "R176",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g193",
+     "side": "R",
+     "pos": 15,
+     "to": "R76",
+     "entry": "g192"
+    },
+    {
+     "id": "g198",
+     "side": "B",
+     "pos": 3,
+     "to": "R84",
+     "entry": "g199"
+    },
+    {
+     "id": "g200",
+     "side": "T",
+     "pos": 117,
+     "to": "R79",
+     "entry": "g201",
+     "lock": "lever"
+    },
+    {
+     "id": "g376",
+     "side": "D",
+     "pos": 42,
+     "to": "R164",
+     "entry": "g377"
+    },
+    {
+     "id": "g400",
+     "side": "D",
+     "pos": 94,
+     "to": "R176",
+     "entry": "g401"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R79",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -580,
+   "y": -380,
+   "w": 45,
+   "h": 30,
+   "links": [
+    {
+     "a": "R76",
+     "b": "R79",
+     "kind": "open",
+     "gateA": "g194",
+     "gateB": "g195"
+    },
+    {
+     "a": "R79",
+     "b": "R81",
+     "kind": "open",
+     "gateA": "g202",
+     "gateB": "g203"
+    },
+    {
+     "a": "R78",
+     "b": "R79",
+     "kind": "shortcut",
+     "gateA": "g200",
+     "gateB": "g201"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g195",
+     "side": "R",
+     "pos": 3,
+     "to": "R76",
+     "entry": "g194"
+    },
+    {
+     "id": "g201",
+     "side": "B",
+     "pos": 37,
+     "to": "R78",
+     "entry": "g200",
+     "oneWayOpen": true
+    },
+    {
+     "id": "g202",
+     "side": "R",
+     "pos": 22,
+     "to": "R81",
+     "entry": "g203"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R80",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -445,
+   "y": -235,
+   "w": 75,
+   "h": 25,
+   "links": [
+    {
+     "a": "R72",
+     "b": "R80",
+     "kind": "open",
+     "gateA": "g182",
+     "gateB": "g183"
+    },
+    {
+     "a": "R80",
+     "b": "R82",
+     "kind": "open",
+     "gateA": "g204",
+     "gateB": "g205"
+    },
+    {
+     "a": "R80",
+     "b": "R171",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g183",
+     "side": "L",
+     "pos": 3,
+     "to": "R72",
+     "entry": "g182"
+    },
+    {
+     "id": "g204",
+     "side": "R",
+     "pos": 4,
+     "to": "R82",
+     "entry": "g205"
+    },
+    {
+     "id": "g390",
+     "side": "D",
+     "pos": 34,
+     "to": "R171",
+     "entry": "g391"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": true,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R81",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -535,
+   "y": -360,
+   "w": 55,
+   "h": 50,
+   "links": [
+    {
+     "a": "R79",
+     "b": "R81",
+     "kind": "open",
+     "gateA": "g202",
+     "gateB": "g203"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g203",
+     "side": "L",
+     "pos": 2,
+     "to": "R79",
+     "entry": "g202"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "rescue",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": true
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R82",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -370,
+   "y": -270,
+   "w": 75,
+   "h": 50,
+   "links": [
+    {
+     "a": "R80",
+     "b": "R82",
+     "kind": "open",
+     "gateA": "g204",
+     "gateB": "g205"
+    },
+    {
+     "a": "R82",
+     "b": "R83",
+     "kind": "open",
+     "gateA": "g206",
+     "gateB": "g207"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g205",
+     "side": "L",
+     "pos": 39,
+     "to": "R80",
+     "entry": "g204"
+    },
+    {
+     "id": "g206",
+     "side": "R",
+     "pos": 26,
+     "to": "R83",
+     "entry": "g207"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": true
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R83",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -295,
+   "y": -360,
+   "w": 105,
+   "h": 125,
+   "links": [
+    {
+     "a": "R82",
+     "b": "R83",
+     "kind": "open",
+     "gateA": "g206",
+     "gateB": "g207"
+    },
+    {
+     "a": "R83",
+     "b": "R86",
+     "kind": "open",
+     "gateA": "g208",
+     "gateB": "g209"
+    },
+    {
+     "a": "R83",
+     "b": "R96",
+     "kind": "open",
+     "gateA": "g210",
+     "gateB": "g211"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g207",
+     "side": "L",
+     "pos": 116,
+     "to": "R82",
+     "entry": "g206"
+    },
+    {
+     "id": "g208",
+     "side": "R",
+     "pos": 3,
+     "to": "R86",
+     "entry": "g209"
+    },
+    {
+     "id": "g210",
+     "side": "L",
+     "pos": 14,
+     "to": "R96",
+     "entry": "g211"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R84",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -720,
+   "y": -540,
+   "w": 70,
+   "h": 120,
+   "links": [
+    {
+     "a": "R78",
+     "b": "R84",
+     "kind": "open",
+     "gateA": "g198",
+     "gateB": "g199"
+    },
+    {
+     "a": "R84",
+     "b": "R85",
+     "kind": "open",
+     "gateA": "g212",
+     "gateB": "g213"
+    },
+    {
+     "a": "R84",
+     "b": "R179",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g199",
+     "side": "T",
+     "pos": 63,
+     "to": "R78",
+     "entry": "g198"
+    },
+    {
+     "id": "g212",
+     "side": "L",
+     "pos": 5,
+     "to": "R85",
+     "entry": "g213"
+    },
+    {
+     "id": "g406",
+     "side": "D",
+     "pos": 22,
+     "to": "R179",
+     "entry": "g407"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R85",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -785,
+   "y": -545,
+   "w": 65,
+   "h": 25,
+   "links": [
+    {
+     "a": "R84",
+     "b": "R85",
+     "kind": "open",
+     "gateA": "g212",
+     "gateB": "g213"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g213",
+     "side": "R",
+     "pos": 10,
+     "to": "R84",
+     "entry": "g212"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "ability",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": true
+   },
+   "zone": "galleria",
+   "ability": "longdash"
+  },
+  {
+   "id": "R86",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": -190,
+   "y": -395,
+   "w": 100,
+   "h": 65,
+   "links": [
+    {
+     "a": "R83",
+     "b": "R86",
+     "kind": "open",
+     "gateA": "g208",
+     "gateB": "g209"
+    },
+    {
+     "a": "R86",
+     "b": "R184",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g209",
+     "side": "L",
+     "pos": 38,
+     "to": "R83",
+     "entry": "g208"
+    },
+    {
+     "id": "g416",
+     "side": "D",
+     "pos": 29,
+     "to": "R184",
+     "entry": "g417"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": true
+   },
+   "zone": "galleria"
+  },
+  {
+   "id": "R87",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": -685,
+   "y": -110,
+   "w": 200,
+   "h": 25,
+   "links": [
+    {
+     "a": "R33",
+     "b": "R87",
+     "kind": "biome",
+     "gateA": "g104",
+     "gateB": "g105"
+    },
+    {
+     "a": "R87",
+     "b": "R88",
+     "kind": "open",
+     "gateA": "g214",
+     "gateB": "g215"
+    },
+    {
+     "a": "R75",
+     "b": "R87",
+     "kind": "biome",
+     "gateA": "g190",
+     "gateB": "g191"
+    },
+    {
+     "a": "R87",
+     "b": "R89",
+     "kind": "shortcut",
+     "gateA": "g216",
+     "gateB": "g217"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g105",
+     "side": "T",
+     "pos": 188,
+     "to": "R33",
+     "entry": "g104",
+     "lockFar": "wall"
+    },
+    {
+     "id": "g191",
+     "side": "B",
+     "pos": 70,
+     "to": "R75",
+     "entry": "g190"
+    },
+    {
+     "id": "g214",
+     "side": "T",
+     "pos": 105,
+     "to": "R88",
+     "entry": "g215"
+    },
+    {
+     "id": "g216",
+     "side": "T",
+     "pos": 59,
+     "to": "R89",
+     "entry": "g217",
+     "lock": "lever"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "coldsink"
+  },
+  {
+   "id": "R88",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": -615,
+   "y": -85,
+   "w": 50,
+   "h": 40,
+   "links": [
+    {
+     "a": "R87",
+     "b": "R88",
+     "kind": "open",
+     "gateA": "g214",
+     "gateB": "g215"
+    },
+    {
+     "a": "R88",
+     "b": "R89",
+     "kind": "open",
+     "gateA": "g218",
+     "gateB": "g219"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g215",
+     "side": "B",
+     "pos": 35,
+     "to": "R87",
+     "entry": "g214"
+    },
+    {
+     "id": "g218",
+     "side": "L",
+     "pos": 16,
+     "to": "R89",
+     "entry": "g219"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "coldsink"
+  },
+  {
+   "id": "R89",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": -775,
+   "y": -85,
+   "w": 160,
+   "h": 50,
+   "links": [
+    {
+     "a": "R88",
+     "b": "R89",
+     "kind": "open",
+     "gateA": "g218",
+     "gateB": "g219"
+    },
+    {
+     "a": "R89",
+     "b": "R90",
+     "kind": "open",
+     "gateA": "g220",
+     "gateB": "g221"
+    },
+    {
+     "a": "R87",
+     "b": "R89",
+     "kind": "shortcut",
+     "gateA": "g216",
+     "gateB": "g217"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g217",
+     "side": "B",
+     "pos": 149,
+     "to": "R87",
+     "entry": "g216",
+     "oneWayOpen": true
+    },
+    {
+     "id": "g219",
+     "side": "R",
+     "pos": 16,
+     "to": "R88",
+     "entry": "g218"
+    },
+    {
+     "id": "g220",
+     "side": "B",
+     "pos": 3,
+     "to": "R90",
+     "entry": "g221"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "coldsink"
+  },
+  {
+   "id": "R90",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": -870,
+   "y": -175,
+   "w": 105,
+   "h": 90,
+   "links": [
+    {
+     "a": "R89",
+     "b": "R90",
+     "kind": "open",
+     "gateA": "g220",
+     "gateB": "g221"
+    },
+    {
+     "a": "R90",
+     "b": "R91",
+     "kind": "open",
+     "gateA": "g222",
+     "gateB": "g223"
+    },
+    {
+     "a": "R90",
+     "b": "R92",
+     "kind": "open",
+     "gateA": "g224",
+     "gateB": "g225"
+    },
+    {
+     "a": "R90",
+     "b": "R93",
+     "kind": "open",
+     "gateA": "g226",
+     "gateB": "g227"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g221",
+     "side": "T",
+     "pos": 98,
+     "to": "R89",
+     "entry": "g220"
+    },
+    {
+     "id": "g222",
+     "side": "L",
+     "pos": 10,
+     "to": "R91",
+     "entry": "g223"
+    },
+    {
+     "id": "g224",
+     "side": "L",
+     "pos": 43,
+     "to": "R92",
+     "entry": "g225"
+    },
+    {
+     "id": "g226",
+     "side": "B",
+     "pos": 64,
+     "to": "R93",
+     "entry": "g227"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "coldsink"
+  },
+  {
+   "id": "R91",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": -1005,
+   "y": -185,
+   "w": 135,
+   "h": 30,
+   "links": [
+    {
+     "a": "R90",
+     "b": "R91",
+     "kind": "open",
+     "gateA": "g222",
+     "gateB": "g223"
+    },
+    {
+     "a": "R91",
+     "b": "R172",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g223",
+     "side": "R",
+     "pos": 20,
+     "to": "R90",
+     "entry": "g222"
+    },
+    {
+     "id": "g392",
+     "side": "D",
+     "pos": 62,
+     "to": "R172",
+     "entry": "g393"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": true,
+    "lift": false
+   },
+   "zone": "coldsink"
+  },
+  {
+   "id": "R92",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": -960,
+   "y": -145,
+   "w": 90,
+   "h": 45,
+   "links": [
+    {
+     "a": "R90",
+     "b": "R92",
+     "kind": "open",
+     "gateA": "g224",
+     "gateB": "g225"
+    },
+    {
+     "a": "R92",
+     "b": "R94",
+     "kind": "open",
+     "gateA": "g228",
+     "gateB": "g229"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g225",
+     "side": "R",
+     "pos": 13,
+     "to": "R90",
+     "entry": "g224"
+    },
+    {
+     "id": "g228",
+     "side": "L",
+     "pos": 20,
+     "to": "R94",
+     "entry": "g229"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "coldsink"
+  },
+  {
+   "id": "R93",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": -835,
+   "y": -240,
+   "w": 80,
+   "h": 65,
+   "links": [
+    {
+     "a": "R90",
+     "b": "R93",
+     "kind": "open",
+     "gateA": "g226",
+     "gateB": "g227"
+    },
+    {
+     "a": "R93",
+     "b": "R95",
+     "kind": "open",
+     "gateA": "g230",
+     "gateB": "g231"
+    },
+    {
+     "a": "R93",
+     "b": "R110",
+     "kind": "biome",
+     "gateA": "g232",
+     "gateB": "g233"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g227",
+     "side": "T",
+     "pos": 29,
+     "to": "R90",
+     "entry": "g226"
+    },
+    {
+     "id": "g230",
+     "side": "L",
+     "pos": 8,
+     "to": "R95",
+     "entry": "g231"
+    },
+    {
+     "id": "g232",
+     "side": "R",
+     "pos": 32,
+     "to": "R110",
+     "entry": "g233",
+     "lock": "doublejump"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": true,
+    "lift": false
+   },
+   "zone": "coldsink"
+  },
+  {
+   "id": "R94",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": -1135,
+   "y": -135,
+   "w": 175,
+   "h": 45,
+   "links": [
+    {
+     "a": "R92",
+     "b": "R94",
+     "kind": "open",
+     "gateA": "g228",
+     "gateB": "g229"
+    },
+    {
+     "a": "R94",
+     "b": "R180",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g229",
+     "side": "R",
+     "pos": 10,
+     "to": "R92",
+     "entry": "g228"
+    },
+    {
+     "id": "g408",
+     "side": "D",
+     "pos": 61,
+     "to": "R180",
+     "entry": "g409"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "coldsink"
+  },
+  {
+   "id": "R95",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": -980,
+   "y": -260,
+   "w": 145,
+   "h": 45,
+   "links": [
+    {
+     "a": "R93",
+     "b": "R95",
+     "kind": "open",
+     "gateA": "g230",
+     "gateB": "g231"
+    },
+    {
+     "a": "R95",
+     "b": "R170",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g231",
+     "side": "R",
+     "pos": 28,
+     "to": "R93",
+     "entry": "g230"
+    },
+    {
+     "id": "g388",
+     "side": "D",
+     "pos": 87,
+     "to": "R170",
+     "entry": "g389"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": true,
+    "water": true,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "coldsink"
+  },
+  {
+   "id": "R96",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -340,
+   "y": -350,
+   "w": 45,
+   "h": 40,
+   "links": [
+    {
+     "a": "R83",
+     "b": "R96",
+     "kind": "open",
+     "gateA": "g210",
+     "gateB": "g211"
+    },
+    {
+     "a": "R96",
+     "b": "R97",
+     "kind": "open",
+     "gateA": "g234",
+     "gateB": "g235"
+    },
+    {
+     "a": "R96",
+     "b": "R158",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g211",
+     "side": "R",
+     "pos": 4,
+     "to": "R83",
+     "entry": "g210"
+    },
+    {
+     "id": "g234",
+     "side": "B",
+     "pos": 30,
+     "to": "R97",
+     "entry": "g235"
+    },
+    {
+     "id": "g364",
+     "side": "D",
+     "pos": 33,
+     "to": "R158",
+     "entry": "g365"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R97",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -340,
+   "y": -380,
+   "w": 40,
+   "h": 30,
+   "links": [
+    {
+     "a": "R96",
+     "b": "R97",
+     "kind": "open",
+     "gateA": "g234",
+     "gateB": "g235"
+    },
+    {
+     "a": "R97",
+     "b": "R98",
+     "kind": "open",
+     "gateA": "g236",
+     "gateB": "g237"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g235",
+     "side": "T",
+     "pos": 30,
+     "to": "R96",
+     "entry": "g234"
+    },
+    {
+     "id": "g236",
+     "side": "R",
+     "pos": 4,
+     "to": "R98",
+     "entry": "g237"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R98",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -300,
+   "y": -440,
+   "w": 45,
+   "h": 75,
+   "links": [
+    {
+     "a": "R97",
+     "b": "R98",
+     "kind": "open",
+     "gateA": "g236",
+     "gateB": "g237"
+    },
+    {
+     "a": "R98",
+     "b": "R99",
+     "kind": "open",
+     "gateA": "g238",
+     "gateB": "g239"
+    },
+    {
+     "a": "R98",
+     "b": "R125",
+     "kind": "biome",
+     "gateA": "g240",
+     "gateB": "g241"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g237",
+     "side": "L",
+     "pos": 64,
+     "to": "R97",
+     "entry": "g236"
+    },
+    {
+     "id": "g238",
+     "side": "R",
+     "pos": 18,
+     "to": "R99",
+     "entry": "g239"
+    },
+    {
+     "id": "g240",
+     "side": "B",
+     "pos": 38,
+     "to": "R125",
+     "entry": "g241",
+     "lock": "doublejump"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R99",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -255,
+   "y": -465,
+   "w": 55,
+   "h": 60,
+   "links": [
+    {
+     "a": "R98",
+     "b": "R99",
+     "kind": "open",
+     "gateA": "g238",
+     "gateB": "g239"
+    },
+    {
+     "a": "R99",
+     "b": "R100",
+     "kind": "open",
+     "gateA": "g242",
+     "gateB": "g243"
+    },
+    {
+     "a": "R99",
+     "b": "R102",
+     "kind": "open",
+     "gateA": "g244",
+     "gateB": "g245"
+    },
+    {
+     "a": "R99",
+     "b": "R125",
+     "kind": "biome",
+     "gateA": "g246",
+     "gateB": "g247"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g239",
+     "side": "L",
+     "pos": 43,
+     "to": "R98",
+     "entry": "g238"
+    },
+    {
+     "id": "g242",
+     "side": "R",
+     "pos": 52,
+     "to": "R100",
+     "entry": "g243"
+    },
+    {
+     "id": "g244",
+     "side": "R",
+     "pos": 7,
+     "to": "R102",
+     "entry": "g245"
+    },
+    {
+     "id": "g246",
+     "side": "L",
+     "pos": 10,
+     "to": "R125",
+     "entry": "g247",
+     "lock": "doublejump"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R100",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -200,
+   "y": -425,
+   "w": 60,
+   "h": 25,
+   "links": [
+    {
+     "a": "R99",
+     "b": "R100",
+     "kind": "open",
+     "gateA": "g242",
+     "gateB": "g243"
+    },
+    {
+     "a": "R100",
+     "b": "R101",
+     "kind": "open",
+     "gateA": "g248",
+     "gateB": "g249"
+    },
+    {
+     "a": "R100",
+     "b": "R161",
+     "kind": "door"
+    },
+    {
+     "a": "R100",
+     "b": "R183",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g243",
+     "side": "L",
+     "pos": 12,
+     "to": "R99",
+     "entry": "g242"
+    },
+    {
+     "id": "g248",
+     "side": "R",
+     "pos": 3,
+     "to": "R101",
+     "entry": "g249"
+    },
+    {
+     "id": "g370",
+     "side": "D",
+     "pos": 45,
+     "to": "R161",
+     "entry": "g371"
+    },
+    {
+     "id": "g414",
+     "side": "D",
+     "pos": 22,
+     "to": "R183",
+     "entry": "g415"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R101",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -140,
+   "y": -445,
+   "w": 95,
+   "h": 30,
+   "links": [
+    {
+     "a": "R100",
+     "b": "R101",
+     "kind": "open",
+     "gateA": "g248",
+     "gateB": "g249"
+    },
+    {
+     "a": "R101",
+     "b": "R104",
+     "kind": "open",
+     "gateA": "g250",
+     "gateB": "g251"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g249",
+     "side": "L",
+     "pos": 23,
+     "to": "R100",
+     "entry": "g248"
+    },
+    {
+     "id": "g250",
+     "side": "R",
+     "pos": 13,
+     "to": "R104",
+     "entry": "g251"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R102",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -200,
+   "y": -515,
+   "w": 145,
+   "h": 65,
+   "links": [
+    {
+     "a": "R99",
+     "b": "R102",
+     "kind": "open",
+     "gateA": "g244",
+     "gateB": "g245"
+    },
+    {
+     "a": "R102",
+     "b": "R103",
+     "kind": "open",
+     "gateA": "g252",
+     "gateB": "g253"
+    },
+    {
+     "a": "R102",
+     "b": "R153",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g245",
+     "side": "L",
+     "pos": 57,
+     "to": "R99",
+     "entry": "g244"
+    },
+    {
+     "id": "g252",
+     "side": "R",
+     "pos": 3,
+     "to": "R103",
+     "entry": "g253"
+    },
+    {
+     "id": "g354",
+     "side": "D",
+     "pos": 36,
+     "to": "R153",
+     "entry": "g355"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": true,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R103",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -55,
+   "y": -570,
+   "w": 70,
+   "h": 65,
+   "links": [
+    {
+     "a": "R102",
+     "b": "R103",
+     "kind": "open",
+     "gateA": "g252",
+     "gateB": "g253"
+    },
+    {
+     "a": "R103",
+     "b": "R105",
+     "kind": "open",
+     "gateA": "g254",
+     "gateB": "g255"
+    },
+    {
+     "a": "R103",
+     "b": "R177",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g253",
+     "side": "L",
+     "pos": 58,
+     "to": "R102",
+     "entry": "g252"
+    },
+    {
+     "id": "g254",
+     "side": "B",
+     "pos": 4,
+     "to": "R105",
+     "entry": "g255"
+    },
+    {
+     "id": "g402",
+     "side": "D",
+     "pos": 47,
+     "to": "R177",
+     "entry": "g403"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R104",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -45,
+   "y": -460,
+   "w": 90,
+   "h": 85,
+   "links": [
+    {
+     "a": "R101",
+     "b": "R104",
+     "kind": "open",
+     "gateA": "g250",
+     "gateB": "g251"
+    },
+    {
+     "a": "R104",
+     "b": "R107",
+     "kind": "open",
+     "gateA": "g256",
+     "gateB": "g257"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g251",
+     "side": "L",
+     "pos": 28,
+     "to": "R101",
+     "entry": "g250"
+    },
+    {
+     "id": "g256",
+     "side": "R",
+     "pos": 67,
+     "to": "R107",
+     "entry": "g257"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R105",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -60,
+   "y": -595,
+   "w": 50,
+   "h": 25,
+   "links": [
+    {
+     "a": "R103",
+     "b": "R105",
+     "kind": "open",
+     "gateA": "g254",
+     "gateB": "g255"
+    },
+    {
+     "a": "R105",
+     "b": "R106",
+     "kind": "open",
+     "gateA": "g258",
+     "gateB": "g259"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g255",
+     "side": "T",
+     "pos": 9,
+     "to": "R103",
+     "entry": "g254"
+    },
+    {
+     "id": "g258",
+     "side": "L",
+     "pos": 12,
+     "to": "R106",
+     "entry": "g259"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R106",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -130,
+   "y": -600,
+   "w": 70,
+   "h": 65,
+   "links": [
+    {
+     "a": "R105",
+     "b": "R106",
+     "kind": "open",
+     "gateA": "g258",
+     "gateB": "g259"
+    },
+    {
+     "a": "R106",
+     "b": "R108",
+     "kind": "open",
+     "gateA": "g260",
+     "gateB": "g261"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g259",
+     "side": "R",
+     "pos": 17,
+     "to": "R105",
+     "entry": "g258"
+    },
+    {
+     "id": "g260",
+     "side": "L",
+     "pos": 7,
+     "to": "R108",
+     "entry": "g261"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": true,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R107",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": 45,
+   "y": -430,
+   "w": 200,
+   "h": 60,
+   "links": [
+    {
+     "a": "R104",
+     "b": "R107",
+     "kind": "open",
+     "gateA": "g256",
+     "gateB": "g257"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g257",
+     "side": "L",
+     "pos": 37,
+     "to": "R104",
+     "entry": "g256"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "ability",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks",
+   "ability": "dive"
+  },
+  {
+   "id": "R108",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -225,
+   "y": -605,
+   "w": 95,
+   "h": 45,
+   "links": [
+    {
+     "a": "R106",
+     "b": "R108",
+     "kind": "open",
+     "gateA": "g260",
+     "gateB": "g261"
+    },
+    {
+     "a": "R108",
+     "b": "R109",
+     "kind": "open",
+     "gateA": "g262",
+     "gateB": "g263"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g261",
+     "side": "R",
+     "pos": 12,
+     "to": "R106",
+     "entry": "g260"
+    },
+    {
+     "id": "g262",
+     "side": "L",
+     "pos": 36,
+     "to": "R109",
+     "entry": "g263"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": true,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R109",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": -265,
+   "y": -625,
+   "w": 40,
+   "h": 85,
+   "links": [
+    {
+     "a": "R108",
+     "b": "R109",
+     "kind": "open",
+     "gateA": "g262",
+     "gateB": "g263"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g263",
+     "side": "R",
+     "pos": 56,
+     "to": "R108",
+     "entry": "g262"
+    }
+   ],
+   "ability": "doublejump",
+   "content": "ability",
+   "arena": true,
+   "bench": false,
+   "dark": false,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": true,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R110",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -755,
+   "y": -330,
+   "w": 115,
+   "h": 140,
+   "links": [
+    {
+     "a": "R75",
+     "b": "R110",
+     "kind": "biome",
+     "gateA": "g188",
+     "gateB": "g189"
+    },
+    {
+     "a": "R110",
+     "b": "R111",
+     "kind": "open",
+     "gateA": "g264",
+     "gateB": "g265"
+    },
+    {
+     "a": "R110",
+     "b": "R113",
+     "kind": "open",
+     "gateA": "g266",
+     "gateB": "g267"
+    },
+    {
+     "a": "R110",
+     "b": "R112",
+     "kind": "open",
+     "gateA": "g268",
+     "gateB": "g269"
+    },
+    {
+     "a": "R93",
+     "b": "R110",
+     "kind": "biome",
+     "gateA": "g232",
+     "gateB": "g233"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g189",
+     "side": "T",
+     "pos": 93,
+     "to": "R75",
+     "entry": "g188",
+     "lockFar": "doublejump"
+    },
+    {
+     "id": "g233",
+     "side": "L",
+     "pos": 122,
+     "to": "R93",
+     "entry": "g232",
+     "lockFar": "doublejump"
+    },
+    {
+     "id": "g264",
+     "side": "R",
+     "pos": 29,
+     "to": "R111",
+     "entry": "g265"
+    },
+    {
+     "id": "g266",
+     "side": "L",
+     "pos": 3,
+     "to": "R113",
+     "entry": "g267"
+    },
+    {
+     "id": "g268",
+     "side": "R",
+     "pos": 59,
+     "to": "R112",
+     "entry": "g269"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R111",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -640,
+   "y": -330,
+   "w": 60,
+   "h": 45,
+   "links": [
+    {
+     "a": "R110",
+     "b": "R111",
+     "kind": "open",
+     "gateA": "g264",
+     "gateB": "g265"
+    },
+    {
+     "a": "R111",
+     "b": "R112",
+     "kind": "open",
+     "gateA": "g270",
+     "gateB": "g271"
+    },
+    {
+     "a": "R111",
+     "b": "R114",
+     "kind": "open",
+     "gateA": "g272",
+     "gateB": "g273"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g265",
+     "side": "L",
+     "pos": 29,
+     "to": "R110",
+     "entry": "g264"
+    },
+    {
+     "id": "g270",
+     "side": "T",
+     "pos": 10,
+     "to": "R112",
+     "entry": "g271"
+    },
+    {
+     "id": "g272",
+     "side": "R",
+     "pos": 4,
+     "to": "R114",
+     "entry": "g273",
+     "lock": "swim"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R112",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -640,
+   "y": -285,
+   "w": 40,
+   "h": 65,
+   "links": [
+    {
+     "a": "R111",
+     "b": "R112",
+     "kind": "open",
+     "gateA": "g270",
+     "gateB": "g271"
+    },
+    {
+     "a": "R110",
+     "b": "R112",
+     "kind": "open",
+     "gateA": "g268",
+     "gateB": "g269"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g269",
+     "side": "L",
+     "pos": 14,
+     "to": "R110",
+     "entry": "g268"
+    },
+    {
+     "id": "g271",
+     "side": "B",
+     "pos": 10,
+     "to": "R111",
+     "entry": "g270"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R113",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -795,
+   "y": -340,
+   "w": 40,
+   "h": 60,
+   "links": [
+    {
+     "a": "R110",
+     "b": "R113",
+     "kind": "open",
+     "gateA": "g266",
+     "gateB": "g267"
+    },
+    {
+     "a": "R113",
+     "b": "R115",
+     "kind": "open",
+     "gateA": "g274",
+     "gateB": "g275"
+    },
+    {
+     "a": "R113",
+     "b": "R116",
+     "kind": "open",
+     "gateA": "g276",
+     "gateB": "g277"
+    },
+    {
+     "a": "R113",
+     "b": "R117",
+     "kind": "open",
+     "gateA": "g278",
+     "gateB": "g279"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g267",
+     "side": "R",
+     "pos": 13,
+     "to": "R110",
+     "entry": "g266"
+    },
+    {
+     "id": "g274",
+     "side": "L",
+     "pos": 48,
+     "to": "R115",
+     "entry": "g275"
+    },
+    {
+     "id": "g276",
+     "side": "R",
+     "pos": 3,
+     "to": "R116",
+     "entry": "g277"
+    },
+    {
+     "id": "g278",
+     "side": "B",
+     "pos": 3,
+     "to": "R117",
+     "entry": "g279"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R114",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -580,
+   "y": -350,
+   "w": 40,
+   "h": 45,
+   "links": [
+    {
+     "a": "R111",
+     "b": "R114",
+     "kind": "open",
+     "gateA": "g272",
+     "gateB": "g273"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g273",
+     "side": "L",
+     "pos": 24,
+     "to": "R111",
+     "entry": "g272"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": "pickup",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R115",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -975,
+   "y": -300,
+   "w": 180,
+   "h": 25,
+   "links": [
+    {
+     "a": "R113",
+     "b": "R115",
+     "kind": "open",
+     "gateA": "g274",
+     "gateB": "g275"
+    },
+    {
+     "a": "R115",
+     "b": "R118",
+     "kind": "open",
+     "gateA": "g280",
+     "gateB": "g281"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g275",
+     "side": "R",
+     "pos": 8,
+     "to": "R113",
+     "entry": "g274"
+    },
+    {
+     "id": "g280",
+     "side": "L",
+     "pos": 5,
+     "to": "R118",
+     "entry": "g281"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R116",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -755,
+   "y": -365,
+   "w": 60,
+   "h": 35,
+   "links": [
+    {
+     "a": "R113",
+     "b": "R116",
+     "kind": "open",
+     "gateA": "g276",
+     "gateB": "g277"
+    },
+    {
+     "a": "R116",
+     "b": "R117",
+     "kind": "open",
+     "gateA": "g282",
+     "gateB": "g283"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g277",
+     "side": "L",
+     "pos": 28,
+     "to": "R113",
+     "entry": "g276"
+    },
+    {
+     "id": "g282",
+     "side": "L",
+     "pos": 12,
+     "to": "R117",
+     "entry": "g283"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R117",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -835,
+   "y": -380,
+   "w": 80,
+   "h": 40,
+   "links": [
+    {
+     "a": "R116",
+     "b": "R117",
+     "kind": "open",
+     "gateA": "g282",
+     "gateB": "g283"
+    },
+    {
+     "a": "R113",
+     "b": "R117",
+     "kind": "open",
+     "gateA": "g278",
+     "gateB": "g279"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g279",
+     "side": "T",
+     "pos": 43,
+     "to": "R113",
+     "entry": "g278"
+    },
+    {
+     "id": "g283",
+     "side": "R",
+     "pos": 27,
+     "to": "R116",
+     "entry": "g282"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R118",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -1155,
+   "y": -420,
+   "w": 180,
+   "h": 140,
+   "links": [
+    {
+     "a": "R115",
+     "b": "R118",
+     "kind": "open",
+     "gateA": "g280",
+     "gateB": "g281"
+    },
+    {
+     "a": "R118",
+     "b": "R119",
+     "kind": "open",
+     "gateA": "g284",
+     "gateB": "g285"
+    },
+    {
+     "a": "R118",
+     "b": "R122",
+     "kind": "open",
+     "gateA": "g286",
+     "gateB": "g287"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g281",
+     "side": "R",
+     "pos": 125,
+     "to": "R115",
+     "entry": "g280"
+    },
+    {
+     "id": "g284",
+     "side": "L",
+     "pos": 116,
+     "to": "R119",
+     "entry": "g285"
+    },
+    {
+     "id": "g286",
+     "side": "T",
+     "pos": 90,
+     "to": "R122",
+     "entry": "g287"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R119",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -1250,
+   "y": -315,
+   "w": 95,
+   "h": 25,
+   "links": [
+    {
+     "a": "R118",
+     "b": "R119",
+     "kind": "open",
+     "gateA": "g284",
+     "gateB": "g285"
+    },
+    {
+     "a": "R119",
+     "b": "R120",
+     "kind": "open",
+     "gateA": "g288",
+     "gateB": "g289"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g285",
+     "side": "R",
+     "pos": 11,
+     "to": "R118",
+     "entry": "g284"
+    },
+    {
+     "id": "g288",
+     "side": "L",
+     "pos": 11,
+     "to": "R120",
+     "entry": "g289"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R120",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -1300,
+   "y": -310,
+   "w": 50,
+   "h": 140,
+   "links": [
+    {
+     "a": "R119",
+     "b": "R120",
+     "kind": "open",
+     "gateA": "g288",
+     "gateB": "g289"
+    },
+    {
+     "a": "R120",
+     "b": "R121",
+     "kind": "open",
+     "gateA": "g290",
+     "gateB": "g291"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g289",
+     "side": "R",
+     "pos": 6,
+     "to": "R119",
+     "entry": "g288"
+    },
+    {
+     "id": "g290",
+     "side": "L",
+     "pos": 78,
+     "to": "R121",
+     "entry": "g291"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R121",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -1445,
+   "y": -255,
+   "w": 145,
+   "h": 45,
+   "links": [
+    {
+     "a": "R120",
+     "b": "R121",
+     "kind": "open",
+     "gateA": "g290",
+     "gateB": "g291"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g291",
+     "side": "R",
+     "pos": 23,
+     "to": "R120",
+     "entry": "g290"
+    }
+   ],
+   "ability": "shadowdash",
+   "content": "ability",
+   "arena": true,
+   "bench": false,
+   "dark": true,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": true,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R122",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -1095,
+   "y": -280,
+   "w": 40,
+   "h": 45,
+   "links": [
+    {
+     "a": "R118",
+     "b": "R122",
+     "kind": "open",
+     "gateA": "g286",
+     "gateB": "g287"
+    },
+    {
+     "a": "R122",
+     "b": "R123",
+     "kind": "open",
+     "gateA": "g292",
+     "gateB": "g293"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g287",
+     "side": "B",
+     "pos": 30,
+     "to": "R118",
+     "entry": "g286"
+    },
+    {
+     "id": "g292",
+     "side": "R",
+     "pos": 38,
+     "to": "R123",
+     "entry": "g293"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R123",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -1055,
+   "y": -245,
+   "w": 45,
+   "h": 60,
+   "links": [
+    {
+     "a": "R122",
+     "b": "R123",
+     "kind": "open",
+     "gateA": "g292",
+     "gateB": "g293"
+    },
+    {
+     "a": "R123",
+     "b": "R124",
+     "kind": "open",
+     "gateA": "g294",
+     "gateB": "g295"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g293",
+     "side": "L",
+     "pos": 3,
+     "to": "R122",
+     "entry": "g292"
+    },
+    {
+     "id": "g294",
+     "side": "T",
+     "pos": 14,
+     "to": "R124",
+     "entry": "g295"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R124",
+   "biome": "dark-nest",
+   "tier": 3,
+   "x": -1065,
+   "y": -185,
+   "w": 45,
+   "h": 40,
+   "links": [
+    {
+     "a": "R123",
+     "b": "R124",
+     "kind": "open",
+     "gateA": "g294",
+     "gateB": "g295"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g295",
+     "side": "B",
+     "pos": 24,
+     "to": "R123",
+     "entry": "g294"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": "chest",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "blackout"
+  },
+  {
+   "id": "R125",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -330,
+   "y": -475,
+   "w": 75,
+   "h": 35,
+   "links": [
+    {
+     "a": "R99",
+     "b": "R125",
+     "kind": "biome",
+     "gateA": "g246",
+     "gateB": "g247"
+    },
+    {
+     "a": "R125",
+     "b": "R126",
+     "kind": "open",
+     "gateA": "g296",
+     "gateB": "g297"
+    },
+    {
+     "a": "R98",
+     "b": "R125",
+     "kind": "biome",
+     "gateA": "g240",
+     "gateB": "g241"
+    },
+    {
+     "a": "R125",
+     "b": "R129",
+     "kind": "shortcut",
+     "gateA": "g298",
+     "gateB": "g299"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g241",
+     "side": "T",
+     "pos": 68,
+     "to": "R98",
+     "entry": "g240",
+     "lockFar": "doublejump"
+    },
+    {
+     "id": "g247",
+     "side": "R",
+     "pos": 20,
+     "to": "R99",
+     "entry": "g246",
+     "lockFar": "doublejump"
+    },
+    {
+     "id": "g296",
+     "side": "T",
+     "pos": 13,
+     "to": "R126",
+     "entry": "g297"
+    },
+    {
+     "id": "g298",
+     "side": "B",
+     "pos": 6,
+     "to": "R129",
+     "entry": "g299",
+     "lock": "lever"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim"
+  },
+  {
+   "id": "R126",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -405,
+   "y": -440,
+   "w": 95,
+   "h": 50,
+   "links": [
+    {
+     "a": "R125",
+     "b": "R126",
+     "kind": "open",
+     "gateA": "g296",
+     "gateB": "g297"
+    },
+    {
+     "a": "R126",
+     "b": "R127",
+     "kind": "open",
+     "gateA": "g300",
+     "gateB": "g301"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g297",
+     "side": "B",
+     "pos": 88,
+     "to": "R125",
+     "entry": "g296"
+    },
+    {
+     "id": "g300",
+     "side": "L",
+     "pos": 10,
+     "to": "R127",
+     "entry": "g301"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim"
+  },
+  {
+   "id": "R127",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -475,
+   "y": -450,
+   "w": 70,
+   "h": 35,
+   "links": [
+    {
+     "a": "R126",
+     "b": "R127",
+     "kind": "open",
+     "gateA": "g300",
+     "gateB": "g301"
+    },
+    {
+     "a": "R127",
+     "b": "R128",
+     "kind": "open",
+     "gateA": "g302",
+     "gateB": "g303"
+    },
+    {
+     "a": "R76",
+     "b": "R127",
+     "kind": "biome",
+     "gateA": "g196",
+     "gateB": "g197"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g197",
+     "side": "T",
+     "pos": 20,
+     "to": "R76",
+     "entry": "g196",
+     "lockFar": "doublejump"
+    },
+    {
+     "id": "g301",
+     "side": "R",
+     "pos": 20,
+     "to": "R126",
+     "entry": "g300"
+    },
+    {
+     "id": "g302",
+     "side": "B",
+     "pos": 43,
+     "to": "R128",
+     "entry": "g303"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": true,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim"
+  },
+  {
+   "id": "R128",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -465,
+   "y": -490,
+   "w": 120,
+   "h": 40,
+   "links": [
+    {
+     "a": "R127",
+     "b": "R128",
+     "kind": "open",
+     "gateA": "g302",
+     "gateB": "g303"
+    },
+    {
+     "a": "R128",
+     "b": "R129",
+     "kind": "open",
+     "gateA": "g304",
+     "gateB": "g305"
+    },
+    {
+     "a": "R128",
+     "b": "R131",
+     "kind": "open",
+     "gateA": "g306",
+     "gateB": "g307"
+    },
+    {
+     "a": "R128",
+     "b": "R130",
+     "kind": "open",
+     "gateA": "g308",
+     "gateB": "g309"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g303",
+     "side": "T",
+     "pos": 33,
+     "to": "R127",
+     "entry": "g302"
+    },
+    {
+     "id": "g304",
+     "side": "R",
+     "pos": 4,
+     "to": "R129",
+     "entry": "g305"
+    },
+    {
+     "id": "g306",
+     "side": "L",
+     "pos": 11,
+     "to": "R131",
+     "entry": "g307"
+    },
+    {
+     "id": "g308",
+     "side": "B",
+     "pos": 65,
+     "to": "R130",
+     "entry": "g309"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim"
+  },
+  {
+   "id": "R129",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -345,
+   "y": -505,
+   "w": 130,
+   "h": 30,
+   "links": [
+    {
+     "a": "R128",
+     "b": "R129",
+     "kind": "open",
+     "gateA": "g304",
+     "gateB": "g305"
+    },
+    {
+     "a": "R129",
+     "b": "R130",
+     "kind": "open",
+     "gateA": "g310",
+     "gateB": "g311"
+    },
+    {
+     "a": "R125",
+     "b": "R129",
+     "kind": "shortcut",
+     "gateA": "g298",
+     "gateB": "g299"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g299",
+     "side": "T",
+     "pos": 21,
+     "to": "R125",
+     "entry": "g298",
+     "oneWayOpen": true
+    },
+    {
+     "id": "g305",
+     "side": "L",
+     "pos": 19,
+     "to": "R128",
+     "entry": "g304"
+    },
+    {
+     "id": "g310",
+     "side": "L",
+     "pos": 6,
+     "to": "R130",
+     "entry": "g311"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim"
+  },
+  {
+   "id": "R130",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -460,
+   "y": -525,
+   "w": 115,
+   "h": 35,
+   "links": [
+    {
+     "a": "R129",
+     "b": "R130",
+     "kind": "open",
+     "gateA": "g310",
+     "gateB": "g311"
+    },
+    {
+     "a": "R128",
+     "b": "R130",
+     "kind": "open",
+     "gateA": "g308",
+     "gateB": "g309"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g309",
+     "side": "T",
+     "pos": 60,
+     "to": "R128",
+     "entry": "g308"
+    },
+    {
+     "id": "g311",
+     "side": "R",
+     "pos": 26,
+     "to": "R129",
+     "entry": "g310"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": true,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim"
+  },
+  {
+   "id": "R131",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -575,
+   "y": -525,
+   "w": 110,
+   "h": 60,
+   "links": [
+    {
+     "a": "R128",
+     "b": "R131",
+     "kind": "open",
+     "gateA": "g306",
+     "gateB": "g307"
+    },
+    {
+     "a": "R131",
+     "b": "R132",
+     "kind": "open",
+     "gateA": "g312",
+     "gateB": "g313"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g307",
+     "side": "R",
+     "pos": 46,
+     "to": "R128",
+     "entry": "g306"
+    },
+    {
+     "id": "g312",
+     "side": "B",
+     "pos": 3,
+     "to": "R132",
+     "entry": "g313"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim"
+  },
+  {
+   "id": "R132",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -625,
+   "y": -560,
+   "w": 60,
+   "h": 35,
+   "links": [
+    {
+     "a": "R131",
+     "b": "R132",
+     "kind": "open",
+     "gateA": "g312",
+     "gateB": "g313"
+    },
+    {
+     "a": "R132",
+     "b": "R133",
+     "kind": "open",
+     "gateA": "g314",
+     "gateB": "g315"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g313",
+     "side": "T",
+     "pos": 53,
+     "to": "R131",
+     "entry": "g312"
+    },
+    {
+     "id": "g314",
+     "side": "L",
+     "pos": 2,
+     "to": "R133",
+     "entry": "g315"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim"
+  },
+  {
+   "id": "R133",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -745,
+   "y": -590,
+   "w": 120,
+   "h": 40,
+   "links": [
+    {
+     "a": "R132",
+     "b": "R133",
+     "kind": "open",
+     "gateA": "g314",
+     "gateB": "g315"
+    },
+    {
+     "a": "R133",
+     "b": "R134",
+     "kind": "open",
+     "gateA": "g316",
+     "gateB": "g317"
+    },
+    {
+     "a": "R133",
+     "b": "R135",
+     "kind": "open",
+     "gateA": "g318",
+     "gateB": "g319"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g315",
+     "side": "R",
+     "pos": 32,
+     "to": "R132",
+     "entry": "g314"
+    },
+    {
+     "id": "g316",
+     "side": "R",
+     "pos": 7,
+     "to": "R134",
+     "entry": "g317"
+    },
+    {
+     "id": "g318",
+     "side": "L",
+     "pos": 5,
+     "to": "R135",
+     "entry": "g319"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": true,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim"
+  },
+  {
+   "id": "R134",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -625,
+   "y": -610,
+   "w": 75,
+   "h": 35,
+   "links": [
+    {
+     "a": "R133",
+     "b": "R134",
+     "kind": "open",
+     "gateA": "g316",
+     "gateB": "g317"
+    },
+    {
+     "a": "R134",
+     "b": "R136",
+     "kind": "biome",
+     "gateA": "g320",
+     "gateB": "g321"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g317",
+     "side": "L",
+     "pos": 27,
+     "to": "R133",
+     "entry": "g316"
+    },
+    {
+     "id": "g320",
+     "side": "R",
+     "pos": 19,
+     "to": "R136",
+     "entry": "g321",
+     "lock": "shadowdash"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim"
+  },
+  {
+   "id": "R135",
+   "biome": "ash-edge",
+   "tier": 3,
+   "x": -850,
+   "y": -690,
+   "w": 105,
+   "h": 140,
+   "links": [
+    {
+     "a": "R133",
+     "b": "R135",
+     "kind": "open",
+     "gateA": "g318",
+     "gateB": "g319"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g319",
+     "side": "R",
+     "pos": 105,
+     "to": "R133",
+     "entry": "g318"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "ability",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": true,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "furnace-rim",
+   "ability": "swim"
+  },
+  {
+   "id": "R136",
+   "biome": "abyss",
+   "tier": 4,
+   "x": -550,
+   "y": -670,
+   "w": 75,
+   "h": 110,
+   "links": [
+    {
+     "a": "R134",
+     "b": "R136",
+     "kind": "biome",
+     "gateA": "g320",
+     "gateB": "g321"
+    },
+    {
+     "a": "R136",
+     "b": "R137",
+     "kind": "open",
+     "gateA": "g322",
+     "gateB": "g323"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g321",
+     "side": "L",
+     "pos": 79,
+     "to": "R134",
+     "entry": "g320",
+     "lockFar": "shadowdash"
+    },
+    {
+     "id": "g322",
+     "side": "R",
+     "pos": 84,
+     "to": "R137",
+     "entry": "g323"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": true,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "null-core"
+  },
+  {
+   "id": "R137",
+   "biome": "abyss",
+   "tier": 4,
+   "x": -475,
+   "y": -690,
+   "w": 165,
+   "h": 140,
+   "links": [
+    {
+     "a": "R136",
+     "b": "R137",
+     "kind": "open",
+     "gateA": "g322",
+     "gateB": "g323"
+    },
+    {
+     "a": "R137",
+     "b": "R138",
+     "kind": "open",
+     "gateA": "g324",
+     "gateB": "g325"
+    },
+    {
+     "a": "R137",
+     "b": "R139",
+     "kind": "open",
+     "gateA": "g326",
+     "gateB": "g327"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g323",
+     "side": "L",
+     "pos": 104,
+     "to": "R136",
+     "entry": "g322"
+    },
+    {
+     "id": "g324",
+     "side": "R",
+     "pos": 13,
+     "to": "R138",
+     "entry": "g325"
+    },
+    {
+     "id": "g326",
+     "side": "B",
+     "pos": 5,
+     "to": "R139",
+     "entry": "g327"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": true,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "null-core"
+  },
+  {
+   "id": "R138",
+   "biome": "abyss",
+   "tier": 4,
+   "x": -310,
+   "y": -695,
+   "w": 115,
+   "h": 45,
+   "links": [
+    {
+     "a": "R137",
+     "b": "R138",
+     "kind": "open",
+     "gateA": "g324",
+     "gateB": "g325"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g325",
+     "side": "L",
+     "pos": 18,
+     "to": "R137",
+     "entry": "g324"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "energy-shard",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": true,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "null-core"
+  },
+  {
+   "id": "R139",
+   "biome": "abyss",
+   "tier": 4,
+   "x": -635,
+   "y": -785,
+   "w": 200,
+   "h": 95,
+   "links": [
+    {
+     "a": "R137",
+     "b": "R139",
+     "kind": "open",
+     "gateA": "g326",
+     "gateB": "g327"
+    },
+    {
+     "a": "R139",
+     "b": "R140",
+     "kind": "open",
+     "gateA": "g328",
+     "gateB": "g329"
+    },
+    {
+     "a": "R139",
+     "b": "R141",
+     "kind": "open",
+     "gateA": "g330",
+     "gateB": "g331"
+    },
+    {
+     "a": "R139",
+     "b": "R142",
+     "kind": "open",
+     "gateA": "g332",
+     "gateB": "g333"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g327",
+     "side": "T",
+     "pos": 165,
+     "to": "R137",
+     "entry": "g326"
+    },
+    {
+     "id": "g328",
+     "side": "B",
+     "pos": 167,
+     "to": "R140",
+     "entry": "g329"
+    },
+    {
+     "id": "g330",
+     "side": "L",
+     "pos": 20,
+     "to": "R141",
+     "entry": "g331"
+    },
+    {
+     "id": "g332",
+     "side": "T",
+     "pos": 57,
+     "to": "R142",
+     "entry": "g333"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": true,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "null-core"
+  },
+  {
+   "id": "R140",
+   "biome": "abyss",
+   "tier": 4,
+   "x": -580,
+   "y": -835,
+   "w": 165,
+   "h": 50,
+   "links": [
+    {
+     "a": "R139",
+     "b": "R140",
+     "kind": "open",
+     "gateA": "g328",
+     "gateB": "g329"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g329",
+     "side": "T",
+     "pos": 112,
+     "to": "R139",
+     "entry": "g328"
+    }
+   ],
+   "bench": false,
+   "dark": true,
+   "content": "pickup",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": true,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "null-core"
+  },
+  {
+   "id": "R141",
+   "biome": "abyss",
+   "tier": 4,
+   "x": -750,
+   "y": -880,
+   "w": 115,
+   "h": 140,
+   "links": [
+    {
+     "a": "R139",
+     "b": "R141",
+     "kind": "open",
+     "gateA": "g330",
+     "gateB": "g331"
+    },
+    {
+     "a": "R141",
+     "b": "R143",
+     "kind": "open",
+     "gateA": "g334",
+     "gateB": "g335"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g331",
+     "side": "R",
+     "pos": 115,
+     "to": "R139",
+     "entry": "g330"
+    },
+    {
+     "id": "g334",
+     "side": "L",
+     "pos": 11,
+     "to": "R143",
+     "entry": "g335"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": true,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "null-core"
+  },
+  {
+   "id": "R142",
+   "biome": "abyss",
+   "tier": 4,
+   "x": -645,
+   "y": -690,
+   "w": 90,
+   "h": 30,
+   "links": [
+    {
+     "a": "R139",
+     "b": "R142",
+     "kind": "open",
+     "gateA": "g332",
+     "gateB": "g333"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g333",
+     "side": "B",
+     "pos": 67,
+     "to": "R139",
+     "entry": "g332"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "rescue",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": true,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "null-core"
+  },
+  {
+   "id": "R143",
+   "biome": "abyss",
+   "tier": 4,
+   "x": -865,
+   "y": -995,
+   "w": 115,
+   "h": 140,
+   "links": [
+    {
+     "a": "R141",
+     "b": "R143",
+     "kind": "open",
+     "gateA": "g334",
+     "gateB": "g335"
+    },
+    {
+     "a": "R143",
+     "b": "R144",
+     "kind": "open",
+     "gateA": "g336",
+     "gateB": "g337"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g335",
+     "side": "R",
+     "pos": 126,
+     "to": "R141",
+     "entry": "g334"
+    },
+    {
+     "id": "g336",
+     "side": "L",
+     "pos": 25,
+     "to": "R144",
+     "entry": "g337"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": true,
+    "diveFloor": false,
+    "shadowBarrier": true,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "null-core"
+  },
+  {
+   "id": "R144",
+   "biome": "trap-palace",
+   "tier": 4,
+   "x": -1050,
+   "y": -1005,
+   "w": 185,
+   "h": 140,
+   "links": [
+    {
+     "a": "R143",
+     "b": "R144",
+     "kind": "open",
+     "gateA": "g336",
+     "gateB": "g337"
+    },
+    {
+     "a": "R144",
+     "b": "R145",
+     "kind": "open",
+     "gateA": "g338",
+     "gateB": "g339"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g337",
+     "side": "R",
+     "pos": 35,
+     "to": "R143",
+     "entry": "g336"
+    },
+    {
+     "id": "g338",
+     "side": "B",
+     "pos": 65,
+     "to": "R145",
+     "entry": "g339"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "proving-stack"
+  },
+  {
+   "id": "R145",
+   "biome": "trap-palace",
+   "tier": 4,
+   "x": -995,
+   "y": -1145,
+   "w": 160,
+   "h": 140,
+   "links": [
+    {
+     "a": "R144",
+     "b": "R145",
+     "kind": "open",
+     "gateA": "g338",
+     "gateB": "g339"
+    },
+    {
+     "a": "R145",
+     "b": "R146",
+     "kind": "open",
+     "gateA": "g340",
+     "gateB": "g341"
+    },
+    {
+     "a": "R145",
+     "b": "R148",
+     "kind": "open",
+     "gateA": "g342",
+     "gateB": "g343"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g339",
+     "side": "T",
+     "pos": 10,
+     "to": "R144",
+     "entry": "g338"
+    },
+    {
+     "id": "g340",
+     "side": "L",
+     "pos": 2,
+     "to": "R146",
+     "entry": "g341"
+    },
+    {
+     "id": "g342",
+     "side": "R",
+     "pos": 8,
+     "to": "R148",
+     "entry": "g343"
+    }
+   ],
+   "bench": true,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "proving-stack"
+  },
+  {
+   "id": "R146",
+   "biome": "trap-palace",
+   "tier": 4,
+   "x": -1195,
+   "y": -1270,
+   "w": 200,
+   "h": 135,
+   "links": [
+    {
+     "a": "R145",
+     "b": "R146",
+     "kind": "open",
+     "gateA": "g340",
+     "gateB": "g341"
+    },
+    {
+     "a": "R146",
+     "b": "R147",
+     "kind": "open",
+     "gateA": "g344",
+     "gateB": "g345"
+    },
+    {
+     "a": "R146",
+     "b": "R149",
+     "kind": "open",
+     "gateA": "g346",
+     "gateB": "g347"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g341",
+     "side": "R",
+     "pos": 127,
+     "to": "R145",
+     "entry": "g340"
+    },
+    {
+     "id": "g344",
+     "side": "R",
+     "pos": 95,
+     "to": "R147",
+     "entry": "g345"
+    },
+    {
+     "id": "g346",
+     "side": "L",
+     "pos": 49,
+     "to": "R149",
+     "entry": "g347"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "proving-stack"
+  },
+  {
+   "id": "R147",
+   "biome": "trap-palace",
+   "tier": 4,
+   "x": -995,
+   "y": -1270,
+   "w": 125,
+   "h": 115,
+   "links": [
+    {
+     "a": "R146",
+     "b": "R147",
+     "kind": "open",
+     "gateA": "g344",
+     "gateB": "g345"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g345",
+     "side": "L",
+     "pos": 95,
+     "to": "R146",
+     "entry": "g344"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "rescue",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "proving-stack"
+  },
+  {
+   "id": "R148",
+   "biome": "trap-palace",
+   "tier": 4,
+   "x": -835,
+   "y": -1230,
+   "w": 190,
+   "h": 115,
+   "links": [
+    {
+     "a": "R145",
+     "b": "R148",
+     "kind": "open",
+     "gateA": "g342",
+     "gateB": "g343"
+    },
+    {
+     "a": "R148",
+     "b": "R151",
+     "kind": "open",
+     "gateA": "g348",
+     "gateB": "g349"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g343",
+     "side": "L",
+     "pos": 93,
+     "to": "R145",
+     "entry": "g342"
+    },
+    {
+     "id": "g348",
+     "side": "R",
+     "pos": 106,
+     "to": "R151",
+     "entry": "g349",
+     "lock": "longdash"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "proving-stack"
+  },
+  {
+   "id": "R149",
+   "biome": "trap-palace",
+   "tier": 4,
+   "x": -1395,
+   "y": -1350,
+   "w": 200,
+   "h": 140,
+   "links": [
+    {
+     "a": "R146",
+     "b": "R149",
+     "kind": "open",
+     "gateA": "g346",
+     "gateB": "g347"
+    },
+    {
+     "a": "R149",
+     "b": "R150",
+     "kind": "open",
+     "gateA": "g350",
+     "gateB": "g351"
+    },
+    {
+     "a": "R149",
+     "b": "R152",
+     "kind": "open",
+     "gateA": "g352",
+     "gateB": "g353"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g347",
+     "side": "R",
+     "pos": 129,
+     "to": "R146",
+     "entry": "g346"
+    },
+    {
+     "id": "g350",
+     "side": "R",
+     "pos": 4,
+     "to": "R150",
+     "entry": "g351"
+    },
+    {
+     "id": "g352",
+     "side": "L",
+     "pos": 2,
+     "to": "R152",
+     "entry": "g353"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": null,
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": true,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "proving-stack"
+  },
+  {
+   "id": "R150",
+   "biome": "trap-palace",
+   "tier": 4,
+   "x": -1195,
+   "y": -1475,
+   "w": 200,
+   "h": 140,
+   "links": [
+    {
+     "a": "R149",
+     "b": "R150",
+     "kind": "open",
+     "gateA": "g350",
+     "gateB": "g351"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g351",
+     "side": "L",
+     "pos": 129,
+     "to": "R149",
+     "entry": "g350"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "pickup",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": true,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "proving-stack"
+  },
+  {
+   "id": "R151",
+   "biome": "trap-palace",
+   "tier": 4,
+   "x": -645,
+   "y": -1145,
+   "w": 200,
+   "h": 140,
+   "links": [
+    {
+     "a": "R148",
+     "b": "R151",
+     "kind": "open",
+     "gateA": "g348",
+     "gateB": "g349"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g349",
+     "side": "L",
+     "pos": 21,
+     "to": "R148",
+     "entry": "g348"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "health-shard",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": true,
+    "currencyRock": true,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": false,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "proving-stack"
+  },
+  {
+   "id": "R152",
+   "biome": "trap-palace",
+   "tier": 4,
+   "x": -1595,
+   "y": -1470,
+   "w": 200,
+   "h": 130,
+   "links": [
+    {
+     "a": "R149",
+     "b": "R152",
+     "kind": "open",
+     "gateA": "g352",
+     "gateB": "g353"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g353",
+     "side": "R",
+     "pos": 122,
+     "to": "R149",
+     "entry": "g352"
+    }
+   ],
+   "bench": false,
+   "dark": false,
+   "content": "pickup",
+   "features": {
+    "breakableWall": false,
+    "breakableFloor": false,
+    "currencyRock": false,
+    "energyTotem": false,
+    "arena": false,
+    "collapseFloors": false,
+    "acid": false,
+    "water": false,
+    "diveFloor": true,
+    "shadowBarrier": false,
+    "tollGate": false,
+    "lift": false
+   },
+   "zone": "proving-stack"
+  },
+  {
+   "id": "R153",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R102",
+     "b": "R153",
+     "kind": "door"
+    },
+    {
+     "a": "R153",
+     "b": "R186",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g355",
+     "side": "L",
+     "pos": 3,
+     "to": "R102",
+     "entry": "g354"
+    },
+    {
+     "id": "g420",
+     "side": "D",
+     "pos": 23,
+     "to": "R186",
+     "entry": "g421"
+    }
+   ],
+   "interior": true,
+   "content": "bench",
+   "bench": true,
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R154",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R70",
+     "b": "R154",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g357",
+     "side": "L",
+     "pos": 3,
+     "to": "R70",
+     "entry": "g356"
+    }
+   ],
+   "interior": true,
+   "content": "map-seller",
+   "bench": false,
+   "zone": "galleria"
+  },
+  {
+   "id": "R155",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R70",
+     "b": "R155",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g359",
+     "side": "L",
+     "pos": 3,
+     "to": "R70",
+     "entry": "g358"
+    }
+   ],
+   "interior": true,
+   "content": "map-seller",
+   "bench": false,
+   "zone": "galleria"
+  },
+  {
+   "id": "R156",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R67",
+     "b": "R156",
+     "kind": "door"
+    },
+    {
+     "a": "R156",
+     "b": "R169",
+     "kind": "door"
+    },
+    {
+     "a": "R156",
+     "b": "R173",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g361",
+     "side": "L",
+     "pos": 3,
+     "to": "R67",
+     "entry": "g360"
+    },
+    {
+     "id": "g386",
+     "side": "D",
+     "pos": 13,
+     "to": "R169",
+     "entry": "g387"
+    },
+    {
+     "id": "g394",
+     "side": "D",
+     "pos": 31,
+     "to": "R173",
+     "entry": "g395"
+    }
+   ],
+   "interior": true,
+   "content": "bench",
+   "bench": true,
+   "zone": "driftyard"
+  },
+  {
+   "id": "R157",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R34",
+     "b": "R157",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g363",
+     "side": "L",
+     "pos": 3,
+     "to": "R34",
+     "entry": "g362"
+    }
+   ],
+   "interior": true,
+   "content": "npc",
+   "bench": false,
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R158",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R96",
+     "b": "R158",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g365",
+     "side": "L",
+     "pos": 3,
+     "to": "R96",
+     "entry": "g364"
+    }
+   ],
+   "interior": true,
+   "content": "stash",
+   "bench": false,
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R159",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R41",
+     "b": "R159",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g367",
+     "side": "L",
+     "pos": 3,
+     "to": "R41",
+     "entry": "g366"
+    }
+   ],
+   "interior": true,
+   "content": "stash",
+   "bench": false,
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R160",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R52",
+     "b": "R160",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g369",
+     "side": "L",
+     "pos": 3,
+     "to": "R52",
+     "entry": "g368"
+    }
+   ],
+   "interior": true,
+   "content": "map-seller",
+   "bench": false,
+   "zone": "saltworks"
+  },
+  {
+   "id": "R161",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R100",
+     "b": "R161",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g371",
+     "side": "L",
+     "pos": 3,
+     "to": "R100",
+     "entry": "g370"
+    }
+   ],
+   "interior": true,
+   "content": "map-seller",
+   "bench": false,
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R162",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R13",
+     "b": "R162",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g373",
+     "side": "L",
+     "pos": 3,
+     "to": "R13",
+     "entry": "g372"
+    }
+   ],
+   "interior": true,
+   "content": "npc",
+   "bench": false,
+   "zone": "trunkways"
+  },
+  {
+   "id": "R163",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R6",
+     "b": "R163",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g375",
+     "side": "L",
+     "pos": 3,
+     "to": "R6",
+     "entry": "g374"
+    }
+   ],
+   "interior": true,
+   "content": "stash",
+   "bench": false,
+   "zone": "trunkways"
+  },
+  {
+   "id": "R164",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R78",
+     "b": "R164",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g377",
+     "side": "L",
+     "pos": 3,
+     "to": "R78",
+     "entry": "g376"
+    }
+   ],
+   "interior": true,
+   "content": "map-seller",
+   "bench": false,
+   "zone": "galleria"
+  },
+  {
+   "id": "R165",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R52",
+     "b": "R165",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g379",
+     "side": "L",
+     "pos": 3,
+     "to": "R52",
+     "entry": "g378"
+    }
+   ],
+   "interior": true,
+   "content": "npc",
+   "bench": false,
+   "zone": "saltworks"
+  },
+  {
+   "id": "R166",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R11",
+     "b": "R166",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g381",
+     "side": "L",
+     "pos": 3,
+     "to": "R11",
+     "entry": "g380"
+    }
+   ],
+   "interior": true,
+   "content": "stash",
+   "bench": false,
+   "zone": "trunkways"
+  },
+  {
+   "id": "R167",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R21",
+     "b": "R167",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g383",
+     "side": "L",
+     "pos": 3,
+     "to": "R21",
+     "entry": "g382"
+    }
+   ],
+   "interior": true,
+   "content": "stash",
+   "bench": false,
+   "zone": "trunkways"
+  },
+  {
+   "id": "R168",
+   "biome": "hub-caverns",
+   "tier": 0,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R22",
+     "b": "R168",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g385",
+     "side": "L",
+     "pos": 3,
+     "to": "R22",
+     "entry": "g384"
+    }
+   ],
+   "interior": true,
+   "content": "shop",
+   "bench": false,
+   "zone": "trunkways"
+  },
+  {
+   "id": "R169",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R156",
+     "b": "R169",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g387",
+     "side": "L",
+     "pos": 3,
+     "to": "R156",
+     "entry": "g386"
+    }
+   ],
+   "interior": true,
+   "content": "stash",
+   "bench": false,
+   "zone": "driftyard"
+  },
+  {
+   "id": "R170",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R95",
+     "b": "R170",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g389",
+     "side": "L",
+     "pos": 3,
+     "to": "R95",
+     "entry": "g388"
+    }
+   ],
+   "interior": true,
+   "content": "map-seller",
+   "bench": false,
+   "zone": "coldsink"
+  },
+  {
+   "id": "R171",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R80",
+     "b": "R171",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g391",
+     "side": "L",
+     "pos": 3,
+     "to": "R80",
+     "entry": "g390"
+    }
+   ],
+   "interior": true,
+   "content": "stash",
+   "bench": false,
+   "zone": "galleria"
+  },
+  {
+   "id": "R172",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R91",
+     "b": "R172",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g393",
+     "side": "L",
+     "pos": 3,
+     "to": "R91",
+     "entry": "g392"
+    }
+   ],
+   "interior": true,
+   "content": "bench",
+   "bench": true,
+   "zone": "coldsink"
+  },
+  {
+   "id": "R173",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R156",
+     "b": "R173",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g395",
+     "side": "L",
+     "pos": 3,
+     "to": "R156",
+     "entry": "g394"
+    }
+   ],
+   "interior": true,
+   "content": "map-seller",
+   "bench": false,
+   "zone": "driftyard"
+  },
+  {
+   "id": "R174",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R43",
+     "b": "R174",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g397",
+     "side": "L",
+     "pos": 3,
+     "to": "R43",
+     "entry": "g396"
+    }
+   ],
+   "interior": true,
+   "content": "npc",
+   "bench": false,
+   "zone": "fiberwood"
+  },
+  {
+   "id": "R175",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R51",
+     "b": "R175",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g399",
+     "side": "L",
+     "pos": 3,
+     "to": "R51",
+     "entry": "g398"
+    }
+   ],
+   "interior": true,
+   "content": "shop",
+   "bench": false,
+   "zone": "saltworks"
+  },
+  {
+   "id": "R176",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R78",
+     "b": "R176",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g401",
+     "side": "L",
+     "pos": 3,
+     "to": "R78",
+     "entry": "g400"
+    }
+   ],
+   "interior": true,
+   "content": "bench",
+   "bench": true,
+   "zone": "galleria"
+  },
+  {
+   "id": "R177",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R103",
+     "b": "R177",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g403",
+     "side": "L",
+     "pos": 3,
+     "to": "R103",
+     "entry": "g402"
+    }
+   ],
+   "interior": true,
+   "content": "map-seller",
+   "bench": false,
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R178",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R53",
+     "b": "R178",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g405",
+     "side": "L",
+     "pos": 3,
+     "to": "R53",
+     "entry": "g404"
+    }
+   ],
+   "interior": true,
+   "content": "map-seller",
+   "bench": false,
+   "zone": "saltworks"
+  },
+  {
+   "id": "R179",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R84",
+     "b": "R179",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g407",
+     "side": "L",
+     "pos": 3,
+     "to": "R84",
+     "entry": "g406"
+    }
+   ],
+   "interior": true,
+   "content": "stash",
+   "bench": false,
+   "zone": "galleria"
+  },
+  {
+   "id": "R180",
+   "biome": "flooded-sewers",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R94",
+     "b": "R180",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g409",
+     "side": "L",
+     "pos": 3,
+     "to": "R94",
+     "entry": "g408"
+    }
+   ],
+   "interior": true,
+   "content": "npc",
+   "bench": false,
+   "zone": "coldsink"
+  },
+  {
+   "id": "R181",
+   "biome": "fungal-caves",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R51",
+     "b": "R181",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g411",
+     "side": "L",
+     "pos": 3,
+     "to": "R51",
+     "entry": "g410"
+    }
+   ],
+   "interior": true,
+   "content": "shop",
+   "bench": false,
+   "zone": "saltworks"
+  },
+  {
+   "id": "R182",
+   "biome": "mist-canyon",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R62",
+     "b": "R182",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g413",
+     "side": "L",
+     "pos": 3,
+     "to": "R62",
+     "entry": "g412"
+    }
+   ],
+   "interior": true,
+   "content": "npc",
+   "bench": false,
+   "zone": "driftyard"
+  },
+  {
+   "id": "R183",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R100",
+     "b": "R183",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g415",
+     "side": "L",
+     "pos": 3,
+     "to": "R100",
+     "entry": "g414"
+    }
+   ],
+   "interior": true,
+   "content": "map-seller",
+   "bench": false,
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R184",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R86",
+     "b": "R184",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g417",
+     "side": "L",
+     "pos": 3,
+     "to": "R86",
+     "entry": "g416"
+    }
+   ],
+   "interior": true,
+   "content": "npc",
+   "bench": false,
+   "zone": "galleria"
+  },
+  {
+   "id": "R185",
+   "biome": "rain-city",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R76",
+     "b": "R185",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g419",
+     "side": "L",
+     "pos": 3,
+     "to": "R76",
+     "entry": "g418"
+    }
+   ],
+   "interior": true,
+   "content": "shop",
+   "bench": false,
+   "zone": "galleria"
+  },
+  {
+   "id": "R186",
+   "biome": "crystal-mines",
+   "tier": 2,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R153",
+     "b": "R186",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g421",
+     "side": "L",
+     "pos": 3,
+     "to": "R153",
+     "entry": "g420"
+    }
+   ],
+   "interior": true,
+   "content": "shop",
+   "bench": false,
+   "zone": "chargeworks"
+  },
+  {
+   "id": "R187",
+   "biome": "overgrown-garden",
+   "tier": 1,
+   "x": null,
+   "y": null,
+   "w": 40,
+   "h": 25,
+   "links": [
+    {
+     "a": "R44",
+     "b": "R187",
+     "kind": "door"
+    }
+   ],
+   "gates": [
+    {
+     "id": "g423",
+     "side": "L",
+     "pos": 3,
+     "to": "R44",
+     "entry": "g422"
+    }
+   ],
+   "interior": true,
+   "content": "npc",
+   "bench": false,
+   "zone": "fiberwood"
+  }
+ ],
+ "stats": {
+  "rooms": 188,
+  "degreeHist": {
+   "1": 60,
+   "2": 54,
+   "3": 47,
+   "4": 20,
+   "5": 7
+  },
+  "loops": 25,
+  "benches": 24,
+  "hopsToBench": {
+   "0": 24,
+   "1": 55,
+   "2": 55,
+   "3": 47,
+   "4": 7
+  },
+  "gates": 424,
+  "sides": {
+   "T": 57,
+   "B": 57,
+   "L": 155,
+   "R": 120,
+   "D": 35
+  },
+  "deadEndShare": 0.319,
+  "loopsPerRoom": 0.133,
+  "hubTouchesBiomes": 3,
+  "biomeTouches": {
+   "intake": 2,
+   "relay-town": 2,
+   "trunkways": 3,
+   "fiberwood": 4,
+   "saltworks": 2,
+   "driftyard": 1,
+   "galleria": 5,
+   "coldsink": 3,
+   "chargeworks": 2,
+   "blackout": 2,
+   "furnace-rim": 3,
+   "null-core": 2,
+   "proving-stack": 1
+  },
+  "benchWithin3": 0.963,
+  "benchFurthest": 4,
+  "progression": [
+   {
+    "ability": null,
+    "at": "R0",
+    "newRooms": 35
+   },
+   {
+    "ability": "dash",
+    "at": "R28",
+    "newRooms": 51
+   },
+   {
+    "ability": "wall",
+    "at": "R45",
+    "newRooms": 59
+   },
+   {
+    "ability": "light",
+    "at": "R46",
+    "newRooms": 0
+   },
+   {
+    "ability": "doublejump",
+    "at": "R109",
+    "newRooms": 25
+   },
+   {
+    "ability": "dive",
+    "at": "R107",
+    "newRooms": 0
+   },
+   {
+    "ability": "longdash",
+    "at": "R85",
+    "newRooms": 0
+   },
+   {
+    "ability": "shadowdash",
+    "at": "R121",
+    "newRooms": 17
+   },
+   {
+    "ability": "swim",
+    "at": "R135",
+    "newRooms": 1
+   }
+  ]
+ },
+ "plan": {
+  "rooms": 150,
+  "score": 1.837
+ },
+ "biomes": [
+  {
+   "id": "intake",
+   "name": "The Intake",
+   "archetype": "tutorial-pass",
+   "tier": 0,
+   "role": "intro",
+   "color": "#8d99ae",
+   "rooms": 1,
+   "target": 1
+  },
+  {
+   "id": "relay-town",
+   "name": "Relay Town",
+   "archetype": "surface-town",
+   "tier": 0,
+   "role": "town",
+   "color": "#f2c14e",
+   "rooms": 3,
+   "target": 3
+  },
+  {
+   "id": "trunkways",
+   "name": "Trunkways",
+   "archetype": "hub-caverns",
+   "tier": 0,
+   "role": "hub",
+   "color": "#5b8def",
+   "rooms": 26,
+   "target": 26
+  },
+  {
+   "id": "fiberwood",
+   "name": "Fiberwood",
+   "archetype": "overgrown-garden",
+   "tier": 1,
+   "role": "first ring",
+   "color": "#3ddc97",
+   "rooms": 17,
+   "target": 17
+  },
+  {
+   "id": "saltworks",
+   "name": "Saltworks",
+   "archetype": "fungal-caves",
+   "tier": 1,
+   "role": "first ring",
+   "color": "#e8e4c9",
+   "rooms": 14,
+   "target": 14
+  },
+  {
+   "id": "driftyard",
+   "name": "Driftyard",
+   "archetype": "mist-canyon",
+   "tier": 1,
+   "role": "swarm",
+   "color": "#b08968",
+   "rooms": 7,
+   "target": 7
+  },
+  {
+   "id": "galleria",
+   "name": "The Galleria",
+   "archetype": "rain-city",
+   "tier": 2,
+   "role": "second ring",
+   "color": "#ff5fa2",
+   "rooms": 19,
+   "target": 19
+  },
+  {
+   "id": "coldsink",
+   "name": "Coldsink",
+   "archetype": "flooded-sewers",
+   "tier": 2,
+   "role": "second ring",
+   "color": "#35c9d6",
+   "rooms": 9,
+   "target": 9
+  },
+  {
+   "id": "chargeworks",
+   "name": "Chargeworks",
+   "archetype": "crystal-mines",
+   "tier": 2,
+   "role": "second ring",
+   "color": "#ffe14d",
+   "rooms": 14,
+   "target": 14
+  },
+  {
+   "id": "blackout",
+   "name": "Blackout",
+   "archetype": "dark-nest",
+   "tier": 3,
+   "role": "dark",
+   "color": "#7b61c9",
+   "rooms": 15,
+   "target": 15
+  },
+  {
+   "id": "furnace-rim",
+   "name": "Furnace Rim",
+   "archetype": "ash-edge",
+   "tier": 3,
+   "role": "vertical",
+   "color": "#ff7a3d",
+   "rooms": 11,
+   "target": 11
+  },
+  {
+   "id": "null-core",
+   "name": "Null Core",
+   "archetype": "abyss",
+   "tier": 4,
+   "role": "deep",
+   "color": "#aab4ff",
+   "rooms": 8,
+   "target": 8
+  },
+  {
+   "id": "proving-stack",
+   "name": "Proving Stack",
+   "archetype": "trap-palace",
+   "tier": 4,
+   "role": "gauntlet",
+   "color": "#ff4d4d",
+   "rooms": 9,
+   "target": 9
+  }
+ ],
+ "abilities": {
+  "dash": {
+   "name": "Burst",
+   "kind": "ladder",
+   "does": "short air dash; crosses 11-wide hazard pits",
+   "at": "R28",
+   "zone": "trunkways"
+  },
+  "wall": {
+   "name": "Mag-Grip",
+   "kind": "ladder",
+   "does": "cling to and kick off ferrous walls; climbs 4-wide shafts",
+   "at": "R45",
+   "zone": "fiberwood"
+  },
+  "doublejump": {
+   "name": "Thruster",
+   "kind": "ladder",
+   "does": "second jump in the air; climbs shafts whose walls cannot be gripped",
+   "at": "R109",
+   "zone": "chargeworks"
+  },
+  "shadowdash": {
+   "name": "Phase Shift",
+   "kind": "ladder",
+   "does": "dash that passes through firewall barriers",
+   "at": "R121",
+   "zone": "blackout"
+  },
+  "light": {
+   "name": "Fibre Lantern",
+   "kind": "side",
+   "does": "lights unpowered rooms",
+   "at": "R46",
+   "zone": "fiberwood"
+  },
+  "dive": {
+   "name": "Pile Driver",
+   "kind": "side",
+   "does": "downward slam that breaks floor grates",
+   "at": "R107",
+   "zone": "chargeworks"
+  },
+  "longdash": {
+   "name": "Rail Shunt",
+   "kind": "side",
+   "does": "charged dash with no distance limit; crosses 15-wide pits",
+   "at": "R85",
+   "zone": "galleria"
+  },
+  "swim": {
+   "name": "Ceramic Coat",
+   "kind": "side",
+   "does": "survive coolant and electrolyte pools",
+   "at": "R135",
+   "zone": "furnace-rim"
+  }
+ }
+}

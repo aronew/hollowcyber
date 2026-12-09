@@ -1,0 +1,55 @@
+{
+  "rooms": 150,
+  "seed": 94,
+  "note": "Biome plan for the world generator. `archetype` is the measured biome role in the interconnected-metroidvania-kit that supplies room sizes, density and enemy HP. Names and themes are ours.",
+  "abilities": {
+    "dash":       { "name": "Burst",         "kind": "ladder", "does": "short air dash; crosses 11-wide hazard pits" },
+    "wall":       { "name": "Mag-Grip",      "kind": "ladder", "does": "cling to and kick off ferrous walls; climbs 4-wide shafts" },
+    "doublejump": { "name": "Thruster",      "kind": "ladder", "does": "second jump in the air; climbs shafts whose walls cannot be gripped" },
+    "shadowdash": { "name": "Phase Shift",   "kind": "ladder", "does": "dash that passes through firewall barriers" },
+    "light":      { "name": "Fibre Lantern", "kind": "side", "home": "fiberwood",   "does": "lights unpowered rooms" },
+    "dive":       { "name": "Pile Driver",   "kind": "side", "home": "chargeworks", "does": "downward slam that breaks floor grates" },
+    "longdash":   { "name": "Rail Shunt",    "kind": "side", "home": "galleria",    "does": "charged dash with no distance limit; crosses 15-wide pits" },
+    "swim":       { "name": "Ceramic Coat",  "kind": "side", "home": "furnace-rim", "does": "survive coolant and electrolyte pools" }
+  },
+  "tiers": [
+    {
+      "opensWith": null,
+      "biomes": [
+        { "id": "intake",     "name": "The Intake",  "archetype": "tutorial-pass", "role": "intro",       "color": "#8d99ae" },
+        { "id": "relay-town", "name": "Relay Town",  "archetype": "surface-town",  "role": "town",        "color": "#f2c14e" },
+        { "id": "trunkways",  "name": "Trunkways",   "archetype": "hub-caverns",   "role": "hub",         "color": "#5b8def" }
+      ]
+    },
+    {
+      "opensWith": "dash",
+      "biomes": [
+        { "id": "fiberwood",  "name": "Fiberwood",   "archetype": "overgrown-garden", "role": "first ring", "color": "#3ddc97" },
+        { "id": "saltworks",  "name": "Saltworks",   "archetype": "fungal-caves",     "role": "first ring", "color": "#e8e4c9" },
+        { "id": "driftyard",  "name": "Driftyard",   "archetype": "mist-canyon",      "role": "swarm",      "color": "#b08968" }
+      ]
+    },
+    {
+      "opensWith": "wall",
+      "biomes": [
+        { "id": "galleria",    "name": "The Galleria", "archetype": "rain-city",      "role": "second ring", "color": "#ff5fa2" },
+        { "id": "coldsink",    "name": "Coldsink",     "archetype": "flooded-sewers", "role": "second ring", "color": "#35c9d6" },
+        { "id": "chargeworks", "name": "Chargeworks",  "archetype": "crystal-mines",  "role": "second ring", "color": "#ffe14d" }
+      ]
+    },
+    {
+      "opensWith": "doublejump",
+      "biomes": [
+        { "id": "blackout",    "name": "Blackout",    "archetype": "dark-nest", "role": "dark",     "color": "#7b61c9" },
+        { "id": "furnace-rim", "name": "Furnace Rim", "archetype": "ash-edge",  "role": "vertical", "color": "#ff7a3d" }
+      ]
+    },
+    {
+      "opensWith": "shadowdash",
+      "biomes": [
+        { "id": "null-core",     "name": "Null Core",     "archetype": "abyss",       "role": "deep",     "color": "#aab4ff" },
+        { "id": "proving-stack", "name": "Proving Stack", "archetype": "trap-palace", "role": "gauntlet", "color": "#ff4d4d" }
+      ]
+    }
+  ]
+}
