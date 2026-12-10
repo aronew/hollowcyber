@@ -2,7 +2,8 @@
 // Export paint guides for a room from the running game (start `npm run dev` first).
 //   node tools/paint/export-guides.cjs [http://localhost:5173] [R12]
 // Writes art/rooms/<room>/guides/: one PNG per layer canvas at its native size, one PNG per prop kind (props/, and fg/
-// for foreground kinds) at 64 px per tile, a composed screen (keyart.png) and meta.json describing where every picture sits in the room.
+// for foreground kinds) at 64 px per tile, a composed screen (keyart.png), one composed frame per terrain window
+// (scene_<n>.png) and meta.json describing where every picture sits in the room.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
@@ -52,7 +53,24 @@ const PROP_PPT = 64;
     roomSize: [window.__hc.room.w, window.__hc.room.h],
     solid: Array.from({ length: window.__hc.room.h + 6 }, (_, j) => Array.from({ length: window.__hc.room.w + 6 }, (_, i) => window.__hc.room.solid(i - 3, window.__hc.room.h + 2 - j) ? '#' : '.').join('')),
   })));
+  // One composed frame per terrain window (guides/terrain_windows.json, the same list compose.py cuts by): the whole
+  // scene seen through that window at 32 px per tile with the camera on its centre, so the structure sits exactly
+  // where its sheet has it. The foreground stack is off; nothing else is drawn in front of the structure.
+  const wf = path.join(out, 'terrain_windows.json');
+  const windows = fs.existsSync(wf) ? JSON.parse(fs.readFileSync(wf, 'utf8')) : [{ rect: [20, -1, 62, 17] }];
+  for (const f of fs.readdirSync(out)) if (/^scene_\d+\.png$/.test(f)) fs.unlinkSync(path.join(out, f));
+  for (const [i, w] of windows.entries()) {
+    const [x0, y0, x1, y1] = w.rect, tw = x1 - x0, th = y1 - y0;
+    await page.setViewportSize({ width: tw * meta.tile, height: th * meta.tile });
+    await page.goto(`${base}/?guide=1&view=${tw}x${th}&cam=${(x0 + x1) / 2},${(y0 + y1) / 2}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.__hc && window.__hc.scene, null, { timeout: 30000 });
+    await page.evaluate(() => window.__hc.scene.setSwitch('front', false));
+    await page.waitForTimeout(800);
+    save(`scene_${i}.png`, await page.evaluate(() => new Promise(done => window.__game.renderer.snapshot(img => done(img.src)))));
+  }
+  meta.scenes = windows.map((w, i) => ({ file: `scene_${i}.png`, rect: w.rect, ppt: meta.tile }));
+
   fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify(meta, null, 1));
-  console.log(`wrote ${layers.length} layers, ${props.length} props, keyart.png and meta.json to ${path.relative(process.cwd(), out)}`);
+  console.log(`wrote ${layers.length} layers, ${props.length} props, keyart.png, ${windows.length} terrain frames and meta.json to ${path.relative(process.cwd(), out)}`);
   await browser.close();
 })();

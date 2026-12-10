@@ -1,8 +1,10 @@
 // Dressing for room R12 (Trunkways): what stands where, in tiles, y up. z is depth behind (+) or in front of (-)
 // the play plane. Every entry is a placeholder shape now and a slot for a painting later.
-// The main hall floor is at y = 2 from x = 22 to 57; its ceiling is at y = 11 (x < 42) and y = 13 (x 42..62).
+// The main hall floor is at y = 2 from x = 22 to 57. The deck over it is high: its underside is at y = 19 (x < 42) and
+// y = 21 (x 42..62), so it is above the frame while the hero stands on the street and comes into view on a jump.
 // The drop to the room below (x 30..33) is an open shaft in the hero's lane; the street carries on around it.
-const F = 2;
+const F = 2, DECK_LOW = 19, DECK_HIGH = 21;
+const HANG = +(DECK_HIGH - 12.3).toFixed(2);   // from the top of the ticker up to the deck
 const HALL = [0, 5.8];   // camera heights while the hero is on the hall floor
 
 export const spawn = [40, F];
@@ -30,12 +32,12 @@ export const props = [
   { kind: 'apc', x: 39.4, y: F, w: 6.6, h: 2.75, z: 2.1, light: { dx: 5.7, dy: 1.25, color: 'amber', r: 1.6, a: 0.6, floor: F } },
   { kind: 'crates', x: 46.6, y: F, w: 2.5, h: 1.75, z: 1.5 },
   { kind: 'truck', x: 50.6, y: F, w: 6.2, h: 2.9, z: 2.4, light: { dx: 0.05, dy: 0.9, color: 'red', r: 1.5, a: 0.7, floor: F } },
-  // LED gantry hanging under the high part of the overpass
-  { kind: 'hanger', x: 45.2, y: 12.3, w: 0.18, h: 0.7, z: 1.6 },
-  { kind: 'hanger', x: 58.6, y: 12.3, w: 0.18, h: 0.7, z: 1.6 },
+  // LED gantry on long hangers from the high part of the deck
+  { kind: 'hanger', x: 45.2, y: 12.3, w: 0.18, h: HANG, z: 1.6 },
+  { kind: 'hanger', x: 58.6, y: 12.3, w: 0.18, h: HANG, z: 1.6 },
   { kind: 'ticker', x: 44, y: 10.9, w: 16, h: 1.4, z: 1.6, text: 'TRUNK 4 SEALED  ·  ALL TRANSIT HELD', light: { dx: 8, dy: 0.7, color: 'red', r: 7, a: 0.5, sx: 2.6, floor: F } },
-  // fixtures under the overpass
-  ...[23.5, 29.5, 35.5, 40.5].map(x => ({ kind: 'fixture', x, y: 10.72, w: 0.9, h: 0.28, z: 0.9, light: { dx: 0.45, dy: 0, color: 'amber', r: 2.0, a: 0.55, cone: [3.4, 3.6, 0.09] } })),
+  // fixtures under the low part of the deck
+  ...[23.5, 29.5, 35.5, 40.5].map(x => ({ kind: 'fixture', x, y: DECK_LOW - 0.28, w: 0.9, h: 0.28, z: 0.9, light: { dx: 0.45, dy: 0, color: 'amber', r: 2.0, a: 0.55, cone: [3.4, 3.6, 0.09] } })),
   // upper ledges get a lamp so the climbs are lit too
   { kind: 'lampPost', x: 69.2, y: 7, w: 1.9, h: 3.4, z: 1.2, light: { dx: 1.6, dy: 2.85, color: 'amber', r: 3.2, cone: [4, 3.0], floor: 7 } },
   { kind: 'lampPost', x: 12.2, y: 8, w: 1.9, h: 4.4, z: 1.2, light: { dx: 1.6, dy: 3.85, color: 'amber', r: 3.4, cone: [4, 4.0], floor: 8 } },

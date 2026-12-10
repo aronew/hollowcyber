@@ -93,7 +93,8 @@
    "size": [
     2688,
     1152
-   ]
+   ],
+   "scene": true
   },
   "terrain_1": {
    "kind": "terrain",
@@ -114,7 +115,8 @@
    "size": [
     2688,
     1152
-   ]
+   ],
+   "scene": true
   },
   "terrain_2": {
    "kind": "terrain",
@@ -135,7 +137,8 @@
    "size": [
     1600,
     1728
-   ]
+   ],
+   "scene": true
   },
   "terrain_3": {
    "kind": "terrain",
@@ -156,7 +159,8 @@
    "size": [
     1792,
     1728
-   ]
+   ],
+   "scene": true
   },
   "props": {
    "kind": "props",

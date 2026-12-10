@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Turn exported guides into pictures ready to hand to a painter or an image model.
 
-  python3 tools/paint/compose.py [R12]
+  python3 tools/paint/compose.py [R12] [--continue]
 
 Reads art/rooms/<room>/guides (from export-guides.cjs) and writes art/rooms/<room>/guides/upload/:
   keyart.png    one composed screen, for agreeing the look
   far.png       sky and far towers (opaque)
   mid.png, near.png   nearer city bands on flat sky colour (cut out again after painting)
-  terrain_<n>.png     the structure's front face in pieces (guides/terrain_windows.json), air left as flat sky colour
+  terrain_<n>.png     the structure in pieces (guides/terrain_windows.json), each the whole scene seen through its
+                      window: city, street wall, props and structure. Only the structure is cut out of the painting.
+                      --continue puts the structure of neighbours that are already painted into the overlaps.
   props.png     every prop kind on one sheet
   fg.png        every foreground kind on one sheet
 and layout.json, which records where each piece sits so paintings can be cut and placed back.
@@ -16,7 +18,9 @@ import json, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-room = sys.argv[1] if len(sys.argv) > 1 else 'R12'
+names = [a for a in sys.argv[1:] if not a.startswith('--')]
+room = names[0] if names else 'R12'
+CONTINUE = '--continue' in sys.argv
 G = Path(__file__).resolve().parents[2] / 'art' / 'rooms' / room / 'guides'
 U = G / 'upload'; U.mkdir(exist_ok=True)
 meta = json.loads((G / 'meta.json').read_text())
@@ -63,7 +67,11 @@ flat = Image.new('RGB', full.size, AIR); flat.paste(full, (0, 0), full)
 full.save(U / 'terrain_full_rgba.png')
 # Windows are listed in guides/terrain_windows.json as {"rect": [x0, y0, x1, y1], "keep": [...]}, in tiles.
 # "keep" is the part of the window the game uses; the rest overlaps a neighbour so the painter sees what to continue.
-# Where a neighbour is already painted (art/rooms/<room>/paint/terrain_<n>.png or .webp), its pixels go into the overlap.
+# A window's sheet is the whole scene seen through it (guides/scene_<n>.png, drawn by the game with the camera on the
+# window's centre), so the painter has the city, the street and the props to set the structure in. A structure alone
+# on flat colour gives a painter nothing to build depth from. Without a scene picture the sheet falls back to that.
+# With --continue, where a neighbour is already painted (art/rooms/<room>/paint/terrain_<n>.png or .webp), its
+# structure goes into the overlap.
 wf = G / 'terrain_windows.json'
 windows = json.loads(wf.read_text()) if wf.exists() else [{'rect': [20, -1, 62, 17]}]   # 42 x 18 tiles is exactly 21:9
 K = 2; Q = ppt * K                                       # upload pixels per tile
@@ -73,7 +81,11 @@ big_flat = up(flat, K); big_mask = up(full.getchannel('A'), K)
 for i, w in enumerate(windows):
     r = w['rect']; keep = w.get('keep', r)
     canvas = big_flat.copy()
-    for j, o in enumerate(windows):                      # paste finished neighbours, solid pixels only
+    sc = G / f'scene_{i}.png'; scene = Image.open(sc).convert('RGB') if sc.exists() else None
+    if scene is not None and scene.size != ((r[2] - r[0]) * ppt, (r[3] - r[1]) * ppt):
+        print(f'scene_{i}.png is {scene.size}, not the size of its window: export the guides again. Using the bare structure.'); scene = None
+    if scene is not None: canvas.paste(up(scene, K), window_box(r, Q)[:2])
+    for j, o in enumerate(windows if CONTINUE else []):  # paste finished neighbours, solid pixels only
         src = next((PAINT / f'terrain_{j}{ext}' for ext in ('.png', '.webp') if (PAINT / f'terrain_{j}{ext}').exists()), None)
         if j == i or src is None: continue
         orr, ok = o['rect'], o.get('keep', o['rect'])
@@ -85,7 +97,7 @@ for i, w in enumerate(windows):
     piece = canvas.crop(window_box(r, Q))
     assert piece.width % 16 == 0 and piece.height % 16 == 0 and max(piece.size) <= 4096, piece.size
     piece.save(U / f'terrain_{i}.png')
-    layout['pieces'][f'terrain_{i}'] = {'kind': 'terrain', 'rect': r, 'keep': keep, 'ppt': ppt, 'scale': K, 'size': list(piece.size)}
+    layout['pieces'][f'terrain_{i}'] = {'kind': 'terrain', 'rect': r, 'keep': keep, 'ppt': ppt, 'scale': K, 'size': list(piece.size), 'scene': scene is not None}
 
 # prop sheet: simple shelf packing, 16:9
 SKIP = ('ticker', 'neonSign', 'fixture', 'beacon', 'hanger', 'fence')   # light-emitting or tiling shapes stay drawn in code

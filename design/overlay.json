@@ -2,8 +2,11 @@
   "note": "Hand-made changes laid over the generated world. They name rooms, so they hold for one seed only: tools/gen-world.js applies them when the world is built from `seed` and ignores them for any other seed.",
   "seed": 94,
   "pinned": {
-    "note": "Rooms whose tile grid is finished by hand or already painted. tools/gen-rooms.js never rebuilds them, and gen-world.js refuses an overlay change that would move their gates.",
-    "rooms": ["R12"]
+    "note": "Rooms whose tile grid is finished by hand or already painted. tools/gen-rooms.js never rebuilds them, and gen-world.js refuses an overlay change that would move their gates. `hand` says what was changed by hand in a pinned room's file; after such a change run `node tools/gen-rooms.js --prove <id>`.",
+    "rooms": ["R12"],
+    "hand": {
+      "R12": "The street hall was 9 and 11 tiles high under the deck. Its ceiling is raised to y = 19 (x 22 to 41) and y = 21 (x 42 to 62), a little over one screen of headroom, so the deck is out of the frame while the hero stands on the street."
+    }
   },
   "handFinish": {
     "note": "Rooms the kit's builder cannot cut. tools/gen-rooms.js builds each from the one `seed` given, then applies `ops` in order, then proves the result like any other room. An op is [\"air\" or \"rock\", x0, y0, x1, y1] in tiles with y up, or [\"cam\", x0, y0, x1, y1] to add a camera box.",

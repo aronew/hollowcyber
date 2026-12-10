@@ -6,6 +6,7 @@
 //   node tools/gen-rooms.js --only R9,R53   rebuild the named rooms
 //   node tools/gen-rooms.js --stale         rebuild rooms whose gates, size or locks no longer match the world
 //   node tools/gen-rooms.js --check         build nothing: report missing, stale and unverified rooms
+//   node tools/gen-rooms.js --prove R12     build nothing: run the proof again on a room file changed by hand
 //   --jobs 4                                worker processes (default: one per core, at most 8)
 //   --rounds 6                              how many rounds of 40 seeds a room may take before it is written as failed
 // Each room is cut by the kit and proven by its movement search: every open gate pair must connect with the
@@ -20,7 +21,8 @@
 //     (the kit would cut a key barrier for them on some gate sides);
 //   - hand finishes (design/overlay.json): a room the kit cannot cut is built from one fixed seed, then re-cut by a
 //     short list of rectangles, then proven like any other;
-//   - pinned rooms (design/overlay.json) kept as they are, and checked against the world;
+//   - pinned rooms (design/overlay.json) kept as they are, and checked against the world; one whose grid was
+//     changed by hand is proven again with --prove;
 //   - world/rooms-report.json: seed, tries, lock geometry and problems for every room.
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const kit = require('./kit.js');
@@ -87,6 +89,17 @@ function buildRoom(id) {
   return room;
 }
 
+// A room file changed by hand (a pinned room): the grid stays as it is, the proof is run again and written back.
+function proveRoom(id) {
+  const W = byId.get(id), room = read(id); if (!W || !room) throw new Error('no room ' + id);
+  const base = R.abilitiesForTier(W.tier || 0), kit = R.verify(room, base), proof = lidProof(room, base) || { ok: kit.ok, problems: kit.problems.slice(0, 6) };
+  const note = overlay && overlay.pinned && overlay.pinned.hand && overlay.pinned.hand[id];
+  room.verify = { ok: proof.ok, problems: proof.problems, tries: (room.verify && room.verify.tries) || 1, ...(note ? { hand: note } : {}) };
+  if (proof.ok && !kit.ok) room.verify.roof = 'passes with the roof closed; with it open the search reports: ' + kit.problems[0];
+  Object.assign(room, { id, zone: W.zone, biome: W.biome, tier: W.tier, sig: sigOf(W) });
+  return room;
+}
+
 // one grid row per line, so a rebuilt room shows up in a diff as the rows that changed
 function write(room) {
   const { grid, ...rest } = room;
@@ -111,7 +124,8 @@ const state = id => { const room = read(id); if (!room) return 'missing';
   return pinned.has(id) ? (same ? 'pinned' : 'pinned-stale') : same ? 'built' : 'stale'; };
 const states = new Map(world.rooms.map(r => [r.id, state(r.id)]));
 let todo;
-if (flag('check')) todo = [];
+if (arg('prove')) { for (const id of arg('prove').split(',')) { const room = proveRoom(id); write(room); console.log(`${id}: ${room.verify.ok ? 'proof holds' : 'PROOF FAILS: ' + room.verify.problems.join('; ')}`); } todo = []; }
+else if (flag('check')) todo = [];
 else if (arg('only')) { todo = arg('only').split(','); for (const id of todo) { if (!byId.has(id)) throw new Error('no room ' + id); if (pinned.has(id)) throw new Error(id + ' is pinned (design/overlay.json)'); } }
 else todo = world.rooms.map(r => r.id).filter(id => !pinned.has(id) && (flag('all') || states.get(id) === 'missing' || (flag('stale') && states.get(id) === 'stale')));
 

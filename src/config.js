@@ -15,8 +15,15 @@ export const GUIDE = q.has('guide');   // flat clay colours, no weather or light
 export const PIXEL = !hashPainted && q.get('px') !== '0' && !GUIDE;
 const clampTile = v => Math.max(16, Math.min(64, v));
 export const TILE = clampTile(+q.get('tile') || (PIXEL ? 22 : 32));    // pixels per tile in the render buffer
-export const W = PIXEL ? 640 : Math.round(30 * TILE), H = PIXEL ? 360 : Math.round(16.875 * TILE);
-export const VIEW_TW = W / TILE, VIEW_TH = H / TILE;                   // view in tiles
+const GW = PIXEL ? 640 : Math.round(30 * TILE), GH = PIXEL ? 360 : Math.round(16.875 * TILE);
+export const VIEW_TW = GW / TILE, VIEW_TH = GH / TILE;                 // the game's view in tiles
+// A paint guide can be drawn through a bigger window than the game's: ?guide&view=42x18 (tiles), with the camera held
+// on one point, &cam=41,8 (tiles, y up). Only the canvas grows. The room is still dressed for the game's own view, so
+// the picture is the scene the game shows, seen wider.
+const pair = (s, sep) => { const v = (s || '').split(sep).map(Number); return v.length === 2 && v.every(Number.isFinite) ? v : null; };
+const SHOT_VIEW = GUIDE ? pair(q.get('view'), 'x') : null;
+export const SHOT_CAM = GUIDE ? pair(q.get('cam'), ',') : null;
+export const W = SHOT_VIEW ? Math.round(SHOT_VIEW[0] * TILE) : GW, H = SHOT_VIEW ? Math.round(SHOT_VIEW[1] * TILE) : GH;   // canvas, pixels
 // How far the camera may look below the room's bottom edge. Ground floors run toward the camera as wet road, and this
 // is what puts that road in the bottom of the frame.
 export const APRON = GUIDE ? 0 : Math.max(0, Math.min(6, +(q.get('apron') ?? 3)));

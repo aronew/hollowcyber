@@ -61,6 +61,7 @@ colour and weather through the biomes, P swaps between the pixel look and the sm
 | `?apron=<0-6>` | how many tiles of road the camera shows below the room (default 3) |
 | `?tile=<16-64>` | pixels per tile in the render buffer |
 | `?guide=1` | flat clay colours with no weather or light: the picture a painter works over |
+| `?guide=1&view=42x18&cam=41,8` | the guide through a bigger window (tiles) with the camera held on one point: how the terrain sheets are drawn |
 
 The look and the biome can also follow `#`, as in `#painted`, `#galleria` or `#painted-galleria`; that is what the
 P and B keys write, and it wins over `?px=` and `?biome=`.
@@ -71,11 +72,15 @@ P and B keys write, and it wins over `?px=` and `?biome=`.
 
 1. **Shapes.** `src/rooms/<room>.look.js` places simple shapes at set depths over the room's collision grid.
 2. **Guides.** With the game running, `node tools/paint/export-guides.cjs` saves every layer and prop as flat colours,
-   and `python3 tools/paint/compose.py` packs them into the pictures a painter or an image model works over.
+   and `python3 tools/paint/compose.py` packs them into the pictures a painter or an image model works over. The
+   structure's sheets (`terrain_<n>.png`) are whole scenes: the game draws the city, street, props and structure
+   through each window of `guides/terrain_windows.json`, because a structure alone on flat colour gives a painter
+   no depth to work from.
 3. **Paintings.** Each guide is repainted with every shape kept where it is. `art/rooms/R12/prompts.md` lists the
-   prompt, guide, style reference and size used for each of R12's ten paintings.
+   prompt, guide, style reference and size for each of R12's ten paintings, and how to paint them by hand-off.
 4. **Layers.** `python3 tools/paint/apply.py` cuts the paintings back into layers with the guides' own outlines, so
    the painted edge of the ground is the edge the hero stands on, and takes one 72-colour palette from all of them.
+   From a terrain painting it keeps only the structure, cut along the collision grid.
 5. **Pixels.** At load the game redraws each layer at its exact size on the 640x360 screen and snaps it to that
    palette, so every layer sits on one pixel grid whatever its depth.
 
@@ -132,7 +137,10 @@ blockouts: the collision the game runs on and the shapes a room's look is built 
   locked one, passes.
 - A room the builder cannot cut is hand-finished: `design/overlay.json` names one seed and a short list of
   rectangles to re-cut, and the result is proven like any other. R40 is the only one.
-- A pinned room is never rebuilt. R12 is pinned, because the look test's paintings are fitted to its grid.
+- A pinned room is never rebuilt. R12 is pinned, because the look test's paintings are fitted to its grid. A pinned
+  room's file can be changed by hand: `design/overlay.json` says what was changed, and `gen-rooms.js --prove R12`
+  runs the proof again. R12's street hall was raised that way from 9 and 11 tiles high to 17 and 19, a little over
+  one screen, so the deck over it is out of the frame while the hero stands on the street.
 - Lock geometry is the kit's: a spike pit for Burst, a grip shaft for Mag-Grip, a firewall barrier for Phase Shift,
   a grate for the Pile Driver, a pool for the Ceramic Coat. Where a gate's position leaves no room for the real
   thing the kit stands a plain barrier in (`"lockAs": "key"` on the gate): 11 gates, which are four of the six Burst gates, two of the four Mag-Grip gates and all five Thruster gates. Those gates need a hand-made
@@ -174,7 +182,8 @@ node tools/map-rooms.js
 - `gen-rooms.js` builds room grids into `world/rooms/`. With no switch it builds rooms that have no file; `--stale`
   also rebuilds rooms whose size, gates or locks changed in the world; `--all` rebuilds everything but pinned rooms
   (about three minutes on four cores); `--only R9,R53` rebuilds the rooms named; `--check` builds nothing and lists
-  missing, stale and failed rooms.
+  missing, stale and failed rooms; `--prove R12` builds nothing and runs the proof again on a room file changed by
+  hand.
 - `map-svg.js` redraws the map, and `map-rooms.js` the picture of every room's grid.
 
 To compare the rooms with the kit's measured numbers (sizes, floor runs, rises, gaps, platforms, gate sides), run the

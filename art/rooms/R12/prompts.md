@@ -6,8 +6,18 @@ Made with Higgsfield, model `gpt_image_2_6` (GPT Image 2.6), quality high. Ten p
 4k size tier and 2 credits each for the two 16:9 2k pieces (key art and prop sheet). The near layer was painted
 twice (rooftops first, then the street wall kept here), so eleven generations in all.
 
-To repaint a piece: regenerate its guide (`tools/paint/compose.py`), send the guide and the prompt below, save the
-result as `paint/<piece>.png` (or `.webp`) and run `tools/paint/apply.py`.
+To repaint a piece: regenerate its guide (`tools/paint/export-guides.cjs`, then `tools/paint/compose.py`), send the
+guide and the prompt below, save the result as `paint/<piece>.png` (or `.webp`) and run `tools/paint/apply.py`.
+
+Since those paintings were made, two things changed, and the paintings in `paint/` are older than both:
+
+- The hall's deck was raised (its underside was at y = 11 and 13, and is now at y = 19 and 21). The old terrain
+  paintings are still used, cut to the new shape, until new ones replace them.
+- The terrain sheets are now whole scenes. Each `terrain_<n>.png` used to be the bare structure on flat navy, which
+  gave an image model nothing to build depth from. It is now the full scene seen through that window: city, street
+  wall, signs, props and structure together, like the key frame. `apply.py` still cuts only the structure out of the
+  painting, along the collision grid, so everything else in a terrain painting is there for light and depth and is
+  thrown away. The terrain prompts below are written for these sheets and have not been run yet.
 
 ## Painting by hand-off
 
@@ -15,15 +25,17 @@ The paintings can also be made outside this repository, from the same sheets. Th
 with GPT-6.2 Sol, and that frame is the look every other piece should match.
 
 1. Paint `guides/upload/keyart.png` first: one screen of the room with every layer in place.
-2. Paint `far`, `mid`, `near`, `terrain_0`, `props` and `fg` from their sheets with the prompts below, each with the
-   finished key frame attached as the second image. Keep the sheet's shape (width to height); any resolution will do,
-   because `apply.py` scales a painting to its sheet. Shapes must stay exactly where they are on the sheet.
-3. Save each result in `paint/` under its sheet's name (`keyart.png`, `far.png`, ...). A `.png` wins over an older
-   `.webp` of the same name.
-4. Run `python3 tools/paint/compose.py`. It rebuilds the sheets for `terrain_1` to `terrain_3`, which carry a strip of
-   the painted neighbour so the joins match. Set the old `terrain_1` to `terrain_3` paintings aside first, or their
-   pixels go into those strips. Paint the three.
-5. Run `python3 tools/paint/apply.py` to cut everything into game layers.
+2. Paint `far`, `mid`, `near`, `terrain_0` to `terrain_3`, `props` and `fg` from their sheets with the prompts below,
+   each with the finished key frame attached as the second image. Keep the sheet's shape (width to height); any
+   resolution will do, because `apply.py` scales a painting to its sheet. Shapes must stay exactly where they are on
+   the sheet, above all the edges of the structure in the terrain sheets: the game cuts along them.
+3. Save each result in `paint/` under its sheet's name (`keyart.png`, `far.png`, `terrain_0.png`, ...). A `.png` wins
+   over an older `.webp` of the same name.
+4. Run `python3 tools/paint/apply.py` to cut everything into game layers.
+
+If the joins between terrain pieces show, paint `terrain_0` first, run `python3 tools/paint/compose.py --continue`,
+and paint the others from the rebuilt sheets: each then carries the painted structure of its finished neighbours in
+the overlap. Set older paintings of the pieces still to do aside first, or theirs go in too.
 
 ## keyart
 
@@ -33,9 +45,9 @@ Key art: one composed screen, to agree the look. Used afterwards as the style re
 - Size asked for: 16:9 at 2k
 
 ```text
-Repaint this flat-colour blockout as a finished background painting for a 2D side-scrolling cyberpunk game. Keep EVERY shape exactly where it is, the same size, the same outline and the same camera: the elevated road deck along the bottom, the heavy concrete deck across the top, the six-wheeled armoured vehicle, the box truck, the guard booth, the two striped barriers with red beacons, the crates, the lamp posts, the railing, the hanging LED sign, the billboards and every building behind. Only replace the flat colours with rich painted materials, texture, grime and lighting.
+Repaint this flat-colour blockout as a finished background painting for a 2D side-scrolling cyberpunk game. Keep EVERY shape exactly where it is, the same size, the same outline and the same camera: the road slab along the bottom with the gap in it, the six-wheeled armoured vehicle, the box truck, the guard booth, the two striped barriers with red beacons, the crates, the lamp posts, the cables slung across the street, the long LED sign hanging on two thin rods from above the frame, the sign boards and every building behind. Only replace the flat colours with rich painted materials, texture, grime and lighting.
 
-Look: high-end painterly matte painting, concept art for a game (not a photo, not flat vector art). Night, heavy rain, everything soaked. Very dark overall: deep blue-black shadows with teal undertones. Sodium-amber street lamps are the main light, with warm pools on the road and long vertical reflections in the wet asphalt. Red LED warning light from the hanging sign. One neon accent colour, electric blue, on the signs and trim. Distant towers fade into rain haze with small warm lit windows. Wet poured concrete and riveted steel on the decks, with streaks, drips, cable trays and maintenance hatches. Soft volumetric light cones in the rain under each lamp.
+Look: high-end painterly matte painting, concept art for a game (not a photo, not flat vector art). Night, heavy rain, everything soaked. Very dark overall: deep blue-black shadows with teal undertones. Sodium-amber street lamps are the main light, with warm pools on the road and long vertical reflections in the wet asphalt. Red LED warning light from the hanging sign. One neon accent colour, electric blue, on the signs and trim. Distant towers fade into rain haze with small warm lit windows. Wet poured concrete and riveted steel on the road slab, with streaks, drips, cable trays and maintenance hatches. Soft volumetric light cones in the rain under each lamp.
 
 Keep the sign lettering as it is in the reference, in glowing red LED dots and blue neon. No people, no characters, no extra vehicles or objects beyond the reference, no UI, no watermark, no black outlines.
 ```
@@ -87,62 +99,62 @@ Look: match the style, palette and mood of image 2 (the finished look of the gam
 
 ## terrain_0
 
-Structure, hall section (x 20 to 62, y -1 to 17).
+The street (x 20 to 62, y -1 to 17): the hall from the road up, with no deck in the frame.
 
 - Guide: `guides/upload/terrain_0.png`; style reference: the key art
 - Size asked for: 2688x1152
 
 ```text
-Image 1 is a flat-colour layout of the structure of an elevated transit deck, seen exactly side-on, used as the solid collision layer of a 2D platformer. The grey shapes are solid structure: a heavy deck across the top, a road slab along the bottom with a gap in it, a wall mass on the left and stepped blocks on the right. The flat dark navy areas are empty air.
+Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. It is a street at night. The large pale grey slabs with panel lines are the solid structure the player stands on: the road slab along the bottom with a gap in it where a shaft drops away, a thick pier coming down in the top left corner with a ledge below it on the left edge, and stepped blocks rising on the right edge. Behind the road stand lamp posts, a guard booth, two striped barriers with red beacons, a six-wheeled armoured vehicle, crates and a box truck; behind those a row of building fronts with lit shop windows, shutters and neon signs; behind those the towers of the city. A long red LED sign hangs across the upper right on two thin rods that run up out of the frame.
 
-Repaint only the grey structure as a finished painting. Keep every edge of every grey shape exactly where it is. Leave the dark navy air areas as plain flat dark navy with nothing in them.
+Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the solid structure exact: every edge of the large pale grey slabs must stay precisely where it is, with nothing added that crosses or hides an edge, because the game cuts the structure out of this picture along those edges. The stepped stripes beside a slab are its top, its underside or its side wall seen going back in depth: paint them as that surface, not as stairs.
 
-Materials: wet poured concrete in large cast panels, riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces, worn hazard paint at a few edges. The top edge of every floor is a wet steel kerb catching light. Undersides are dark with girders. Lit dimly by warm sodium-amber light from the hall and cold blue ambient light. Very dark overall, deep blue-black with teal undertones. Match the style and palette of image 2 (the finished look of the game; do not copy its content). Painterly matte painting, not a photo. No falling rain streaks, no lamps, no signs, no text, no people, no vehicles, nothing added in the air areas, no UI, no watermark, no black outlines.
+Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything soaked, very dark overall with deep blue-black shadows and teal undertones. The structure is wet poured concrete in large cast panels with riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces; the top edge of every floor is a wet steel kerb catching light, and undersides are dark with girders. Sodium-amber street lamps are the main light, pooling warm on the road and the kerb; red light from the LED sign; electric-blue neon on the signs. The city behind sits further back and softer than the structure, so the picture has clear depth: structure in front, street and building fronts behind it, towers fading into rain haze behind those. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
 ```
 
 ## terrain_1
 
-Structure above the hall. The guide already holds the painted hall section in the overlap, so the model continues it.
+Under the deck (x 20 to 62, y 8 to 26). The game uses the part above y = 17: the deck itself.
 
 - Guide: `guides/upload/terrain_1.png`; style reference: the key art
 - Size asked for: 2688x1152
 
 ```text
-Image 1 is the structure of an elevated transit deck, seen exactly side-on, used as the solid collision layer of a 2D platformer. The lower part of it is already a finished painting: dark wet riveted steel and concrete panels with vents, pipes, hatches, rust and small amber lights along the bottom kerb. The upper part is still a flat grey layout with panel lines and small vent marks. The flat dark navy area at the bottom is empty air.
+Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. It looks up from a street at the underside of a heavy deck that spans it. The large pale grey mass across the top is the solid structure: the deck, lower on the left with four small amber light fittings under it and stepped up higher on the right, with a thick pier coming down at each end. A long red LED sign hangs from the high part on two thin rods. In the open space under the deck are the upper floors of the building fronts across the street, with neon signs, and the towers of the city behind them.
 
-Finish the picture: paint the flat grey upper part as the same wall continuing upward, in exactly the same style, materials, colours, scale of detail and darkness as the finished lower part, so the two join with no visible seam. Keep the finished lower part as it is. Keep the outline of the structure exactly where it is. Leave the dark navy air area as plain flat dark navy with nothing in it.
+Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the solid structure exact: every edge of the large pale grey slabs must stay precisely where it is, with nothing added that crosses or hides an edge, because the game cuts the structure out of this picture along those edges. The stepped stripes beside a slab are its top, its underside or its side wall seen going back in depth: paint them as that surface, not as stairs.
 
-Materials: wet poured concrete in large cast panels, riveted steel beams, recessed vents and maintenance hatches, cable trays and vertical pipes, drain stains, rust streaks and water running down the face. Lit dimly by cold blue ambient light from above, getting slightly darker toward the top. Very dark overall, deep blue-black with teal undertones. Match the palette of image 2 (the finished look of the game; do not copy its content). Painterly matte painting, not a photo. No falling rain streaks, no lamps, no signs, no text, no windows, no people, no vehicles, nothing added in the air area, no UI, no watermark, no black outlines.
+Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything soaked, very dark overall with deep blue-black shadows and teal undertones. The structure is wet poured concrete in large cast panels with riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces; the top edge of every floor is a wet steel kerb catching light, and undersides are dark with girders. The underside of the deck is lit from below by the warm amber street light and by its own small amber fittings, the face of the deck above only by cold blue ambient light, darker toward the top. The city behind sits further back and softer than the structure, so the picture has clear depth: structure in front, street and building fronts behind it, towers fading into rain haze behind those. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
 ```
 
 ## terrain_2
 
-Structure, left part of the room, continuing the painted strip on its right edge.
+Left part of the room (x -1 to 24, y -1 to 26). The game uses the part left of x = 20.
 
-- Guide: `guides/upload/terrain_2.png`; style reference: the terrain_0 painting
+- Guide: `guides/upload/terrain_2.png`; style reference: the key art
 - Size asked for: 1600x1728
 
 ```text
-Image 1 is the structure of an elevated transit complex, seen exactly side-on, used as the solid collision layer of a 2D platformer. A narrow strip down the right edge is already a finished painting: dark wet riveted steel and concrete panels with vents, hatches and rust. Everything else that is solid is still a flat grey layout with panel lines and small vent marks: thick walls, a tall vertical shaft with small ledges, and stepped floors below. The flat dark navy areas are empty air.
+Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. The large pale grey areas with panel lines are solid structure: thick walls with a tall vertical shaft cut through the middle, small ledges inside the shaft, a platform with a lamp post below the shaft, steps down on both sides of it, and a low chamber in the bottom left. Through the shaft and the openings you see the building fronts across the street with lit windows and neon signs, and the towers of the city behind them. The right edge of the picture is where the street begins.
 
-Finish the picture: paint all the flat grey structure in exactly the same style, materials, colours, scale of detail and darkness as the finished strip on the right and as image 2 (image 2 is the neighbouring section, already finished; match it, do not copy its layout), so that the new painting joins the finished strip with no visible seam. Keep the finished strip as it is. Keep every edge of every solid shape exactly where it is. Leave the dark navy air areas as plain flat dark navy with nothing in them.
+Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the solid structure exact: every edge of the large pale grey slabs must stay precisely where it is, with nothing added that crosses or hides an edge, because the game cuts the structure out of this picture along those edges. The stepped stripes beside a slab are its top, its underside or its side wall seen going back in depth: paint them as that surface, not as stairs.
 
-Materials: wet poured concrete in large cast panels, riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces. The top edge of every floor and ledge is a wet steel kerb catching light, with a few small warm amber lights along it. Undersides are dark with girders. Very dark overall, deep blue-black with teal undertones, cold blue ambient light. Painterly matte painting, not a photo. No falling rain streaks, no lamps on posts, no signs, no text, no windows, no people, no vehicles, nothing added in the air areas, no UI, no watermark, no black outlines.
+Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything soaked, very dark overall with deep blue-black shadows and teal undertones. The structure is wet poured concrete in large cast panels with riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces; the top edge of every floor is a wet steel kerb catching light, and undersides are dark with girders. Cold blue ambient light falls down the shaft from above; the lamp post on the platform gives a warm amber pool; a few small warm amber lights along the kerbs. The city behind sits further back and softer than the structure, so the picture has clear depth: structure in front, street and building fronts behind it, towers fading into rain haze behind those. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
 ```
 
 ## terrain_3
 
-Structure, right part of the room, continuing the painted strip on its left edge.
+Right part of the room (x 58 to 86, y -1 to 26). The game uses the part right of x = 62.
 
-- Guide: `guides/upload/terrain_3.png`; style reference: the terrain_0 painting
+- Guide: `guides/upload/terrain_3.png`; style reference: the key art
 - Size asked for: 1792x1728
 
 ```text
-Image 1 is the structure of an elevated transit complex, seen exactly side-on, used as the solid collision layer of a 2D platformer. A narrow strip down the left edge is already a finished painting: dark wet riveted steel and concrete panels with vents, hatches and rust. Everything else that is solid is still a flat grey layout with panel lines and small vent marks: a heavy mass above with a stepped underside, and a staircase of ledges climbing up to the right with thick walls below. The flat dark navy areas are empty air.
+Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. The large pale grey areas with panel lines are solid structure: a heavy mass above with a stepped underside, a staircase of ledges climbing up to the right with a lamp post on one of them, thick walls below, and a narrow shaft dropping away at the bottom. Through the openings you see building fronts with lit windows and the towers of the city behind them. The left edge of the picture is where the street ends: the end of a long red LED sign, a blue neon sign and lit shop fronts.
 
-Finish the picture: paint all the flat grey structure in exactly the same style, materials, colours, scale of detail and darkness as the finished strip on the left and as image 2 (image 2 is the neighbouring section, already finished; match it, do not copy its layout), so that the new painting joins the finished strip with no visible seam. Keep the finished strip as it is. Keep every edge of every solid shape exactly where it is. Leave the dark navy air areas as plain flat dark navy with nothing in them.
+Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the solid structure exact: every edge of the large pale grey slabs must stay precisely where it is, with nothing added that crosses or hides an edge, because the game cuts the structure out of this picture along those edges. The stepped stripes beside a slab are its top, its underside or its side wall seen going back in depth: paint them as that surface, not as stairs.
 
-Materials: wet poured concrete in large cast panels, riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces. The top edge of every floor and ledge is a wet steel kerb catching light, with a few small warm amber lights along it. Undersides are dark with girders. Very dark overall, deep blue-black with teal undertones, cold blue ambient light. Painterly matte painting, not a photo. No falling rain streaks, no lamps on posts, no signs, no text, no windows, no people, no vehicles, nothing added in the air areas, no UI, no watermark, no black outlines.
+Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything soaked, very dark overall with deep blue-black shadows and teal undertones. The structure is wet poured concrete in large cast panels with riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces; the top edge of every floor is a wet steel kerb catching light, and undersides are dark with girders. The lamp post on the ledge gives a warm amber pool; cold blue ambient light elsewhere; a few small warm amber lights along the kerbs. Below street level the openings show only dark ground. The city behind sits further back and softer than the structure, so the picture has clear depth: structure in front, street and building fronts behind it, towers fading into rain haze behind those. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
 ```
 
 ## props

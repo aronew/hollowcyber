@@ -35,7 +35,7 @@
   {"id":"R9","zone":"trunkways","size":"80x25","seed":2010001,"tries":82,"ok":true,"locks":[],"problems":[],"state":"built"},
   {"id":"R10","zone":"trunkways","size":"40x25","seed":11005,"tries":6,"ok":true,"locks":[],"problems":[],"state":"built"},
   {"id":"R11","zone":"trunkways","size":"80x65","seed":12005,"tries":6,"ok":true,"locks":["B@51 lever as key"],"problems":[],"state":"built"},
-  {"size":"85x25","seed":1011,"tries":12,"ok":true,"locks":[],"problems":[],"state":"pinned"},
+  {"id":"R12","zone":"trunkways","size":"85x25","seed":1011,"tries":12,"ok":true,"hand":"The street hall was 9 and 11 tiles high under the deck. Its ceiling is raised to y = 19 (x 22 to 41) and y = 21 (x 42 to 62), a little over one screen of headroom, so the deck is out of the frame while the hero stands on the street.","locks":[],"problems":[],"state":"pinned"},
   {"id":"R13","zone":"trunkways","size":"80x60","seed":14004,"tries":5,"ok":true,"locks":["R@5 dash"],"problems":[],"state":"built"},
   {"id":"R14","zone":"trunkways","size":"45x30","seed":15003,"tries":4,"ok":true,"locks":["B@13 dash as key"],"problems":[],"state":"built"},
   {"id":"R15","zone":"trunkways","size":"110x65","seed":16000,"tries":1,"ok":true,"locks":[],"problems":[],"state":"built"},

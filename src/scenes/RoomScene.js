@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, MOVE, CAM, GUIDE, PIXEL, APRON, QUERY, f, reopen } from '../config.js';
+import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, MOVE, CAM, GUIDE, PIXEL, APRON, QUERY, SHOT_CAM, f, reopen } from '../config.js';
 import { Room } from '../room.js';
 import { Hero } from '../hero.js';
 import { makeInput } from '../input.js';
@@ -71,7 +71,7 @@ export class RoomScene extends Phaser.Scene {
         if (!PIXEL) pb.setDisplaySize(w, h);
         this.groups.city.push(this.pair(b.id === 'far' ? [band, sky] : [band], [pb]));
       } else this.groups.city.push(band);
-      if (b.id === 'near' && !GUIDE) {                                 // under the street there is only ground
+      if (b.id === 'near') {                                           // under the street there is only ground
         const k = f(b.z), below = this.place(this.add.image(0, 0, 'px').setOrigin(0, 0).setDepth(d + 0.5).setTint(num(pal.dark)), b.rect[0], ground, b.z);
         below.setDisplaySize((b.rect[2] - b.rect[0]) * TILE * k, 40 * TILE * k);
       }
@@ -267,6 +267,7 @@ export class RoomScene extends Phaser.Scene {
   }
 
   camTarget() {
+    if (SHOT_CAM) return { x: SHOT_CAM[0], y: SHOT_CAM[1] };          // a paint guide holds the camera on one point
     const h = this.hero, r = this.room, hx = VIEW_TW / 2, hy = VIEW_TH / 2;
     return {
       x: Phaser.Math.Clamp(h.x + (this.lookX || 0), hx, r.w - hx),
