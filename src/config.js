@@ -1,12 +1,22 @@
 // Shared numbers. World units are tiles with y up (the kit's convention); pixels only appear at draw time.
 const q = new URLSearchParams(location.search);
 
-export const TILE = Math.max(16, Math.min(64, +q.get('tile') || 32)); // pixels per tile in the render buffer
-export const VIEW_TW = 30, VIEW_TH = 16.875;                           // view in tiles (kit: 29.2 x 16.6)
-export const W = Math.round(VIEW_TW * TILE), H = Math.round(VIEW_TH * TILE);
+export const GUIDE = q.has('guide');   // flat clay colours, no weather or light: the picture a painter works over
+
+// Two ways to show the same room.
+//  pixel (default): the game is drawn at 640 x 360 and scaled up with hard pixels; every painting is redrawn on that
+//    grid with one shared palette. 22 px per tile keeps the kit's view (29.1 x 16.4 tiles; the kit measured 29.2 x 16.6).
+//  painted (?px=0): 960 x 540 with the paintings shown smooth.
+export const PIXEL = q.get('px') !== '0' && !GUIDE;
+const clampTile = v => Math.max(16, Math.min(64, v));
+export const TILE = clampTile(+q.get('tile') || (PIXEL ? 22 : 32));    // pixels per tile in the render buffer
+export const W = PIXEL ? 640 : Math.round(30 * TILE), H = PIXEL ? 360 : Math.round(16.875 * TILE);
+export const VIEW_TW = W / TILE, VIEW_TH = H / TILE;                   // view in tiles
+// How far the camera may look below the room's bottom edge. Ground floors run toward the camera as wet road, and this
+// is what puts that road in the bottom of the frame.
+export const APRON = GUIDE ? 0 : Math.max(0, Math.min(6, +(q.get('apron') ?? 3)));
 export const BIOME = q.get('biome') || 'trunkways';
 export const QUERY = q;
-
 // Depth. The camera is a perspective camera that only slides: it sits CAM_D tiles in front of the play plane (z = 0).
 // Anything at depth z is drawn at scale f(z) and scrolls at f(z). z > 0 is behind the play plane, z < 0 in front.
 export const CAM_D = 20;

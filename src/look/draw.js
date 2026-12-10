@@ -1,7 +1,7 @@
 // Placeholder shapes. Everything is drawn on a canvas in tiles with y up, so the same code can draw a shape at any
 // depth: a far layer just gets fewer pixels per tile. Each canvas is kept in `registry` so it can be exported as a
 // paint guide later.
-import { TILE, f } from '../config.js';
+import { TILE, f, GUIDE } from '../config.js';
 import { mix } from './palette.js';
 
 export const registry = new Map();
@@ -37,7 +37,7 @@ export function disc(g, x, y, r, color) { g.beginPath(); g.arc(x, y, r, 0, Math.
 export function box(g, x, y, w, h, color) { g.fillStyle = color; g.fillRect(x, y, w, h); }
 
 // How much a shape at depth z fades into the weather.
-export const hazeAt = z => Math.min(0.85, 1 - Math.pow(f(Math.max(0, z)), 0.9));
+export const hazeAt = z => GUIDE ? 0 : Math.min(0.85, 1 - Math.pow(f(Math.max(0, z)), 0.9));
 
 // ---------- props (local tiles, origin bottom-left, size w x h) ----------
 
@@ -121,35 +121,112 @@ export const PROPS = {
   },
   beacon(g, w, h, c) { box(g, w * 0.3, 0, w * 0.4, h * 0.45, c.steel); disc(g, w / 2, h * 0.68, w * 0.32, c.red); },
   // foreground silhouettes: nearly black, read as shapes only
-  fgPost(g, w, h, c) {
-    box(g, w * 0.2, 0, w * 0.6, h, c.fg); box(g, 0, 0, w, 0.5, c.fg);
-    for (let y = 2; y < h; y += 3.5) box(g, 0.05, y, w - 0.1, 0.28, c.fg);
-    box(g, w * 0.2, 0, w * 0.08, h, c.fgEdge);
+  // ---- foreground: things between the play plane and the camera. Drawn in full material colours; the scene
+  // darkens them by depth, down to a pure silhouette for the layer nearest the camera.
+  fgPole(g, w, h, c) {
+    const cx = w / 2, sw = 0.5;
+    box(g, cx - 0.55, 0, 1.1, 0.35, c.body2);
+    box(g, cx - sw / 2, 0, sw, h, c.body); box(g, cx - sw / 2, 0, 0.1, h, c.rim);
+    for (let y = 2.2; y < h - 7; y += 2.6) box(g, cx - sw / 2 - 0.06, y, sw + 0.12, 0.2, c.body2);
+    for (const [dy, half] of [[1.1, w / 2], [2.9, w / 2 - 0.35]]) {     // crossarms with insulators
+      const y = h - dy;
+      poly(g, [[cx - half * 0.7, y], [cx - sw / 2, y - 0.8], [cx - sw / 2, y]], c.body2);
+      poly(g, [[cx + half * 0.7, y], [cx + sw / 2, y - 0.8], [cx + sw / 2, y]], c.body2);
+      box(g, cx - half, y, half * 2, 0.24, c.body2); box(g, cx - half, y + 0.2, half * 2, 0.05, c.rim);
+      for (const x of [cx - half + 0.12, cx - half * 0.5, cx + half * 0.5 - 0.2, cx + half - 0.32]) box(g, x, y + 0.24, 0.2, 0.34, c.steelLit);
+    }
+    box(g, cx + sw / 2, h - 6.4, 0.95, 1.5, c.body); box(g, cx + sw / 2, h - 4.95, 0.95, 0.08, c.rim);    // transformer can
+    box(g, cx + sw / 2 + 0.2, h - 4.9, 0.12, 0.5, c.steelLit); box(g, cx + sw / 2 + 0.6, h - 4.9, 0.12, 0.5, c.steelLit);
+    box(g, cx - sw / 2 - 0.8, 3.4, 0.8, 1.1, c.body2); box(g, cx - sw / 2 - 0.8, 4.45, 0.8, 0.06, c.rim); // junction box
+    box(g, cx - sw / 2 - 0.45, 0.35, 0.1, 3.05, c.steel);
   },
-  fgBarrier(g, w, h, c) {
-    poly(g, [[0, 0], [w, 0], [w - 0.1, 0.3], [w - 0.35, h], [0.35, h], [0.1, 0.3]], c.fg);
-    box(g, 0.35, h - 0.05, w - 0.7, 0.05, c.fgEdge);
+  fgPipes(g, w, h, c) {
+    box(g, 0.1, 0, 0.6, h, c.body); box(g, 0.1, 0, 0.12, h, c.rim);
+    box(g, 0.85, 0, 0.36, h, c.body2); box(g, 0.85, 0, 0.07, h, c.rim);
+    box(g, 1.36, 0, 0.26, h * 0.82, c.body); box(g, 1.36, 0, 0.05, h * 0.82, c.rim);
+    box(g, 1.21, h * 0.82, 0.41, 0.26, c.body);                        // elbow into the middle pipe
+    for (let y = 1.2; y < h; y += 2.8) { box(g, 0, y, w, 0.22, c.body2); box(g, 0, y + 0.18, w, 0.04, c.rim); }
+    box(g, 0.02, h * 0.45, 0.76, 0.5, c.body2);
+    disc(g, 0.4, h * 0.45 + 0.95, 0.42, c.steelLit); disc(g, 0.4, h * 0.45 + 0.95, 0.27, c.body2);    // valve wheel
   },
-  fgCable(g, w, h, c) {
-    g.strokeStyle = c.fg; g.lineWidth = 0.16; g.beginPath();
-    g.moveTo(0, h); g.quadraticCurveTo(w * 0.5, -h * 0.9, w, h * 0.8); g.stroke();
-    g.lineWidth = 0.08; g.beginPath(); g.moveTo(0, h * 0.8); g.quadraticCurveTo(w * 0.45, -h * 0.3, w, h); g.stroke();
+  fgLoom(g, w, h, c) {                                                  // cables hanging from a bracket at the top
+    const top = h - 0.3;
+    const drop = (x0, x1, sag, lw, col) => { g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, top); g.bezierCurveTo(x0, top - sag, x1, top - sag, x1, top); g.stroke(); };
+    drop(0.5, 2.5, 5.4, 0.16, c.body); drop(0.8, 2.2, 3.6, 0.11, c.body2); drop(0.6, 1.4, 7.2, 0.09, c.body); drop(1.7, 2.4, 2.4, 0.07, c.body2);
+    box(g, 1.9, top - 3.3, 0.07, 3.3, c.body2);
+    box(g, 1.62, top - 4.2, 0.62, 0.9, c.body); box(g, 1.62, top - 3.36, 0.62, 0.06, c.rim);           // hanging junction box
+    box(g, 0.3, top, w - 0.6, 0.3, c.body2); box(g, 0.3, h - 0.06, w - 0.6, 0.06, c.rim);
   },
   fgGirder(g, w, h, c) {
-    box(g, 0, 0, w, h, c.fg);
-    box(g, 0, 0, w, 0.07, c.fgEdge);
-    for (let x = 0.4; x < w; x += 1.6) box(g, x, h * 0.3, 0.9, h * 0.4, '#00000055');
+    box(g, 0, 0, w, h, c.body);
+    for (let x = 2; x < w - 1; x += 4) box(g, x - 0.45, h * 0.36, 0.9, h * 0.28, c.dark);                // web openings
+    for (let x = 1; x < w; x += 2) box(g, x - 0.07, 0.26, 0.14, h - 0.5, c.body2);                       // stiffeners
+    for (const x of [0, w - 0.5]) box(g, x, 0.26, 0.5, h - 0.5, c.body2);                                // splice plates
+    box(g, 0, h - 0.24, w, 0.24, c.body2); box(g, 0, h - 0.05, w, 0.05, c.rim);
+    box(g, 0, 0, w, 0.26, c.body2); box(g, 0, 0.22, w, 0.04, c.rim);
+  },
+  fgRail(g, w, h, c) {
+    g.strokeStyle = c.body2; g.lineWidth = 0.035;
+    for (let x = 0.3; x < w; x += 0.3) { g.beginPath(); g.moveTo(x, 0.12); g.lineTo(x, h * 0.5); g.stroke(); }
+    for (const x of [0, w / 2 - 0.08, w - 0.16]) { box(g, x, 0, 0.16, h, c.body); box(g, x, 0, 0.04, h, c.rim); }
+    box(g, 0, h - 0.14, w, 0.14, c.body); box(g, 0, h - 0.04, w, 0.04, c.rim);
+    box(g, 0, h * 0.5, w, 0.08, c.body2); box(g, 0, 0, w, 0.12, c.body2);
+  },
+  fgBarrier(g, w, h, c) {
+    poly(g, [[0, 0], [w, 0], [w - 0.1, 0.3], [w - 0.35, h], [0.35, h], [0.1, 0.3]], c.body);
+    for (let x = 0.5; x < w - 0.8; x += 0.5) poly(g, [[x, h * 0.48], [x + 0.22, h * 0.48], [x + 0.42, h * 0.8], [x + 0.2, h * 0.8]], c.amberDim);
+    box(g, 0.35, h - 0.06, w - 0.7, 0.06, c.rim);
+  },
+  fgDuct(g, w, h, c) {
+    for (let x = 0.3; x < w; x += 1.5) box(g, x, 0, 0.2, h * 0.4, c.body2);
+    box(g, 0, h * 0.36, w, h * 0.36, c.body); box(g, 0, h * 0.66, w, 0.045, c.rim);
+    box(g, w * 0.55, h * 0.28, 0.3, h * 0.52, c.body2);
+    box(g, w * 0.3, h * 0.72, 0.1, h * 0.2, c.steel); box(g, w * 0.3 - 0.2, h - 0.07, 0.5, 0.07, c.steelLit);  // valve handle
+  },
+  fgCabinet(g, w, h, c) {
+    box(g, 0.1, 0, w - 0.2, 0.3, c.body2);
+    box(g, 0, 0.3, w, h - 0.3, c.body);
+    box(g, 0, h - 0.18, w, 0.18, c.body2); box(g, 0, h - 0.04, w, 0.04, c.rim);
+    box(g, w / 2 - 0.02, 0.4, 0.04, h - 0.75, c.dark);
+    for (let y = h - 0.75; y > h - 1.4; y -= 0.16) box(g, 0.18, y, w / 2 - 0.36, 0.07, c.dark);          // vent slots
+    box(g, w / 2 + 0.14, h * 0.5, 0.08, 0.3, c.rim); box(g, w - 0.34, h - 0.5, 0.12, 0.12, c.cold);
+  },
+  fgMast(g, w, h, c) {                                                  // lattice signal mast with two dead heads
+    const x0 = w / 2 - 0.3, x1 = w / 2 + 0.3;
+    box(g, w / 2 - 0.6, 0, 1.2, 0.3, c.body2);
+    g.strokeStyle = c.body2; g.lineWidth = 0.07;
+    for (let y = 0.3; y < h - 1.4; y += 0.9) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y + 0.9); g.moveTo(x1, y); g.lineTo(x0, y + 0.9); g.stroke(); }
+    box(g, x0 - 0.06, 0, 0.12, h - 0.4, c.body); box(g, x1 - 0.06, 0, 0.12, h - 0.4, c.body); box(g, x0 - 0.06, 0, 0.03, h - 0.4, c.rim);
+    box(g, 0.1, h - 1.5, w - 0.2, 0.16, c.body2);
+    for (const x of [0.1, w - 0.8]) { box(g, x, h - 2.9, 0.7, 1.4, c.body); box(g, x, h - 1.54, 0.7, 0.05, c.rim); disc(g, x + 0.35, h - 1.95, 0.2, c.dark); disc(g, x + 0.35, h - 2.5, 0.2, c.dark); }
+    box(g, w / 2 - 0.05, h - 0.4, 0.1, 0.4, c.steelLit);
+  },
+  fgVent(g, w, h, c) {                                                  // rooftop fan unit
+    box(g, 0.2, 0, 0.2, 0.4, c.body2); box(g, w - 0.4, 0, 0.2, 0.4, c.body2);
+    box(g, 0, 0.4, w, h - 1.0, c.body); box(g, 0, h - 0.64, w, 0.05, c.rim);
+    disc(g, w * 0.32, 0.4 + (h - 1.0) / 2, 0.66, c.dark); disc(g, w * 0.32, 0.4 + (h - 1.0) / 2, 0.5, c.body2); disc(g, w * 0.32, 0.4 + (h - 1.0) / 2, 0.12, c.rim);
+    for (let y = 0.62; y < h - 0.85; y += 0.22) box(g, w * 0.6, y, w * 0.32, 0.1, c.dark);
+    box(g, w * 0.7, h - 0.6, 0.5, 0.6, c.body2); box(g, w * 0.7, h - 0.05, 0.5, 0.05, c.rim);
+  },
+  fgCable(g, w, h, c) {
+    g.strokeStyle = c.body2; g.lineWidth = 0.16; g.beginPath();
+    g.moveTo(0, h); g.quadraticCurveTo(w * 0.5, -h * 0.9, w, h * 0.8); g.stroke();
+    g.lineWidth = 0.08; g.beginPath(); g.moveTo(0, h * 0.8); g.quadraticCurveTo(w * 0.45, -h * 0.3, w, h); g.stroke();
   },
 };
 
 // Colours for a prop at depth z: the further back, the more it takes on the haze.
 export function propColours(pal, z) {
   const hz = hazeAt(z) * 0.9, m = col => mix(col, pal.haze, hz);
+  if (GUIDE) return {
+    body: '#6f7c90', body2: '#515d70', rim: '#b4c0d0', dark: '#1f2631',
+    steel: pal.steel, steelLit: pal.steelLit,
+    amber: pal.amber, amberDim: '#b9781f', red: pal.red, cold: pal.cold, accent: pal.accent,
+  };
   return {
     body: m('#141d2b'), body2: m('#0c131d'), rim: m('#506480'), dark: m('#04060a'),
     steel: m(pal.steel), steelLit: m(pal.steelLit),
     amber: pal.amber, amberDim: mix(pal.amberDeep, '#000000', 0.35), red: pal.red, cold: mix(pal.cold, pal.haze, 0.25), accent: pal.accent,
-    fg: '#020305', fgEdge: '#0d131c',
   };
 }
 
@@ -193,6 +270,11 @@ export function lightTextures(scene) {
     g.beginPath(); g.ellipse(w / 2, h - 1, w / 2 - 1, h - 2, 0, Math.PI, Math.PI * 2); g.stroke();
   });
   mk('px', 4, 4, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4); });
+  mk('fadeRoad', 4, 64, (g, w, h) => {                                 // the road darkens as it nears the camera
+    const r = g.createLinearGradient(0, 0, 0, h);
+    r.addColorStop(0, 'rgba(2,4,8,0.12)'); r.addColorStop(0.5, 'rgba(2,4,8,0.38)'); r.addColorStop(1, 'rgba(2,4,8,0.62)');
+    g.fillStyle = r; g.fillRect(0, 0, w, h);
+  });
   mk('fadeDown', 4, 64, (g, w, h) => {
     const r = g.createLinearGradient(0, 0, 0, h);
     r.addColorStop(0, 'rgba(2,4,8,0.05)'); r.addColorStop(0.55, 'rgba(2,4,8,0.42)'); r.addColorStop(1, 'rgba(2,4,8,0.9)');

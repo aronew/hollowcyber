@@ -1,7 +1,7 @@
 // Rain as pooled streaks in screen space. Each sheet sits at one depth: it is scaled by f and slides against the
 // camera by f, so near rain rushes past and far rain barely moves.
 import * as Phaser from 'phaser';
-import { W, H, TILE, f } from '../config.js';
+import { W, H, TILE, PIXEL, f } from '../config.js';
 
 export class RainSheet {
   constructor(scene, { count, z, depth, alpha, speed = 30, len = 1, slant = 0.16, tint = 0xbfd4ee }) {
@@ -10,7 +10,7 @@ export class RainSheet {
     for (let i = 0; i < count; i++) {
       const s = scene.add.image(Math.random() * (W + 80) - 40, Math.random() * (H + 80) - 40, 'drop')
         .setScrollFactor(0).setDepth(depth).setOrigin(0.5, 1).setRotation(slant).setTint(tint)
-        .setAlpha(alpha * (0.5 + Math.random() * 0.5)).setScale(Math.max(0.5, k) * u * 0.6, k * u * len * (0.7 + Math.random() * 0.6));
+        .setAlpha(alpha * (0.5 + Math.random() * 0.5)).setScale(PIXEL ? (k > 1.2 ? 1 : 0.5) : Math.max(0.5, k) * u * 0.6, k * u * len * (0.7 + Math.random() * 0.6));
       s.v = speed * TILE * k * (0.85 + Math.random() * 0.3);
       this.drops.push(s);
     }

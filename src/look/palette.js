@@ -1,5 +1,6 @@
 // The look in colours. Dark base, amber light, red warnings, and one neon accent that changes with the biome.
 import plan from '../../design/biomes.json';
+import { GUIDE } from '../config.js';
 
 export function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 export function rgbToHex([r, g, b]) { return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
@@ -12,8 +13,26 @@ export function biomeInfo(id) {
 }
 export const biomeIds = plan.tiers.flatMap(t => t.biomes.map(b => b.id));
 
+// Guide colours are mid-tone and clearly apart, so a painter (or an image model) can tell every shape from its
+// neighbours. They carry layout, not mood.
+function guidePalette(accent) {
+  return {
+    accent,
+    skyTop: '#151c29', skyMid: '#1b2433', skyLow: '#232e40', skyGlow: '#2a3447',
+    haze: '#6f809c',
+    far: '#55657f', mid: '#44536b', near: '#333f52',
+    win: '#2b3546',
+    face: '#59667a', seam: '#4b5769', panel: '#3e4958', kerb: '#b9c4d4', under: '#3a4454', side: '#7a879a',
+    bandTop: '#8f9bae', bandSide: '#6b778a', bandUnder: '#2f3846', bandFill: '#3a4454',
+    steel: '#4a566a', steelLit: '#a9b6c8', dark: '#1c232e',
+    amber: '#ffb54a', amberDeep: '#ff8a1f', red: '#ff3a2f', cold: '#a9dcff',
+    hero: '#eef1f5', heroShade: '#aeb7c6', heroDark: '#222a38', scarf: '#ff3fa4',
+  };
+}
+
 export function palette(biomeId) {
   const accent = biomeInfo(biomeId).color;
+  if (GUIDE) return guidePalette(accent);
   return {
     accent,
     skyTop: '#04060b', skyMid: '#0a1320', skyLow: '#182234', skyGlow: '#2b2233',

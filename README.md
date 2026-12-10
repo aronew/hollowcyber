@@ -1,16 +1,66 @@
 # hollowcyber
 
-A 2D interconnected metroidvania in a cyber setting. This repository so far holds the world design:
+A 2D interconnected metroidvania in a cyber setting. This repository so far holds the world design and a one-room
+look test:
 
 | Path | What it is |
 |---|---|
-| `design/biomes.md` | the biome plan: 12 biomes and an intro room in 5 ability tiers |
+| `design/biomes.md` | the biome plan: 12 biomes and an intro room in 5 ability tiers, and the look of each |
 | `design/biomes.json` | the same plan as data, plus the chosen world seed |
 | `world/world.json` | the generated world: 188 rooms, their gates, locks, docks and abilities |
 | `world/map.svg` | the world map, drawn from `world.json` |
-| `tools/` | the scripts that build and check the two files above |
+| `world/rooms/R12.json` | the tile grid of the one room built so far |
+| `src/` | the look test: room R12 running in Phaser 4, with a placeholder hero |
+| `art/rooms/R12/` | the room's paint guides, the paintings made over them and the prompts used |
+| `public/paint/R12/` | the paintings cut into game layers (written by `tools/paint/apply.py`) |
+| `tools/` | the scripts that build and check the world, and `tools/paint/` for the paint pipeline |
 
 ![World map](world/map.svg)
+
+## The look test
+
+![Room R12 in the look test](docs/look-R12.png)
+
+One room of the Trunkways, to judge the look before any more of the game is built: collision from the room's tile
+grid, depth by parallax, rain, a wet road that mirrors the scene, light glow, and a stack of foreground layers that
+runs from full colour beside the hero to a black silhouette nearest the camera.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open the address Vite prints. Move with the arrow keys or A/D, jump with Z or Space, dash with X or Shift, R to
+respawn. Keys 1 to 9 (and the chips at the top right) switch single parts of the look on and off, B steps the accent
+colour and weather through the biomes, P swaps between the pixel look and the smooth painted look.
+
+| Address switch | What it does |
+|---|---|
+| `?px=0` | smooth painted look at 960x540 instead of the pixel look at 640x360 |
+| `?paint=0` | placeholder shapes only, no paintings |
+| `?biome=<id>` | accent colour and weather of another biome, by its id in `design/biomes.json` |
+| `?apron=<0-6>` | how many tiles of road the camera shows below the room (default 3) |
+| `?tile=<16-64>` | pixels per tile in the render buffer |
+| `?guide=1` | flat clay colours with no weather or light: the picture a painter works over |
+
+### How a room gets its look
+
+![Shapes, paintings, pixel look](docs/look-stages.jpg)
+
+1. **Shapes.** `src/rooms/<room>.look.js` places simple shapes at set depths over the room's collision grid.
+2. **Guides.** With the game running, `node tools/paint/export-guides.cjs` saves every layer and prop as flat colours,
+   and `python3 tools/paint/compose.py` packs them into the pictures a painter or an image model works over.
+3. **Paintings.** Each guide is repainted with every shape kept where it is. `art/rooms/R12/prompts.md` lists the
+   prompt, guide, style reference and size used for each of R12's ten paintings.
+4. **Layers.** `python3 tools/paint/apply.py` cuts the paintings back into layers with the guides' own outlines, so
+   the painted edge of the ground is the edge the hero stands on, and takes one 72-colour palette from all of them.
+5. **Pixels.** At load the game redraws each layer at its exact size on the 640x360 screen and snaps it to that
+   palette, so every layer sits on one pixel grid whatever its depth.
+
+The paint tools need Python 3 with Pillow and numpy, and `export-guides.cjs` needs Playwright.
 
 ## Rebuilding the world
 

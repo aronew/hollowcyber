@@ -1,6 +1,6 @@
 // The city behind the room: three rigid bands, each at one depth, drawn in the same tile space as the room.
 // A band is one picture, so it is also the unit that gets painted later.
-import { TILE, VIEW_TW, VIEW_TH, f } from '../config.js';
+import { TILE, VIEW_TW, VIEW_TH, APRON, f, GUIDE } from '../config.js';
 import { layer, addTexture, box, text, hazeAt } from './draw.js';
 import { mix } from './palette.js';
 import { rng } from '../rng.js';
@@ -8,7 +8,7 @@ import { rng } from '../rng.js';
 // The part of the world a camera roaming this room can ever see at depth z.
 export function visibleRect(room, z, pad = 1) {
   const k = f(z), hx = VIEW_TW / 2, hy = VIEW_TH / 2;
-  return [hx - hx / k - pad, hy - hy / k - pad, room.w - hx + hx / k + pad, room.h - hy + hy / k + pad];
+  return [hx - hx / k - pad, hy - APRON - hy / k - pad, room.w - hx + hx / k + pad, room.h - hy + hy / k + pad];
 }
 
 export const BANDS = [
@@ -46,7 +46,7 @@ function drawFar(L, [x0, y0, x1], pal, r, lights, z) {
   const lit = [mix(pal.amber, pal.haze, 0.45), mix(pal.amber, pal.haze, 0.55), mix(pal.cold, pal.haze, 0.55)];
   for (let x = x0 - 5; x < x1;) {
     const w = r.range(10, 26), top = r.chance(0.18) ? r.range(30, 46) : r.range(6, 28);
-    const body = mix(pal.far, pal.haze, 0.25 + r.range(0, 0.25));
+    const body = mix(pal.far, pal.haze, (GUIDE ? 0 : 0.25) + r.range(0, 0.25));
     box(g, x, y0, w, top - y0, body);
     box(g, x, y0, px, top - y0, mix(body, pal.haze, 0.5));
     if (r.chance(0.5)) box(g, x + w * 0.3, top, w * 0.4, r.range(1, 3), body);
@@ -62,7 +62,7 @@ function drawMid(L, [x0, y0, x1], pal, r, lights, z) {
   const lit = [pal.amber, mix(pal.amber, pal.haze, 0.3), mix(pal.amberDeep, pal.haze, 0.2), mix(pal.cold, pal.haze, 0.35)];
   for (let x = x0 - 4; x < x1;) {
     const w = r.range(7, 16), top = r.chance(0.15) ? r.range(19, 26) : r.range(4, 17);
-    const body = mix(pal.mid, pal.haze, 0.16 + r.range(0, 0.14));
+    const body = mix(pal.mid, pal.haze, (GUIDE ? 0 : 0.16) + r.range(0, 0.14));
     box(g, x, y0, w, top - y0, body);
     box(g, x, y0, px, top - y0, mix(body, pal.haze, 0.6));
     box(g, x, top - px, w, px, mix(body, pal.haze, 0.45));
@@ -85,7 +85,7 @@ function drawNear(L, [x0, y0, x1], pal, r, lights, z) {
   const lit = [pal.amber, pal.amberDeep, mix(pal.cold, pal.haze, 0.2)];
   for (let x = x0 - 3; x < x1;) {
     const w = r.range(6, 13), top = r.range(0.5, 6.5);
-    const body = mix(pal.near, pal.haze, 0.1 + r.range(0, 0.08));
+    const body = mix(pal.near, pal.haze, (GUIDE ? 0 : 0.1) + r.range(0, 0.08));
     box(g, x, y0, w, top - y0, body);
     box(g, x, top - px * 2, w, px * 2, mix(body, pal.haze, 0.55));    // wet parapet catching light
     windows(L, r, x, w, y0, top - 0.6, { cell: 0.9, cellH: 1.15, lit: 0.09, litCols: lit, win: mix(body, pal.haze, 0.16) });

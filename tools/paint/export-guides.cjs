@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+// Export paint guides for a room from the running game (start `npm run dev` first).
+//   node tools/paint/export-guides.cjs [http://localhost:5173] [R12]
+// Writes art/rooms/<room>/guides/: one PNG per layer canvas at its native size, one PNG per prop kind (props/, and fg/
+// for foreground kinds) at 64 px per tile, a composed screen (keyart.png) and meta.json describing where every picture sits in the room.
+const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+
+const base = process.argv[2] || 'http://localhost:5173', roomId = process.argv[3] || 'R12';
+const out = path.join(__dirname, '../../art/rooms', roomId, 'guides');
+const PROP_PPT = 64;
+
+(async () => {
+  fs.mkdirSync(path.join(out, 'props'), { recursive: true });
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+  page.on('pageerror', e => console.error('page error:', e.message));
+  await page.goto(`${base}/?guide=1`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__hc && window.__hc.scene, null, { timeout: 30000 });
+  await page.waitForTimeout(1200);
+  await page.locator('#game canvas').screenshot({ path: path.join(out, 'keyart.png') });
+
+  const save = (file, url) => fs.writeFileSync(path.join(out, file), Buffer.from(url.split(',')[1], 'base64'));
+  const meta = { room: roomId, tile: 32, layers: {}, props: {}, fg: {}, palette: null, camera: null };
+
+  const layers = await page.evaluate(() => [...window.__hc.registry].filter(([k]) => /^(band_|terrain_face_)/.test(k))
+    .map(([key, v]) => ({ key, rect: v.rect, ppt: v.ppt, url: v.canvas.toDataURL('image/png') })));
+  for (const l of layers) { save(l.key + '.png', l.url); meta.layers[l.key] = { rect: l.rect, ppt: l.ppt }; }
+
+  // one clean copy of each prop kind, at one scale, for a prop sheet; foreground kinds (z < 0) go on a sheet of their own
+  const props = await page.evaluate(ppt => {
+    const { PROPS, propColours, pal, layer, scene } = window.__hc, seen = new Map();
+    for (const p of scene.lookProps) {
+      const id = `${p.kind}_${p.w}x${p.h}`;
+      if (seen.has(id) || p.kind === 'fgCable') continue;
+      const L = layer('export_' + id, [0, 0, p.w, p.h], ppt);
+      PROPS[p.kind](L.g, p.w, p.h, propColours(pal, 0), p);
+      seen.set(id, { id, kind: p.kind, w: p.w, h: p.h, fg: p.z < 0, url: L.c.toDataURL('image/png') });
+    }
+    return [...seen.values()];
+  }, PROP_PPT);
+  meta.fg = {};
+  fs.mkdirSync(path.join(out, 'fg'), { recursive: true });
+  for (const p of props) {
+    save(`${p.fg ? 'fg' : 'props'}/${p.id}.png`, p.url);
+    meta[p.fg ? 'fg' : 'props'][p.id] = { kind: p.kind, w: p.w, h: p.h, ppt: PROP_PPT };
+  }
+
+  Object.assign(meta, await page.evaluate(() => ({
+    palette: window.__hc.pal,
+    camera: { x: window.__hc.scene.cx, y: window.__hc.scene.cy },
+    roomSize: [window.__hc.room.w, window.__hc.room.h],
+    solid: Array.from({ length: window.__hc.room.h + 6 }, (_, j) => Array.from({ length: window.__hc.room.w + 6 }, (_, i) => window.__hc.room.solid(i - 3, window.__hc.room.h + 2 - j) ? '#' : '.').join('')),
+  })));
+  fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify(meta, null, 1));
+  console.log(`wrote ${layers.length} layers, ${props.length} props, keyart.png and meta.json to ${path.relative(process.cwd(), out)}`);
+  await browser.close();
+})();

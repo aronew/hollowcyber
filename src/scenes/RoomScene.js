@@ -1,35 +1,76 @@
 import * as Phaser from 'phaser';
-import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, MOVE, CAM, f } from '../config.js';
+import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, MOVE, CAM, GUIDE, PIXEL, APRON, QUERY, f } from '../config.js';
 import { Room } from '../room.js';
 import { Hero } from '../hero.js';
 import { makeInput } from '../input.js';
-import { palette, num, biomeIds } from '../look/palette.js';
+import { palette, num, biomeIds, biomeInfo } from '../look/palette.js';
 import { layer, addTexture, lightTextures, PROPS, propColours, box, poly, disc, registry } from '../look/draw.js';
 import { buildTerrain } from '../look/terrain.js';
 import { buildBackdrop, buildSky } from '../look/backdrop.js';
 import { RainSheet, Splashes } from '../fx/rain.js';
 import { Mirror } from '../fx/mirror.js';
+import { pixelize, setPalette, shrink } from '../look/pixelize.js';
 import roomJson from '../../world/rooms/R12.json';
 import * as look from '../rooms/R12.look.js';
 
 const ADD = Phaser.BlendModes.ADD;
 const SLICES = 6, SLICE_STEP = 0.5;      // the structure is 3 tiles deep behind the play plane
+const FRONT_BLACK = 13;                  // a foreground layer this far in front of the play plane is a pure silhouette
+export const frontShade = z => Math.pow(Math.max(0, Math.min(1, 1 + z / FRONT_BLACK)), 1.25);
 
 export class RoomScene extends Phaser.Scene {
   constructor() { super('room'); }
 
+  // Paintings are optional: if public/paint/<room>/manifest.json exists, its pictures replace the matching placeholders.
+  preload() {
+    if (GUIDE || QUERY.get('paint') === '0') return;
+    this.load.json('paint', `paint/${roomJson.id || 'R12'}/manifest.json`);
+    this.load.once('filecomplete-json-paint', (key, type, m) => {
+      const base = `paint/${m.room}/`;
+      for (const [id, b] of Object.entries(m.bands || {})) this.load.image('paint_band_' + id, base + b.file);
+      (m.terrain || []).forEach((t, i) => this.load.image('paint_terrain_' + i, base + t.file));
+      for (const [id, p] of Object.entries(m.props || {})) this.load.image('paint_prop_' + id, base + p.file);
+    });
+  }
+
+  // A placeholder and its painting share one switch: whichever is current follows the group's visibility.
+  pair(placeholders, paintings) {
+    const scene = this, o = {
+      vis: true,
+      setVisible(v) { this.vis = v; for (const x of placeholders) x.setVisible(v && !scene.usePaint); for (const x of paintings) x.setVisible(v && scene.usePaint); return this; },
+    };
+    this.pairs.push(o); return o.setVisible(true);
+  }
+
   create() {
     const pal = this.pal = palette(BIOME), room = this.room = new Room(roomJson);
-    this.groups = { rain: [], wet: [], glow: [], depth: [], front: [], city: [], grid: [] };
+    const paint = this.paint = this.cache.json.get('paint') || null;
+    const has = key => this.textures.exists(key);
+    this.usePaint = !!paint; this.pairs = [];
+    this.groups = { rain: [], wet: [], glow: [], depth: [], front: [], city: [], grid: [], veil: [], actor: [] };
+    this.floorLights = []; this.fades = [];
     lightTextures(this);
+    if (PIXEL) {
+      // light stays smooth over hard-edged art; every painting is snapped to one palette
+      for (const k of ['glow', 'cone', 'streak', 'fadeDown', 'fadeRoad']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
+      if (paint?.palette) setPalette([...paint.palette, pal.amber, pal.amberDeep, pal.red, pal.cold, pal.accent, '#020306', '#f4f6fa']);
+    }
 
     // sky, then the city bands with a veil of haze over each
-    this.add.image(0, 0, buildSky(this, pal, W, H)).setOrigin(0).setScrollFactor(0).setDisplaySize(W, H).setDepth(0);
+    const sky = this.add.image(0, 0, buildSky(this, pal, W, H)).setOrigin(0).setScrollFactor(0).setDisplaySize(W, H).setDepth(0);
     buildBackdrop(this, room, pal).forEach((b, i) => {
       const d = 10 + i * 10;
-      this.groups.city.push(this.place(this.add.image(0, 0, b.key).setOrigin(0, 0).setDepth(d), b.rect[0], b.rect[3], b.z));
+      const band = this.place(this.add.image(0, 0, b.key).setOrigin(0, 0).setDepth(d), b.rect[0], b.rect[3], b.z);
+      const pk = 'paint_band_' + b.id;
+      if (has(pk)) {
+        const r = paint.bands[b.id].rect, k = f(b.z), w = Math.round((r[2] - r[0]) * TILE * k), h = Math.round((r[3] - r[1]) * TILE * k);
+        const pb = this.place(this.add.image(0, 0, PIXEL ? this.pixelTex(pk, w, h, { hard: b.id !== 'far', dither: b.id === 'far' ? 2 : 4, sharpen: b.id === 'far' ? 0.3 : 0.5 }) : pk).setOrigin(0, 0).setDepth(d), r[0], r[3], b.z);
+        if (!PIXEL) pb.setDisplaySize(w, h);
+        this.groups.city.push(this.pair(b.id === 'far' ? [band, sky] : [band], [pb]));
+      } else this.groups.city.push(band);
       for (const l of b.lights) this.groups.city.push(this.addLight(l, d + 1));
-      this.groups.city.push(this.add.image(0, 0, 'px').setOrigin(0).setScrollFactor(0).setDisplaySize(W, H).setDepth(d + 2).setTint(num(pal.haze)).setAlpha([0.2, 0.16, 0.2][i]));
+      const veil = this.add.image(0, 0, 'px').setOrigin(0).setScrollFactor(0).setDisplaySize(W, H).setDepth(d + 2).setTint(num(pal.haze)).setAlpha([0.14, 0.12, 0.16][i]);
+      this.groups.city.push(veil); this.groups.veil.push(veil);
     });
 
     // the structure: stacked depth slices, then the collision-exact face
@@ -41,8 +82,15 @@ export class RoomScene extends Phaser.Scene {
       }
       this.add.image(c.x0 * TILE, (room.h - c.y1) * TILE, c.face).setOrigin(0, 0).setDepth(100);
     }
+    (paint?.terrain || []).forEach((t, i) => {
+      if (!has('paint_terrain_' + i)) return;
+      const [x0, y0, x1, y1] = t.rect, w = (x1 - x0) * TILE, h = (y1 - y0) * TILE;
+      const im = this.add.image(x0 * TILE, (room.h - y1) * TILE, PIXEL ? this.pixelTex('paint_terrain_' + i, w, h, { dither: 6, sharpen: 0.3 }) : 'paint_terrain_' + i).setOrigin(0, 0).setDepth(101);
+      this.pair([], [PIXEL ? im : im.setDisplaySize(w, h)]);
+    });
 
     // dressing
+    this.lookProps = look.props;
     look.props.forEach((p, i) => this.addProp(p, i));
 
     // hero
@@ -51,6 +99,7 @@ export class RoomScene extends Phaser.Scene {
     this.scarf = [0, 1, 2, 3].map(i => this.add.image(0, 0, 'px').setDepth(109).setTint(num(pal.scarf)).setDisplaySize((7 - i) * TILE / 32, (4 - i * 0.5) * TILE / 32).setAlpha(1 - i * 0.12));
     this.trail = [];
     this.heroSprite = this.add.image(0, 0, 'hero_a').setOrigin(0.5, 1).setDepth(110);
+    this.groups.actor.push(this.heroSprite, ...this.scarf);
 
     // weather
     this.rain = [
@@ -63,7 +112,7 @@ export class RoomScene extends Phaser.Scene {
     this.groups.front.push(this.rain[2]);
 
     // wet floors
-    this.mirror = new Mirror(this, room, 150);
+    this.mirror = new Mirror(this, room, 150, { roadDepth: 58, roadZ: SLICES * SLICE_STEP, lipAlpha: this.usePaint ? 0.4 : 0.95, deep: APRON > 0, lights: this.floorLights });
     this.groups.wet.push(this.mirror);
 
     // collision overlay, off by default
@@ -73,18 +122,20 @@ export class RoomScene extends Phaser.Scene {
     this.groups.grid.push(grid);
 
     hudTexture(this, pal);
-    this.add.image(14 * TILE / 32, 12 * TILE / 32, 'hud').setOrigin(0).setScrollFactor(0).setDepth(200);
+    this.groups.actor.push(this.add.image(14 * TILE / 32, 12 * TILE / 32, 'hud').setOrigin(0).setScrollFactor(0).setDepth(200));
 
     // lens: bloom from the bright pixels, then a vignette
     const cam = this.cameras.main;
     cam.setBackgroundColor(pal.skyTop);
-    try {
+    if (!GUIDE) try {
       const pf = cam.filters.internal.addParallelFilters();
       pf.top.addThreshold(0.42, 0.95);
       pf.top.addBlur(1, 2, 2, 1.4, 0xffffff, 4);
       pf.blend.blendMode = ADD; pf.blend.amount = 0.75;
       this.bloom = pf;
-      cam.filters.external.addVignette(0.5, 0.5, 0.82, 0.42);
+      const grade = cam.filters.internal.addColorMatrix();
+      grade.colorMatrix.brightness(1.12).saturate(0.12, true);
+      cam.filters.external.addVignette(0.5, 0.5, 0.86, 0.32);
     } catch (e) { console.warn('lens filters unavailable', e); }
 
     this.input2 = makeInput(this);
@@ -93,7 +144,18 @@ export class RoomScene extends Phaser.Scene {
     this.cx = t.x; this.cy = t.y; this.lookX = 0;
     this.applyCamera(0);
     this.buildChips();
-    window.__hc = { scene: this, hero: this.hero, registry, room };
+    const bi = biomeInfo(BIOME);                                      // weather follows the biome plan
+    if (bi.sky && bi.sky !== 'open') { this.setSwitch('rain', false); for (const r of this.rain) r.setVisible(false); }
+    if ((bi.wet ?? 1) < 0.5) this.setSwitch('wet', false);
+    if (GUIDE) {                                                      // layout only: no weather, light, haze or actors
+      for (const id of ['rain', 'wet', 'glow']) this.setSwitch(id, false);
+      for (const r of this.rain) r.setVisible(false);
+      for (const o of [...this.groups.veil, ...this.groups.actor]) o.setVisible(false);
+      this.groups.city = this.groups.city.filter(o => !this.groups.veil.includes(o));
+      document.getElementById('chips').style.display = 'none'; document.getElementById('help').style.display = 'none';
+    }
+    if (PIXEL) for (const key of this.textures.getTextureKeys()) if (key.startsWith('paint_') && !key.includes('@')) this.textures.remove(key);
+    window.__hc = { scene: this, hero: this.hero, registry, room, pal, PROPS, propColours, layer };
   }
 
   // Put an object at a real position in space. Scale is handled by the caller (textures are drawn at their depth's
@@ -117,30 +179,67 @@ export class RoomScene extends Phaser.Scene {
     const k = f(p.z), front = p.z < 0;
     const L = layer(`prop_${i}_${p.kind}`, [0, 0, p.w, p.h], TILE * k);
     PROPS[p.kind](L.g, p.w, p.h, propColours(this.pal, p.z), p);
-    const img = this.place(this.add.image(0, 0, addTexture(this, L)).setOrigin(0, 1).setDepth(front ? 170 - p.z : 80 - p.z), p.x, p.y, p.z);
-    if (front) { img.setAlpha(0.96); this.groups.front.push(img); }
+    const pk = `paint_prop_${p.kind}_${p.w}x${p.h}`, painted = this.textures.exists(pk);
+    const dw = p.w * TILE * k, dh = p.h * TILE * k, iw = Math.max(2, Math.round(dw)), ih = Math.max(2, Math.round(dh));
+    // `exact` pictures were made at the size they are shown, so they are not resampled again
+    const put = (key, exact) => {
+      const im = this.place(this.add.image(0, 0, key).setOrigin(0, 1).setDepth(front ? 170 - p.z : 80 - p.z), p.x, p.y, p.z);
+      return exact ? im : im.setDisplaySize(dw, dh);
+    };
+    if (front) {
+      // Foreground: darker the nearer it is to the camera, down to a silhouette against the lens.
+      const base = put(this.bakeFront(`fgA_${i}`, L.c, p, iw, ih), true), over = painted ? [put(this.bakeFront(`fgB_${i}`, this.textures.get(pk).getSourceImage(), p, iw, ih), true)] : [];
+      this.groups.front.push(painted ? this.pair([base], over) : base);
+      if (p.seen) this.fades.push({ objs: [base, ...over], lo: p.seen[0], hi: p.seen[1] });
+      return;
+    }
+    const img = put(addTexture(this, L), PIXEL);
+    if (painted) this.pair([img], [PIXEL ? put(this.pixelTex(pk, iw, ih), true) : put(pk)]);
     if (!p.light) return;
     const l = p.light, lx = p.x + l.dx, ly = p.y + l.dy, col = num(this.pal[l.color]);
     this.addLight({ x: lx, y: ly, z: p.z, color: l.color, r: l.r, a: l.a, sx: l.sx, blink: l.blink, phase: l.phase }, 82);
     if (l.cone) {
-      const c = this.place(this.add.image(0, 0, 'cone').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(82).setTint(col).setAlpha(l.cone[2] ?? 0.13), lx, ly, p.z);
+      const c = this.place(this.add.image(0, 0, 'cone').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(82).setTint(col).setAlpha(l.cone[2] ?? 0.26), lx, ly, p.z);
       c.setDisplaySize(l.cone[0] * TILE * k, l.cone[1] * TILE * k); this.groups.glow.push(c);
     }
     if (l.floor !== undefined) {                                      // light lying on the wet road under it
-      const pool = this.place(this.add.image(0, 0, 'glow').setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.5), lx, l.floor, p.z);
+      this.floorLights.push({ x: lx, y: l.floor, z: p.z, color: col, a: l.a, w: (l.sx || 1) * 1.3, blink: l.blink, phase: l.phase });
+      const pool = this.place(this.add.image(0, 0, 'glow').setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.7), lx, l.floor, p.z);
       pool.setDisplaySize(l.r * (l.sx || 1) * 1.7 * TILE * k, 0.7 * TILE * k);
-      const streak = this.place(this.add.image(0, 0, 'streak').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.55), lx, l.floor, p.z);
+      const streak = this.place(this.add.image(0, 0, 'streak').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.75), lx, l.floor, p.z);
       streak.setDisplaySize((l.sx || 1) * 1.1 * TILE * k, 3.4 * TILE);
       this.groups.glow.push(pool, streak);
       if (l.blink) this.tweens.add({ targets: [pool, streak], alpha: 0.02, duration: l.blink, delay: l.phase || 0, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [2] });
     }
   }
 
+  // A painting redrawn as pixel art at exactly w x h screen pixels (see look/pixelize.js). Cached per size.
+  pixelTex(srcKey, w, h, opts) {
+    const key = `${srcKey}@${w}x${h}`;
+    if (!this.textures.exists(key)) this.textures.addCanvas(key, pixelize(this.textures.get(srcKey).getSourceImage(), w, h, opts));
+    return key;
+  }
+
+  // A foreground picture, redrawn for its depth: shaded toward black as it nears the camera. In the painted look it
+  // is also drawn with fewer pixels so it goes soft, like something out of focus close to the lens; pixel art stays crisp.
+  bakeFront(key, src, p, iw, ih) {
+    const shade = GUIDE ? 1 : frontShade(p.z);
+    if (this.textures.exists(key)) this.textures.remove(key);
+    if (PIXEL) { this.textures.addCanvas(key, pixelize(src, iw, ih, { shade, dither: 5 })); return key; }
+    const soft = GUIDE ? 1 : 1 + Math.max(0, -p.z - 3) * 0.55;
+    const c = shrink(src, Math.max(2, Math.round(iw / soft)), Math.max(2, Math.round(ih / soft))), g = c.getContext('2d');
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(2,3,6,${(1 - shade).toFixed(3)})`; g.fillRect(0, 0, c.width, c.height);
+    const out = document.createElement('canvas'); out.width = iw; out.height = ih;
+    const og = out.getContext('2d'); og.imageSmoothingEnabled = true; og.imageSmoothingQuality = 'high'; og.drawImage(c, 0, 0, iw, ih);
+    this.textures.addCanvas(key, out);
+    return key;
+  }
+
   camTarget() {
     const h = this.hero, r = this.room, hx = VIEW_TW / 2, hy = VIEW_TH / 2;
     return {
       x: Phaser.Math.Clamp(h.x + (this.lookX || 0), hx, r.w - hx),
-      y: Phaser.Math.Clamp(h.y + CAM.LIFT, hy, r.h - hy),
+      y: Phaser.Math.Clamp(h.y + CAM.LIFT, hy - APRON, r.h - hy),
     };
   }
 
@@ -149,7 +248,11 @@ export class RoomScene extends Phaser.Scene {
     const dsx = sx - cam.scrollX, dsy = sy - cam.scrollY;
     cam.setScroll(sx, sy);
     for (const r of this.rain || []) r.update(dt, dt ? dsx : 0, dt ? dsy : 0);
-    if (this.mirror) this.mirror.update(sx, sy, this.cy);
+    if (this.mirror) this.mirror.update(sx, sy, this.cy, dt);
+    for (const fd of this.fades || []) {                              // pieces that belong to one camera height
+      const out = Math.max(fd.lo - this.cy, this.cy - fd.hi, 0), al = Math.max(0, 1 - out / 1.2);
+      for (const o of fd.objs) o.setAlpha(al);
+    }
     if (this.splashes) this.splashes.update(dt, this.cx, this.cy, VIEW_TW / 2, VIEW_TH / 2);
   }
 
@@ -194,25 +297,32 @@ export class RoomScene extends Phaser.Scene {
   // On-screen switches (also keys 1-8) so each part of the look can be judged on its own.
   buildChips() {
     const defs = [['rain', 'rain'], ['wet', 'wet floor'], ['glow', 'glow'], ['depth', 'depth'], ['front', 'foreground'], ['city', 'city'], ['grid', 'collision'], ['smooth', 'smooth']];
+    if (this.paint) defs.push(['paint', 'painted']);
     const host = document.getElementById('chips'); host.innerHTML = '';
-    const state = this.switches = { rain: true, wet: true, glow: true, depth: true, front: true, city: true, grid: false, smooth: false };
+    const state = this.switches = { rain: true, wet: true, glow: true, depth: true, front: true, city: true, grid: false, smooth: false, paint: this.usePaint };
     const apply = id => {
       const on = state[id];
+      if (id === 'paint') { this.usePaint = on; for (const p of this.pairs) p.setVisible(p.vis); this.mirror.setLip(on ? 0.4 : 0.95); return; }
       if (id === 'smooth') document.getElementById('game').classList.toggle('smooth', on);
       else for (const o of this.groups[id]) o.setVisible(on);
       if (id === 'glow' && this.bloom) this.bloom.active = on;
     };
+    const chips = {};
     defs.forEach(([id, label], i) => {
-      const b = document.createElement('button'); b.textContent = `${i + 1} ${label}`; b.className = state[id] ? 'on' : '';
+      const b = chips[id] = document.createElement('button'); b.textContent = `${i + 1} ${label}`; b.className = state[id] ? 'on' : '';
       const flip = () => { state[id] = !state[id]; b.className = state[id] ? 'on' : ''; apply(id); };
       b.addEventListener('click', flip); host.appendChild(b);
-      this.input.keyboard.on('keydown-' + ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT'][i], flip);
+      this.input.keyboard.on('keydown-' + ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'][i], flip);
     });
     const b = document.createElement('button'); b.textContent = `B accent: ${BIOME}`; b.className = 'on';
     const next = () => { const u = new URL(location.href); u.searchParams.set('biome', biomeIds[(biomeIds.indexOf(BIOME) + 1) % biomeIds.length]); location.href = u.toString(); };
     b.addEventListener('click', next); host.appendChild(b);
     this.input.keyboard.on('keydown-B', next);
-    this.setSwitch = (id, v) => { if (state[id] !== v) { state[id] = v; apply(id); } };
+    const look = document.createElement('button'); look.textContent = `P look: ${PIXEL ? 'pixel' : 'painted'}`; look.className = 'on';
+    const swap = () => { const u = new URL(location.href); u.searchParams.set('px', PIXEL ? '0' : '1'); location.href = u.toString(); };
+    look.addEventListener('click', swap); host.appendChild(look);
+    this.input.keyboard.on('keydown-P', swap);
+    this.setSwitch = (id, v) => { if (state[id] !== v) { state[id] = v; if (chips[id]) chips[id].className = v ? 'on' : ''; apply(id); } };
   }
 }
 

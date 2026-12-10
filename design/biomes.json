@@ -16,39 +16,39 @@
     {
       "opensWith": null,
       "biomes": [
-        { "id": "intake",     "name": "The Intake",  "archetype": "tutorial-pass", "role": "intro",       "color": "#8d99ae" },
-        { "id": "relay-town", "name": "Relay Town",  "archetype": "surface-town",  "role": "town",        "color": "#f2c14e" },
-        { "id": "trunkways",  "name": "Trunkways",   "archetype": "hub-caverns",   "role": "hub",         "color": "#5b8def" }
+        { "id": "intake",     "name": "The Intake",  "archetype": "tutorial-pass", "role": "intro",       "color": "#8d99ae", "sky": "open",    "wet": 1.0 },
+        { "id": "relay-town", "name": "Relay Town",  "archetype": "surface-town",  "role": "town",        "color": "#f2c14e", "sky": "open",    "wet": 1.0 },
+        { "id": "trunkways",  "name": "Trunkways",   "archetype": "hub-caverns",   "role": "hub",         "color": "#5b8def", "sky": "open",    "wet": 1.0 }
       ]
     },
     {
       "opensWith": "dash",
       "biomes": [
-        { "id": "fiberwood",  "name": "Fiberwood",   "archetype": "overgrown-garden", "role": "first ring", "color": "#3ddc97" },
-        { "id": "saltworks",  "name": "Saltworks",   "archetype": "fungal-caves",     "role": "first ring", "color": "#e8e4c9" },
-        { "id": "driftyard",  "name": "Driftyard",   "archetype": "mist-canyon",      "role": "swarm",      "color": "#b08968" }
+        { "id": "fiberwood",  "name": "Fiberwood",   "archetype": "overgrown-garden", "role": "first ring", "color": "#3ddc97", "sky": "broken",  "wet": 0.7 },
+        { "id": "saltworks",  "name": "Saltworks",   "archetype": "fungal-caves",     "role": "first ring", "color": "#e8e4c9", "sky": "sealed",  "wet": 0.1 },
+        { "id": "driftyard",  "name": "Driftyard",   "archetype": "mist-canyon",      "role": "swarm",      "color": "#b08968", "sky": "open",    "wet": 0.6 }
       ]
     },
     {
       "opensWith": "wall",
       "biomes": [
-        { "id": "galleria",    "name": "The Galleria", "archetype": "rain-city",      "role": "second ring", "color": "#ff5fa2" },
-        { "id": "coldsink",    "name": "Coldsink",     "archetype": "flooded-sewers", "role": "second ring", "color": "#35c9d6" },
-        { "id": "chargeworks", "name": "Chargeworks",  "archetype": "crystal-mines",  "role": "second ring", "color": "#ffe14d" }
+        { "id": "galleria",    "name": "The Galleria", "archetype": "rain-city",      "role": "second ring", "color": "#ff5fa2", "sky": "broken",  "wet": 0.8 },
+        { "id": "coldsink",    "name": "Coldsink",     "archetype": "flooded-sewers", "role": "second ring", "color": "#35c9d6", "sky": "sealed",  "wet": 1.0 },
+        { "id": "chargeworks", "name": "Chargeworks",  "archetype": "crystal-mines",  "role": "second ring", "color": "#ffe14d", "sky": "sealed",  "wet": 0.1 }
       ]
     },
     {
       "opensWith": "doublejump",
       "biomes": [
-        { "id": "blackout",    "name": "Blackout",    "archetype": "dark-nest", "role": "dark",     "color": "#7b61c9" },
-        { "id": "furnace-rim", "name": "Furnace Rim", "archetype": "ash-edge",  "role": "vertical", "color": "#ff7a3d" }
+        { "id": "blackout",    "name": "Blackout",    "archetype": "dark-nest", "role": "dark",     "color": "#7b61c9", "sky": "sealed",  "wet": 0.3 },
+        { "id": "furnace-rim", "name": "Furnace Rim", "archetype": "ash-edge",  "role": "vertical", "color": "#ff7a3d", "sky": "sealed",  "wet": 0.0 }
       ]
     },
     {
       "opensWith": "shadowdash",
       "biomes": [
-        { "id": "null-core",     "name": "Null Core",     "archetype": "abyss",       "role": "deep",     "color": "#aab4ff" },
-        { "id": "proving-stack", "name": "Proving Stack", "archetype": "trap-palace", "role": "gauntlet", "color": "#ff4d4d" }
+        { "id": "null-core",     "name": "Null Core",     "archetype": "abyss",       "role": "deep",     "color": "#aab4ff", "sky": "sealed",  "wet": 0.0 },
+        { "id": "proving-stack", "name": "Proving Stack", "archetype": "trap-palace", "role": "gauntlet", "color": "#ff4d4d", "sky": "sealed",  "wet": 0.0 }
       ]
     }
   ]

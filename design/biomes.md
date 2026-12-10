@@ -9,9 +9,10 @@ The machine-readable version is `design/biomes.json`. `tools/gen-world.js` reads
 values for the matching biome role in the interconnected-metroidvania-kit (the "kit role" column).
 Names, themes, hazards and enemy ideas are ours and are a first draft.
 
-**Setting (working draft).** A sealed data-city bored down into bedrock. Its governing machine has gone silent and each
+**Setting (working draft).** A data-city built downward. Its top districts stand in the open under a sky that never
+stops raining; below them the city was bored into bedrock and sealed. Its governing machine has gone silent and each
 district still runs its last routine. The hero is a small courier unit that drops in through the air intake and works
-downward. Relay Town sits at the top; the dead core and the sealed test range sit at the bottom.
+downward. Relay Town sits at the top in the rain; the dead core and the sealed test range sit dry at the bottom.
 
 ## Tiers
 
@@ -72,7 +73,7 @@ Hazard: slow fan blades. Enemies: a few weak crawlers.
 **Relay Town.** A salvager settlement built around the last working relay mast. No enemies. Shops, the first dock,
 and the people who send the hero down.
 
-**Trunkways.** Cable trunks and service crawlways under the town. Small rooms, many doors, few enemies.
+**Trunkways.** Elevated transit decks, cable trunks and service crawlways hung around and under the town, open to the rain. Small rooms, many doors, few enemies.
 Hazard: bare bus bars. Enemies: maintenance units that ignore the hero until disturbed (walkers, crawlers).
 Burst is at its far end.
 
@@ -115,6 +116,43 @@ The quiet before the end.
 
 **Proving Stack.** A sealed test range under the core. The gauntlet: rooms six screens wide and eight tall, almost no
 enemies, all saws, crushers and laser grids. Needs every ability.
+
+## Look
+
+One look carries the whole game: a very dark base, sodium-amber light, red for warnings, and one neon accent that
+changes with the biome (the colour column below; it is also the biome's colour on the map). What changes with depth is
+the weather. The top of the world is open-air and soaked; the further down, the drier and more enclosed.
+
+| Biome | Sky | Wet floors | Accent |
+|---|---|---|---|
+| The Intake | open, raining | 1.0 | `#8d99ae` |
+| Relay Town | open, raining | 1.0 | `#f2c14e` |
+| Trunkways | open, raining | 1.0 | `#5b8def` |
+| Fiberwood | roofed, leaking | 0.7 | `#3ddc97` |
+| Saltworks | sealed | 0.1 | `#e8e4c9` |
+| Driftyard | open, mist | 0.6 | `#b08968` |
+| The Galleria | roofed, leaking | 0.8 | `#ff5fa2` |
+| Coldsink | sealed, flooded | 1.0 | `#35c9d6` |
+| Chargeworks | sealed | 0.1 | `#ffe14d` |
+| Blackout | sealed | 0.3 | `#7b61c9` |
+| Furnace Rim | sealed | 0.0 | `#ff7a3d` |
+| Null Core | sealed | 0.0 | `#aab4ff` |
+| Proving Stack | sealed | 0.0 | `#ff4d4d` |
+
+`sky` and `wet` are stored per biome in `design/biomes.json`. In the look test, rain falls only under an open sky and
+the mirror-wet road appears where `wet` is 0.5 or more. The sky and wet values are a first draft.
+
+How a room is built up, back to front (see the look test, `README.md`):
+
+1. sky and three rigid city bands at depths 60, 28 and 10 tiles behind the play plane, each one painting;
+2. the structure the hero stands on, painted to the collision grid, with its depth drawn as slices behind it;
+3. props on the deck, then the hero;
+4. a foreground stack in front of the play plane, running right up to the camera: each layer darker than the one
+   behind it, and the nearest a pure silhouette;
+5. rain, glow and the wet road that runs from the hall floor toward the camera.
+
+The game is drawn at 640 x 360 and scaled up with hard pixels. Paintings are made large and smooth, then redrawn on
+that pixel grid with one palette per room.
 
 ## Each biome still needs
 
