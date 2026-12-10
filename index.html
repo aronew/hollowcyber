@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hollowcyber look test</title>
+<meta name="claude:search" content="Hollowcyber one-room look test: Phaser 4 room with depth parallax, rain, wet reflections and glow, built from placeholder shapes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<style>
+  html, body { margin: 0; height: 100%; background: #030406; overflow: hidden; color: #9aa7b8;
+    font: 12px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; -webkit-user-select: none; user-select: none; touch-action: none; }
+  #game { position: fixed; inset: 0; }
+  #game canvas { image-rendering: pixelated; }
+  #game.smooth canvas { image-rendering: auto; }
+  #chips { position: fixed; right: 8px; top: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 60vw; z-index: 3; }
+  #chips button { all: unset; cursor: pointer; padding: 3px 7px; border: 1px solid #2b3545; border-radius: 3px; background: #0b0f16cc; color: #6d7a8c; }
+  #chips button.on { color: #ffd9a0; border-color: #6b5330; }
+  #help { position: fixed; right: 8px; bottom: 8px; text-align: right; opacity: .7; z-index: 3; pointer-events: none; }
+  #pad { position: fixed; inset: auto 0 0 0; height: 0; z-index: 4; display: none; }
+  #pad button { all: unset; position: absolute; bottom: 14px; width: 64px; height: 64px; border-radius: 50%; border: 1px solid #3a475a;
+    background: #0b0f1688; color: #b9c6d8; text-align: center; line-height: 64px; font-size: 20px; }
+  @media (pointer: coarse) { #pad { display: block; } #help { display: none; } }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="chips"></div>
+<div id="help">move ← → / A D · jump Z / Space · dash X / Shift<br>R respawn · keys 1–8 switch layers</div>
+<div id="pad">
+  <button data-k="left" style="left:14px">◀</button>
+  <button data-k="right" style="left:92px">▶</button>
+  <button data-k="dash" style="right:92px">»</button>
+  <button data-k="jump" style="right:14px">▲</button>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
