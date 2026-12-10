@@ -2,15 +2,19 @@
 //  - "top": the top of a floor running back from the play plane to the far edge of the structure. It is drawn
 //    early, under the props that stand on it, so it uses the capture from the frame before.
 //  - "lip": on a ledge, the face just below the floor line, squashed and darkened.
-//  - "road": the room's main ground level runs all the way toward the camera as wet road. It fills the frame below the
-//    floor line with the scene mirrored 1:1, long streaks under every light, and ripple lines that break both up.
+//  - "road": the room's main ground level is a street (fx/street.js draws its surface). Over the part in front of
+//    the play plane this lays the scene mirrored 1:1, long streaks under every light, and ripple lines that break
+//    both up. There is no edge at the floor line: the road behind it and the road in front are one surface.
+//    A short break in the road (a drop to the room below) is an open shaft in the hero's lane only: the road carries
+//    on behind it and, past a lip at `lipZ`, in front of it.
 import * as Phaser from 'phaser';
 import { W, H, TILE, f } from '../config.js';
 
 const SQUASH = 0.62, NEAR_Z = -5, ADD = Phaser.BlendModes.ADD;
+const LIP_Z = -2.5, MAX_SHAFT = 8;   // a shaft's near edge, and the widest break in the road that still counts as one
 
 // Walkable top surfaces. `ground` means solid all the way down to the room's bottom edge.
-function surfaces(room) {
+export function surfaces(room) {
   const runs = [];
   for (let ty = 0; ty < room.h - 1; ty++) {
     let run = null;
@@ -28,7 +32,7 @@ function surfaces(room) {
 
 // The road: the ground height with the most floor, and the stretches of the room that are solid right under it
 // (so raised blocks standing on the road keep their faces and the road passes in front of them).
-function roadOf(room, runs) {
+export function roadOf(room, runs) {
   const len = new Map();
   for (const r of runs) if (r.ground) len.set(r.y, (len.get(r.y) || 0) + r.x1 - r.x0);
   if (!len.size) return null;
@@ -40,7 +44,10 @@ function roadOf(room, runs) {
     if (ok) { s = s || { x0: x, x1: x, floor: 0 }; s.x1 = x + 1; if (!room.solid(x, y)) s.floor++; }
     else if (s) { if (s.floor >= 3) spans.push(s); s = null; }
   }
-  return spans.length ? { y, spans } : null;
+  if (!spans.length) return null;
+  const gaps = [];
+  for (let i = 1; i < spans.length; i++) if (spans[i].x0 - spans[i - 1].x1 <= MAX_SHAFT) gaps.push({ x0: spans[i - 1].x1, x1: spans[i].x0 });
+  return { y, spans, gaps, lipZ: LIP_Z };
 }
 
 function rippleTexture(scene, key, seed) {
@@ -58,16 +65,18 @@ function rippleTexture(scene, key, seed) {
 
 export class Mirror {
   // lights: [{ x, y, z, color, a, w, blink, phase }] with y the floor they shine on
-  constructor(scene, room, depth, { roadDepth, roadZ, lipAlpha = 0.95, roadAlpha = 0.55, deep = false, lights = [] }) {
-    this.room = room; this.on = true; this.roadK = f(roadZ); this.lipAlpha = lipAlpha; this.t = 0;
+  // road: { y, spans } or null. streetZ: how far back the street runs behind the play plane.
+  constructor(scene, room, depth, { roadDepth, roadZ, lipAlpha = 0.95, roadAlpha = 0.55, road = null, streetZ = roadZ, lights = [] }) {
+    this.room = room; this.on = true; this.roadK = f(roadZ); this.streetK = f(streetZ); this.lipAlpha = lipAlpha; this.t = 0;
     scene.cameras.main.setForceComposite(true);
     this.capture = scene.add.captureFrame('scene_capture').setDepth(depth);
-    const runs = surfaces(room), road = this.road = deep ? roadOf(room, runs) : null;
-    const onRoad = r => road && road.spans.some(s => r.x0 < s.x1 && r.x1 > s.x0);
+    const runs = surfaces(room); this.road = road;
+    const onRoad = r => road && r.y === road.y && road.spans.some(s => r.x0 < s.x1 && r.x1 > s.x0);
     const img = (key, d) => scene.add.image(0, 0, key).setOrigin(0, 0).setScrollFactor(0).setDepth(d);
-    this.strips = runs.map(run => ({
-      run, lip: !onRoad(run),
-      top: img('scene_capture', roadDepth).setTint(0xb8c8e0).setAlpha(roadAlpha),
+    const behind = (road?.gaps || []).map(g => ({ ...g, y: road.y, depth: 0, shaft: true }));     // the road behind each shaft
+    this.strips = [...runs, ...behind].map(run => ({
+      run, lip: !run.shaft && !onRoad(run), k: run.shaft || onRoad(run) ? this.streetK : this.roadK, kn: run.shaft ? this.roadK : 1,
+      top: img('scene_capture', roadDepth).setTint(0xb8c8e0).setAlpha(onRoad(run) ? roadAlpha * 0.6 : roadAlpha),
       img: img('scene_capture', depth + 1).setTint(0xc4d2e6).setAlpha(lipAlpha),
       shade: img('fadeDown', depth + 2).setAlpha(lipAlpha),
       edge: img('px', depth + 3).setTint(0x8fa3c0).setAlpha(0.5),
@@ -76,13 +85,12 @@ export class Mirror {
     if (road) {
       rippleTexture(scene, 'ripple_a', 7); rippleTexture(scene, 'ripple_b', 91);
       const u = Math.max(1, Math.round(TILE / 22));
-      this.spans = road.spans.map(span => ({
-        span,
-        base: img('px', depth + 1).setTint(0x04060a),
-        img: img('scene_capture', depth + 1.2).setTint(0xaebfd8).setAlpha(0.62),
-        shade: img('fadeRoad', depth + 1.4),
+      const lip = f(road.lipZ) - 1;
+      this.gaps = road.gaps;
+      this.spans = [...road.spans.map(span => ({ span, lip: 0 })), ...road.gaps.map(span => ({ span, lip }))].map(o => ({
+        ...o,
+        img: img('scene_capture', depth + 1.2).setTint(0xaebfd8).setAlpha(0.56),
         rip: ['ripple_a', 'ripple_b'].map((k, i) => scene.add.tileSprite(0, 0, 16, 16, k).setOrigin(0, 0).setScrollFactor(0).setDepth(depth + 1.8).setAlpha(i ? 0.8 : 0.55).setTileScale(u, u)),
-        edge: img('px', depth + 2).setTint(0x9db0cc).setAlpha(0.55),
       }));
       this.streaks = lights.filter(l => l.y === road.y && road.spans.some(s => l.x >= s.x0 && l.x <= s.x1)).map(l => {
         const s = scene.add.image(0, 0, 'streak').setOrigin(0.5, 0).setScrollFactor(0).setDepth(depth + 1.6).setBlendMode(ADD).setTint(l.color).setAlpha(Math.min(1, (l.a ?? 0.8) * 1.25));
@@ -97,7 +105,7 @@ export class Mirror {
     this.on = v; this.capture.setVisible(v);
     if (v) return;
     for (const s of this.strips) for (const k of ['top', 'img', 'shade', 'edge']) s[k].setVisible(false);
-    for (const s of this.spans) { for (const k of ['base', 'img', 'shade', 'edge']) s[k].setVisible(false); for (const r of s.rip) r.setVisible(false); }
+    for (const s of this.spans) { s.img.setVisible(false); for (const r of s.rip) r.setVisible(false); }
     for (const s of this.streaks || []) s.s.setVisible(false);
   }
   update(scrollX, scrollY, camY, dt = 0) {
@@ -110,7 +118,7 @@ export class Mirror {
       const wide = b - a > 1 && fy > 4;
 
       // top: from the far edge (the floor line seen at the back of the structure) down to the floor line
-      const far = H / 2 + (fy - H / 2) * this.roadK, back = Math.min(fy, H) - far;
+      const far = H / 2 + (fy - H / 2) * s.k, back = Math.min(H / 2 + (fy - H / 2) * s.kn, H) - far;
       const showTop = ready && wide && back > 2 && far > 2 && far < H;
       s.top.setVisible(showTop);
       if (showTop) {
@@ -130,28 +138,28 @@ export class Mirror {
     }
     if (!this.road) return;
     const fy = Math.round((this.room.h - this.road.y) * TILE - scrollY), tall = H - fy;
+    const drop = lip => lip ? Math.max(0, Math.round((fy - H / 2) * lip)) : 0;     // a shaft's road starts at its lip
     for (const s of this.spans) {
       const a = Math.max(0, Math.round(s.span.x0 * TILE - scrollX)), b = Math.min(W, Math.round(s.span.x1 * TILE - scrollX));
-      const show = b - a > 1 && tall > 1 && fy > 4;
-      for (const k of ['base', 'img', 'shade', 'edge']) s[k].setVisible(show);
+      const d = drop(s.lip), src = Math.min(fy, tall), show = b - a > 1 && src - d > 1 && fy > 4;
+      s.img.setVisible(show);
       for (const r of s.rip) r.setVisible(show);
       if (!show) continue;
-      const src = Math.min(fy, tall);
-      s.base.setPosition(a, fy).setDisplaySize(b - a, tall);
-      s.img.setCrop(a, fy - src, b - a, src).setScale(1, -1).setPosition(0, fy * 2);
-      s.shade.setPosition(a, fy).setDisplaySize(b - a, tall);
-      s.edge.setPosition(a, fy).setDisplaySize(b - a, Math.max(1, Math.round(TILE / 32)));
+      s.img.setCrop(a, fy - src, b - a, src - d).setScale(1, -1).setPosition(0, fy * 2);
       s.rip.forEach((r, i) => {
-        const top = i ? Math.round(tall * 0.3) : 2;                    // the second set only nearer the camera
+        const top = Math.max(d, i ? Math.round(tall * 0.3) : 2);       // the second set only nearer the camera
         r.setPosition(a, fy + top).setSize(b - a, Math.max(1, tall - top));
         r.tilePositionX = a + scrollX + (i ? -9 : 6) * this.t; r.tilePositionY = top + i * 23;
       });
     }
+    const lipPx = drop(f(this.road.lipZ) - 1);
     for (const { l, s, k } of this.streaks) {
       const x = W / 2 + (l.x * TILE - W / 2) * k - scrollX * k, wide = (l.w || 1.1) * TILE * k;
       const show = tall > 1 && fy > 4 && x > -wide && x < W + wide;
       s.setVisible(show);
-      if (show) s.setPosition(Math.round(x), fy).setDisplaySize(wide, Math.max(tall, TILE * 2) * 1.05);
+      if (!show) continue;
+      const d = this.gaps.some(g => x > g.x0 * TILE - scrollX && x < g.x1 * TILE - scrollX) ? lipPx : 0;
+      s.setPosition(Math.round(x), fy + d).setDisplaySize(wide, Math.max(tall, TILE * 2) * 1.05);
     }
   }
 }

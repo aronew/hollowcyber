@@ -3,7 +3,8 @@
 Every painting in `paint/` was made by handing an image model the matching flat-colour guide from `guides/upload/`
 as the first reference image and, for all but the key art, a finished painting as the second (style) reference.
 Made with Higgsfield, model `gpt_image_2_6` (GPT Image 2.6), quality high. Ten paintings, 3.25 credits each at the
-4k size tier and 2 credits each for the two 16:9 2k pieces (key art and prop sheet).
+4k size tier and 2 credits each for the two 16:9 2k pieces (key art and prop sheet). The near layer was painted
+twice (rooftops first, then the street wall kept here), so eleven generations in all.
 
 To repaint a piece: regenerate its guide (`tools/paint/compose.py`), send the guide and the prompt below, save the
 result as `paint/<piece>.png` (or `.webp`) and run `tools/paint/apply.py`.
@@ -53,17 +54,19 @@ Look: match the style, palette and mood of image 2 (the finished look of the gam
 
 ## near
 
-Near rooftops (z = 10). The guide is padded with sky on top so its shape is one the model accepts.
+The street wall (z = 8): building fronts standing on the far pavement, at the same ground level as the road. This
+replaced an earlier painting of rooftops, which made the hall read as the top of a building. The guide is padded with
+sky on top so its shape is one the model accepts.
 
 - Guide: `guides/upload/near.png`; style reference: the key art
-- Size asked for: 3520x1408
+- Size asked for: 3648x1408
 
 ```text
-Image 1 is a flat-colour layout of low rooftops close behind an elevated road at night, used as the nearest background parallax layer in a 2D game. The dark grey-blue blocks are buildings with roof tanks, vents, masts and billboards on legs. The flat dark navy is empty sky that will be cut away later.
+Image 1 is a flat-colour layout of a row of building fronts along the far side of a city street at night, seen exactly straight on (flat elevation, no perspective), used as the nearest background parallax layer in a 2D side-scrolling game. The dark grey-blue blocks are buildings standing on the pavement: each has a ground floor with roller shutters, doors with a small lamp above, and lit shop windows under awnings; sign boards and tall blade signs on the fronts; upper floors with rows of small windows; and roof tanks, vents and masts on top. Between some buildings is a narrow alley closed by a low wall with a barred gate. The flat dark navy above and between the buildings is empty sky that will be cut away later. The flat dark strip along the very bottom is below ground.
 
-Repaint the buildings as a finished painting. Keep every building, tank, vent, mast and billboard exactly where it is, the same size and the same outline. Leave the navy sky areas as plain flat dark navy with nothing in them.
+Repaint the buildings as a finished painting. Keep every building, door, shutter, window, awning, sign, wall, gate, tank, vent and mast exactly where it is, the same size and the same outline. Leave the navy sky areas as plain flat dark navy with nothing in them, and leave the strip along the bottom plain and dark.
 
-Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, rain-soaked. Dark wet concrete and corrugated metal in deep blue-grey with teal undertones, stained and streaked, parapets and roof edges catching a thin wet highlight, a few warm amber lit windows and one or two cold cyan ones, small red warning lights on top of the masts. The billboards are dark panels with an electric-blue neon frame and the same single word as in the layout, in electric-blue neon capital letters. No falling rain streaks, no people, no vehicles, no foreground objects, no UI, no watermark, no black outlines.
+Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, rain-soaked. Old city-block fronts in dark wet concrete, brick and corrugated metal, deep blue-grey with teal undertones, stained and streaked, with drainpipes, cable runs, conduit and air-conditioner boxes. Ground floors are the richest part: ribbed steel roller shutters with grime and faded paint, heavy metal doors, shop windows glowing warm amber (a few cold cyan) with dark mullions and shapes of shelves inside, fabric awnings dark red or dark blue, wet and sagging. Upper windows mostly dark, a few lit warm amber or cold cyan. Parapets and ledges catch a thin wet highlight. Small red warning lights on top of the masts. Each sign is a dark panel with a glowing neon frame and the same word as in the layout, in neon capital letters of the same colour as in the layout (electric blue, red or amber); the tall blade signs read top to bottom. No pavement, no road, no falling rain streaks, no people, no vehicles, no foreground objects, no UI, no watermark, no black outlines.
 ```
 
 ## terrain_0

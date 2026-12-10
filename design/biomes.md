@@ -144,12 +144,17 @@ the mirror-wet road appears where `wet` is 0.5 or more. The sky and wet values a
 
 How a room is built up, back to front (see the look test, `README.md`):
 
-1. sky and three rigid city bands at depths 60, 28 and 10 tiles behind the play plane, each one painting;
-2. the structure the hero stands on, painted to the collision grid, with its depth drawn as slices behind it;
-3. props on the deck, then the hero;
-4. a foreground stack in front of the play plane, running right up to the camera: each layer darker than the one
-   behind it, and the nearest a pure silhouette;
-5. rain, glow and the wet road that runs from the hall floor toward the camera.
+1. sky and two rigid city bands at depths 60 and 28 tiles behind the play plane, each one painting;
+2. the street wall 8 tiles back: building fronts standing at the same ground level as the room's main floor, so the
+   floor reads as a street and not as a roof;
+3. the ground between the street wall and the hero (pavement, kerb, far lane) and the structure the hero stands on,
+   painted to the collision grid;
+4. props standing on that ground, then the hero;
+5. the same ground running on to the bottom of the frame, with road paint laid at its real depth;
+6. a foreground stack in front of the play plane, running right up to the camera: each layer darker than the one
+   behind it, and the nearest a pure silhouette. No foreground piece shows its loose end: it rises from below the
+   frame or hangs from above it;
+7. rain, glow and the wet reflections on the road.
 
 The game is drawn at 640 x 360 and scaled up with hard pixels. Paintings are made large and smooth, then redrawn on
 that pixel grid with one palette per room.

@@ -22,12 +22,12 @@
   },
   "band_near": {
    "rect": [
-    -9,
-    -6,
-    94,
-    31
+    -7,
+    1,
+    92,
+    30
    ],
-   "ppt": 21.333333333333332
+   "ppt": 22.857142857142858
   },
   "terrain_face_-3": {
    "rect": [
@@ -58,12 +58,6 @@
   }
  },
  "props": {
-  "fence_36x1.15": {
-   "kind": "fence",
-   "w": 36,
-   "h": 1.15,
-   "ppt": 64
-  },
   "lampPost_1.9x5.6": {
    "kind": "lampPost",
    "w": 1.9,
@@ -124,12 +118,6 @@
    "h": 0.28,
    "ppt": 64
   },
-  "neonSign_3.6x1.2": {
-   "kind": "neonSign",
-   "w": 3.6,
-   "h": 1.2,
-   "ppt": 64
-  },
   "lampPost_1.9x3.4": {
    "kind": "lampPost",
    "w": 1.9,
@@ -144,28 +132,22 @@
   }
  },
  "fg": {
-  "fgDuct_5x0.6": {
-   "kind": "fgDuct",
-   "w": 5,
-   "h": 0.6,
+  "fgPole_3.2x16": {
+   "kind": "fgPole",
+   "w": 3.2,
+   "h": 16,
+   "ppt": 64
+  },
+  "fgCabinet_1.6x2.4": {
+   "kind": "fgCabinet",
+   "w": 1.6,
+   "h": 2.4,
    "ppt": 64
   },
   "fgRail_6x1.25": {
    "kind": "fgRail",
    "w": 6,
    "h": 1.25,
-   "ppt": 64
-  },
-  "fgBarrier_2.4x0.95": {
-   "kind": "fgBarrier",
-   "w": 2.4,
-   "h": 0.95,
-   "ppt": 64
-  },
-  "fgPole_3.2x16": {
-   "kind": "fgPole",
-   "w": 3.2,
-   "h": 16,
    "ppt": 64
   },
   "fgGirder_16x1.6": {
@@ -186,22 +168,28 @@
    "h": 12,
    "ppt": 64
   },
+  "fgMast_2.2x7.5": {
+   "kind": "fgMast",
+   "w": 2.2,
+   "h": 7.5,
+   "ppt": 64
+  },
+  "fgBarrier_2.4x0.95": {
+   "kind": "fgBarrier",
+   "w": 2.4,
+   "h": 0.95,
+   "ppt": 64
+  },
   "fgVent_3x2.6": {
    "kind": "fgVent",
    "w": 3,
    "h": 2.6,
    "ppt": 64
   },
-  "fgCabinet_1.6x2.4": {
-   "kind": "fgCabinet",
-   "w": 1.6,
-   "h": 2.4,
-   "ppt": 64
-  },
-  "fgMast_2.2x7.5": {
-   "kind": "fgMast",
-   "w": 2.2,
-   "h": 7.5,
+  "fgDuct_5x0.6": {
+   "kind": "fgDuct",
+   "w": 5,
+   "h": 0.6,
    "ppt": 64
   }
  },
@@ -239,7 +227,7 @@
   "scarf": "#ff3fa4"
  },
  "camera": {
-  "x": 41.1480965593014,
+  "x": 41.11402681992417,
   "y": 8.4375
  },
  "roomSize": [

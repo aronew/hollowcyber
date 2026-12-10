@@ -25,6 +25,19 @@ One room of the Trunkways, to judge the look before any more of the game is buil
 grid, depth by parallax, rain, a wet road that mirrors the scene, light glow, and a stack of foreground layers that
 runs from full colour beside the hero to a black silhouette nearest the camera.
 
+The hall is one street, and every layer stands on it:
+
+- **Behind the hero**, the nearest city layer is a row of building fronts at street level (`STREET_Z` in
+  `src/look/backdrop.js`). `src/fx/street.js` draws the ground between them and the hero: pavement, kerb, far lane.
+- **In front of the hero**, the same road runs to the bottom of the frame. Road paint (a crossing, lane dashes) is
+  placed at its real depth, so it slides with the ground.
+- **A drop to the room below** is an open shaft in the hero's lane only. The road carries on behind it and in front
+  of it, so nothing nearer the camera stands over a hole.
+- **A foreground piece never shows its loose end.** It rises from below the bottom of the frame or hangs (`hang`)
+  from above the top. `RoomScene.addProp` checks this against the lowest and highest camera and grows any piece that
+  falls short; the browser console lists the pieces it grew. Bulky pieces stay below the hero's feet, and only thin
+  ones (poles, pipes) cross the hero.
+
 ```bash
 npm install
 ```

@@ -27,7 +27,7 @@ const PROP_PPT = 64;
     .map(([key, v]) => ({ key, rect: v.rect, ppt: v.ppt, url: v.canvas.toDataURL('image/png') })));
   for (const l of layers) { save(l.key + '.png', l.url); meta.layers[l.key] = { rect: l.rect, ppt: l.ppt }; }
 
-  // one clean copy of each prop kind, at one scale, for a prop sheet; foreground kinds (z < 0) go on a sheet of their own
+  // one clean copy of each prop kind, at one scale, for a prop sheet; foreground kinds (named fg...) go on a sheet of their own
   const props = await page.evaluate(ppt => {
     const { PROPS, propColours, pal, layer, scene } = window.__hc, seen = new Map();
     for (const p of scene.lookProps) {
@@ -35,7 +35,7 @@ const PROP_PPT = 64;
       if (seen.has(id) || p.kind === 'fgCable') continue;
       const L = layer('export_' + id, [0, 0, p.w, p.h], ppt);
       PROPS[p.kind](L.g, p.w, p.h, propColours(pal, 0), p);
-      seen.set(id, { id, kind: p.kind, w: p.w, h: p.h, fg: p.z < 0, url: L.c.toDataURL('image/png') });
+      seen.set(id, { id, kind: p.kind, w: p.w, h: p.h, fg: p.kind.startsWith('fg'), url: L.c.toDataURL('image/png') });
     }
     return [...seen.values()];
   }, PROP_PPT);

@@ -6,9 +6,10 @@ import { makeInput } from '../input.js';
 import { palette, num, biomeIds, biomeInfo } from '../look/palette.js';
 import { layer, addTexture, lightTextures, PROPS, propColours, box, poly, disc, registry } from '../look/draw.js';
 import { buildTerrain } from '../look/terrain.js';
-import { buildBackdrop, buildSky } from '../look/backdrop.js';
+import { buildBackdrop, buildSky, STREET_Z } from '../look/backdrop.js';
 import { RainSheet, Splashes } from '../fx/rain.js';
-import { Mirror } from '../fx/mirror.js';
+import { Mirror, surfaces, roadOf } from '../fx/mirror.js';
+import { Street } from '../fx/street.js';
 import { pixelize, setPalette, shrink } from '../look/pixelize.js';
 import roomJson from '../../world/rooms/R12.json';
 import * as look from '../rooms/R12.look.js';
@@ -48,8 +49,10 @@ export class RoomScene extends Phaser.Scene {
     const has = key => this.textures.exists(key);
     this.usePaint = !!paint; this.pairs = [];
     this.groups = { rain: [], wet: [], glow: [], depth: [], front: [], city: [], grid: [], veil: [], actor: [] };
-    this.floorLights = []; this.fades = [];
+    this.floorLights = []; this.fades = []; this.fgReport = [];
     lightTextures(this);
+    // the street: the ground level with the most floor. The buildings behind stand on it and the road runs to the camera.
+    const street = roomStreet(room), ground = street ? street.y : 0, road = this.road = GUIDE ? null : street;
     if (PIXEL) {
       // light stays smooth over hard-edged art; every painting is snapped to one palette
       for (const k of ['glow', 'cone', 'streak', 'fadeDown', 'fadeRoad']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
@@ -58,7 +61,7 @@ export class RoomScene extends Phaser.Scene {
 
     // sky, then the city bands with a veil of haze over each
     const sky = this.add.image(0, 0, buildSky(this, pal, W, H)).setOrigin(0).setScrollFactor(0).setDisplaySize(W, H).setDepth(0);
-    buildBackdrop(this, room, pal).forEach((b, i) => {
+    buildBackdrop(this, room, pal, ground).forEach((b, i) => {
       const d = 10 + i * 10;
       const band = this.place(this.add.image(0, 0, b.key).setOrigin(0, 0).setDepth(d), b.rect[0], b.rect[3], b.z);
       const pk = 'paint_band_' + b.id;
@@ -68,6 +71,10 @@ export class RoomScene extends Phaser.Scene {
         if (!PIXEL) pb.setDisplaySize(w, h);
         this.groups.city.push(this.pair(b.id === 'far' ? [band, sky] : [band], [pb]));
       } else this.groups.city.push(band);
+      if (b.id === 'near' && !GUIDE) {                                 // under the street there is only ground
+        const k = f(b.z), below = this.place(this.add.image(0, 0, 'px').setOrigin(0, 0).setDepth(d + 0.5).setTint(num(pal.dark)), b.rect[0], ground, b.z);
+        below.setDisplaySize((b.rect[2] - b.rect[0]) * TILE * k, 40 * TILE * k);
+      }
       for (const l of b.lights) this.groups.city.push(this.addLight(l, d + 1));
       const veil = this.add.image(0, 0, 'px').setOrigin(0).setScrollFactor(0).setDisplaySize(W, H).setDepth(d + 2).setTint(num(pal.haze)).setAlpha([0.14, 0.12, 0.16][i]);
       this.groups.city.push(veil); this.groups.veil.push(veil);
@@ -88,6 +95,9 @@ export class RoomScene extends Phaser.Scene {
       const im = this.add.image(x0 * TILE, (room.h - y1) * TILE, PIXEL ? this.pixelTex('paint_terrain_' + i, w, h, { dither: 6, sharpen: 0.3 }) : 'paint_terrain_' + i).setOrigin(0, 0).setDepth(101);
       this.pair([], [PIXEL ? im : im.setDisplaySize(w, h)]);
     });
+
+    if (road) this.street = new Street(this, room, road, pal, { back: STREET_Z, kerbFar: STREET_Z - 3, holeBack: SLICES * SLICE_STEP, ...(look.street || {}) },
+      Phaser.Math.Clamp(road.y + CAM.LIFT, VIEW_TH / 2 - APRON, room.h - VIEW_TH / 2) - road.y);
 
     // dressing
     this.lookProps = look.props;
@@ -112,7 +122,7 @@ export class RoomScene extends Phaser.Scene {
     this.groups.front.push(this.rain[2]);
 
     // wet floors
-    this.mirror = new Mirror(this, room, 150, { roadDepth: 58, roadZ: SLICES * SLICE_STEP, lipAlpha: this.usePaint ? 0.4 : 0.95, deep: APRON > 0, lights: this.floorLights });
+    this.mirror = new Mirror(this, room, 150, { roadDepth: 58, roadZ: SLICES * SLICE_STEP, streetZ: STREET_Z, lipAlpha: this.usePaint ? 0.4 : 0.95, road, lights: this.floorLights });
     this.groups.wet.push(this.mirror);
 
     // collision overlay, off by default
@@ -155,6 +165,7 @@ export class RoomScene extends Phaser.Scene {
       document.getElementById('chips').style.display = 'none'; document.getElementById('help').style.display = 'none';
     }
     if (PIXEL) for (const key of this.textures.getTextureKeys()) if (key.startsWith('paint_') && !key.includes('@')) this.textures.remove(key);
+    if (this.fgReport.length) console.info('foreground pieces grown past the frame edge:', this.fgReport.join(', '));
     window.__hc = { scene: this, hero: this.hero, registry, room, pal, PROPS, propColours, layer };
   }
 
@@ -182,13 +193,22 @@ export class RoomScene extends Phaser.Scene {
     const pk = `paint_prop_${p.kind}_${p.w}x${p.h}`, painted = this.textures.exists(pk);
     const dw = p.w * TILE * k, dh = p.h * TILE * k, iw = Math.max(2, Math.round(dw)), ih = Math.max(2, Math.round(dh));
     // `exact` pictures were made at the size they are shown, so they are not resampled again
-    const put = (key, exact) => {
-      const im = this.place(this.add.image(0, 0, key).setOrigin(0, 1).setDepth(front ? 170 - p.z : 80 - p.z), p.x, p.y, p.z);
+    const put = (key, exact, y = p.y) => {
+      const im = this.place(this.add.image(0, 0, key).setOrigin(0, 1).setDepth(front ? 170 - p.z : 80 - p.z), p.x, y, p.z);
       return exact ? im : im.setDisplaySize(dw, dh);
     };
     if (front) {
       // Foreground: darker the nearer it is to the camera, down to a silhouette against the lens.
-      const base = put(this.bakeFront(`fgA_${i}`, L.c, p, iw, ih), true), over = painted ? [put(this.bakeFront(`fgB_${i}`, this.textures.get(pk).getSourceImage(), p, iw, ih), true)] : [];
+      // A foreground piece never shows its loose end. One that stands has its bottom below the frame even at the
+      // lowest camera; one that hangs (`hang`) has its top above the frame at the highest camera it is seen from.
+      // A piece placed short of that is grown past the frame edge by repeating its last rows. `tied` pieces are
+      // fixed to another piece and are left alone.
+      const half = VIEW_TH / 2 / k, lowCam = VIEW_TH / 2 - APRON, highCam = p.seen ? p.seen[1] + 1.3 : this.room.h - VIEW_TH / 2;
+      const down = GUIDE || p.hang || p.tied ? 0 : Math.max(0, p.y - (lowCam - half - 0.5));
+      const up = GUIDE || !p.hang ? 0 : Math.max(0, highCam + half + 0.5 - (p.y + p.h));
+      const grow = [Math.ceil(up * TILE * k), Math.ceil(down * TILE * k)], y = p.y - grow[1] / (TILE * k);
+      if (grow[0] || grow[1]) this.fgReport.push(`${p.kind}@${p.x},${p.z} ${grow[0] ? 'up ' + up.toFixed(1) : 'down ' + down.toFixed(1)}`);
+      const base = put(this.bakeFront(`fgA_${i}`, L.c, p, iw, ih, grow), true, y), over = painted ? [put(this.bakeFront(`fgB_${i}`, this.textures.get(pk).getSourceImage(), p, iw, ih, grow), true, y)] : [];
       this.groups.front.push(painted ? this.pair([base], over) : base);
       if (p.seen) this.fades.push({ objs: [base, ...over], lo: p.seen[0], hi: p.seen[1] });
       return;
@@ -222,15 +242,26 @@ export class RoomScene extends Phaser.Scene {
 
   // A foreground picture, redrawn for its depth: shaded toward black as it nears the camera. In the painted look it
   // is also drawn with fewer pixels so it goes soft, like something out of focus close to the lens; pixel art stays crisp.
-  bakeFront(key, src, p, iw, ih) {
+  bakeFront(key, src, p, iw, ih, [up, down] = [0, 0]) {
     const shade = GUIDE ? 1 : frontShade(p.z);
     if (this.textures.exists(key)) this.textures.remove(key);
-    if (PIXEL) { this.textures.addCanvas(key, pixelize(src, iw, ih, { shade, dither: 5 })); return key; }
-    const soft = GUIDE ? 1 : 1 + Math.max(0, -p.z - 3) * 0.55;
-    const c = shrink(src, Math.max(2, Math.round(iw / soft)), Math.max(2, Math.round(ih / soft))), g = c.getContext('2d');
-    g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(2,3,6,${(1 - shade).toFixed(3)})`; g.fillRect(0, 0, c.width, c.height);
-    const out = document.createElement('canvas'); out.width = iw; out.height = ih;
-    const og = out.getContext('2d'); og.imageSmoothingEnabled = true; og.imageSmoothingQuality = 'high'; og.drawImage(c, 0, 0, iw, ih);
+    let out;
+    if (PIXEL) out = pixelize(src, iw, ih, { shade, dither: 5 });
+    else {
+      const soft = GUIDE ? 1 : 1 + Math.max(0, -p.z - 3) * 0.55;
+      const c = shrink(src, Math.max(2, Math.round(iw / soft)), Math.max(2, Math.round(ih / soft))), g = c.getContext('2d');
+      g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(2,3,6,${(1 - shade).toFixed(3)})`; g.fillRect(0, 0, c.width, c.height);
+      out = document.createElement('canvas'); out.width = iw; out.height = ih;
+      const og = out.getContext('2d'); og.imageSmoothingEnabled = true; og.imageSmoothingQuality = 'high'; og.drawImage(c, 0, 0, iw, ih);
+    }
+    if (up || down) {                                                  // grow past the frame edge: repeat a row near the end
+      const tall = document.createElement('canvas'); tall.width = iw; tall.height = ih + up + down;
+      const tg = tall.getContext('2d'); tg.imageSmoothingEnabled = false;
+      tg.drawImage(out, 0, up);
+      if (up) tg.drawImage(out, 0, Math.round(ih * 0.3), iw, 1, 0, 0, iw, up);
+      if (down) tg.drawImage(out, 0, ih - 1 - Math.round(ih * 0.03), iw, 1, 0, up + ih, iw, down);
+      out = tall;
+    }
     this.textures.addCanvas(key, out);
     return key;
   }
@@ -248,6 +279,7 @@ export class RoomScene extends Phaser.Scene {
     const dsx = sx - cam.scrollX, dsy = sy - cam.scrollY;
     cam.setScroll(sx, sy);
     for (const r of this.rain || []) r.update(dt, dt ? dsx : 0, dt ? dsy : 0);
+    if (this.street) this.street.update(sx, sy);
     if (this.mirror) this.mirror.update(sx, sy, this.cy, dt);
     for (const fd of this.fades || []) {                              // pieces that belong to one camera height
       const out = Math.max(fd.lo - this.cy, this.cy - fd.hi, 0), al = Math.max(0, 1 - out / 1.2);
@@ -325,6 +357,9 @@ export class RoomScene extends Phaser.Scene {
     this.setSwitch = (id, v) => { if (state[id] !== v) { state[id] = v; if (chips[id]) chips[id].className = v ? 'on' : ''; apply(id); } };
   }
 }
+
+// The room's street: the ground height with the most floor, and where it runs.
+function roomStreet(room) { return roadOf(room, surfaces(room)); }
 
 function heroTexture(scene, pal, key, pose) {
   const L = layer(key, [0, 0, 1.25, 2.0], TILE), g = L.g;
