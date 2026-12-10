@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, MOVE, CAM, GUIDE, PIXEL, APRON, QUERY, SHOT_CAM, f, reopen } from '../config.js';
+import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, MOVE, CAM, GUIDE, PIXEL, APRON, SCENE, WANT_SCENE, useScene, QUERY, SHOT_CAM, f, reopen } from '../config.js';
 import { Room } from '../room.js';
 import { Hero } from '../hero.js';
 import { makeInput } from '../input.js';
@@ -28,6 +28,12 @@ export class RoomScene extends Phaser.Scene {
     this.load.json('paint', `paint/${roomJson.id || 'R12'}/manifest.json`);
     this.load.once('filecomplete-json-paint', (key, type, m) => {
       const base = `paint/${m.room}/`;
+      if (WANT_SCENE && m.scene?.length) {                             // the paintings are the scene: only what stands in front of it is still loaded
+        useScene();
+        m.scene.forEach((s, i) => this.load.image('paint_scene_' + i, base + s.file));
+        for (const [id, p] of Object.entries(m.props || {})) if (id.startsWith('fg')) this.load.image('paint_prop_' + id, base + p.file);
+        return;
+      }
       for (const [id, b] of Object.entries(m.bands || {})) this.load.image('paint_band_' + id, base + b.file);
       (m.terrain || []).forEach((t, i) => this.load.image('paint_terrain_' + i, base + t.file));
       for (const [id, p] of Object.entries(m.props || {})) this.load.image('paint_prop_' + id, base + p.file);
@@ -52,7 +58,7 @@ export class RoomScene extends Phaser.Scene {
     this.floorLights = []; this.fades = []; this.fgReport = [];
     lightTextures(this);
     // the street: the ground level with the most floor. The buildings behind stand on it and the road runs to the camera.
-    const street = roomStreet(room), ground = street ? street.y : 0, road = this.road = GUIDE ? null : street;
+    const street = roomStreet(room), ground = street ? street.y : 0, road = this.road = GUIDE || SCENE ? null : street;
     if (PIXEL) {
       // light stays smooth over hard-edged art; every painting is snapped to one palette
       for (const k of ['glow', 'cone', 'streak', 'fadeDown', 'fadeRoad']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
@@ -96,6 +102,24 @@ export class RoomScene extends Phaser.Scene {
       this.pair([], [PIXEL ? im : im.setDisplaySize(w, h)]);
     });
 
+    // The paintings as the scene: one picture of the room on the play plane, in front of everything built above. With
+    // the "painted" switch off it steps aside and the placeholder room behind it shows.
+    if (SCENE) {
+      const parts = paint.scene.map((s, i) => ({ ...s, img: this.textures.get('paint_scene_' + i).getSourceImage() }));
+      if (PIXEL) {                                                    // redrawn as pixel art in one go, so the pieces share one grid
+        const X0 = Math.min(...parts.map(s => s.rect[0])), X1 = Math.max(...parts.map(s => s.rect[2])), [, Y0, , Y1] = parts[0].rect;
+        const q = parts[0].img.height / (Y1 - Y0), whole = document.createElement('canvas');
+        whole.width = Math.round((X1 - X0) * q); whole.height = parts[0].img.height;
+        const g = whole.getContext('2d');
+        for (const s of parts) g.drawImage(s.img, Math.round((s.rect[0] - X0) * q), 0);
+        this.textures.addCanvas('scene_px', pixelize(whole, (X1 - X0) * TILE, (Y1 - Y0) * TILE, { dither: 5, sharpen: 0.4 }));
+        this.pair([], [this.add.image(X0 * TILE, (room.h - Y1) * TILE, 'scene_px').setOrigin(0, 0).setDepth(102)]);
+      } else this.pair([], parts.map((s, i) => {
+        const [x0, y0, x1, y1] = s.rect;
+        return this.add.image(x0 * TILE, (room.h - y1) * TILE, 'paint_scene_' + i).setOrigin(0, 0).setDepth(102).setDisplaySize((x1 - x0) * TILE, (y1 - y0) * TILE);
+      }));
+    }
+
     if (road) this.street = new Street(this, room, road, pal, { back: STREET_Z, kerbFar: STREET_Z - 3, holeBack: SLICES * SLICE_STEP, ...(look.street || {}) },
       Phaser.Math.Clamp(road.y + CAM.LIFT, VIEW_TH / 2 - APRON, room.h - VIEW_TH / 2) - road.y);
 
@@ -113,17 +137,19 @@ export class RoomScene extends Phaser.Scene {
 
     // weather
     this.rain = [
-      new RainSheet(this, { count: 240, z: 14, depth: 40, alpha: 0.22 }),
-      new RainSheet(this, { count: 260, z: 1.5, depth: 90, alpha: 0.42 }),
+      new RainSheet(this, { count: 240, z: 14, depth: SCENE ? 103 : 40, alpha: 0.22 }),
+      new RainSheet(this, { count: 260, z: 1.5, depth: SCENE ? 104 : 90, alpha: 0.42 }),
       new RainSheet(this, { count: 60, z: -5, depth: 185, alpha: 0.34, len: 1.5 }),
     ];
     this.splashes = new Splashes(this, room, 112);
     this.groups.rain.push(this.rain[0], this.rain[1], this.splashes);
     this.groups.front.push(this.rain[2]);
 
-    // wet floors
-    this.mirror = new Mirror(this, room, 150, { roadDepth: 58, roadZ: SLICES * SLICE_STEP, streetZ: STREET_Z, lipAlpha: this.usePaint ? 0.4 : 0.95, road, lights: this.floorLights });
-    this.groups.wet.push(this.mirror);
+    // wet floors. A scene picture has its own painted into it.
+    if (!SCENE) {
+      this.mirror = new Mirror(this, room, 150, { roadDepth: 58, roadZ: SLICES * SLICE_STEP, streetZ: STREET_Z, lipAlpha: this.usePaint ? 0.4 : 0.95, road, lights: this.floorLights });
+      this.groups.wet.push(this.mirror);
+    }
 
     // collision overlay, off by default
     const grid = this.add.graphics().setDepth(195).setVisible(false);
@@ -329,13 +355,15 @@ export class RoomScene extends Phaser.Scene {
 
   // On-screen switches (also keys 1-8) so each part of the look can be judged on its own.
   buildChips() {
-    const defs = [['rain', 'rain'], ['wet', 'wet floor'], ['glow', 'glow'], ['depth', 'depth'], ['front', 'foreground'], ['city', 'city'], ['grid', 'collision'], ['smooth', 'smooth']];
+    // a scene picture covers the wet floor, the depth slices and the city, so their switches are left out
+    const defs = [['rain', 'rain'], ['wet', 'wet floor'], ['glow', 'glow'], ['depth', 'depth'], ['front', 'foreground'], ['city', 'city'], ['grid', 'collision'], ['smooth', 'smooth']]
+      .filter(([id]) => !SCENE || !['wet', 'depth', 'city'].includes(id));
     if (this.paint) defs.push(['paint', 'painted']);
     const host = document.getElementById('chips'); host.innerHTML = '';
     const state = this.switches = { rain: true, wet: true, glow: true, depth: true, front: true, city: true, grid: false, smooth: false, paint: this.usePaint };
     const apply = id => {
       const on = state[id];
-      if (id === 'paint') { this.usePaint = on; for (const p of this.pairs) p.setVisible(p.vis); this.mirror.setLip(on ? 0.4 : 0.95); return; }
+      if (id === 'paint') { this.usePaint = on; for (const p of this.pairs) p.setVisible(p.vis); this.mirror?.setLip(on ? 0.4 : 0.95); return; }
       if (id === 'smooth') document.getElementById('game').classList.toggle('smooth', on);
       else for (const o of this.groups[id]) o.setVisible(on);
       if (id === 'glow' && this.bloom) this.bloom.active = on;
@@ -355,6 +383,12 @@ export class RoomScene extends Phaser.Scene {
     const swap = () => reopen({ pixel: !PIXEL });
     look.addEventListener('click', swap); host.appendChild(look);
     this.input.keyboard.on('keydown-P', swap);
+    if (this.paint?.scene?.length) {                                  // the paintings whole, or cut into sliding layers
+      const how = document.createElement('button'); how.textContent = `L scene: ${SCENE ? 'whole paintings' : 'layers'}`; how.className = 'on';
+      const flip = () => reopen({ scene: !SCENE });
+      how.addEventListener('click', flip); host.appendChild(how);
+      this.input.keyboard.on('keydown-L', flip);
+    }
     this.setSwitch = (id, v) => { if (state[id] !== v) { state[id] = v; if (chips[id]) chips[id].className = v ? 'on' : ''; apply(id); } };
   }
 }

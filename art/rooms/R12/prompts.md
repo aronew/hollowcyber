@@ -9,15 +9,18 @@ The paintings in `paint/` come from two rounds.
   painting as the second (style) reference. That round was ten paintings, 3.25 credits each at the 4k size tier and 2
   credits each for the two 16:9 2k pieces (key art and prop sheet); the near layer was painted twice (rooftops first,
   then the street wall kept here), so eleven generations in all. Its key art and terrain have since been replaced.
-  These five are still to be repainted in the new look.
+  These five are still to be repainted in the new look. The whole-paintings look uses only the foreground pieces of
+`fg` from this round; the layers look uses all five.
 
 To repaint a piece: regenerate its guide (`tools/paint/export-guides.cjs`, then `tools/paint/compose.py`), send the
 guide and the prompt below, save the result as `paint/<piece>.png` (or `.webp`) and run `tools/paint/apply.py`.
 
 The terrain sheets are whole scenes. Each `terrain_<n>.png` used to be the bare structure on flat navy, which gave an
 image model nothing to build depth from. It is now the full scene seen through that window: city, street wall, signs,
-props and structure together, like the key frame. `apply.py` cuts only the structure out of the painting, along the
-collision grid, so everything else in a terrain painting is there for light and depth and is thrown away. The
+props and structure together, like the key frame. `apply.py` uses a terrain painting twice. For the whole-paintings
+look (the game's default) it lays the four paintings together, whole, into one picture of the room; where two
+overlap, `guides/terrain_windows.json` says which lies on top and how wide its edge fades into the other. For the
+layers look it cuts only the structure out of the painting, along the collision grid, and the rest is not used. The
 terrain prompts below were written for these sheets. The prompts actually used for the terrain paintings in `paint/`
 are not recorded here.
 

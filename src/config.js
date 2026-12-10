@@ -1,10 +1,11 @@
 // Shared numbers. World units are tiles with y up (the kit's convention); pixels only appear at draw time.
 const q = new URLSearchParams(location.search);
-// The look and the biome can also ride after '#', where a hosted copy of the page still sees them:
-// "#painted", "#galleria" or "#painted-galleria". What the '#' part names wins over ?px= and ?biome=.
-const hash = decodeURIComponent(location.hash.slice(1));
-const hashPainted = /^painted(-|$)/.test(hash);
-const hashBiome = hash.replace(/^painted-?/, '');
+// The look, the scene and the biome can also ride after '#', where a hosted copy of the page still sees them:
+// "#painted", "#layers", "#galleria", or several joined in that order: "#painted-layers-galleria". What the '#' part
+// names wins over ?px=, ?scene= and ?biome=.
+let hashRest = decodeURIComponent(location.hash.slice(1));
+const take = word => { const hit = hashRest === word || hashRest.startsWith(word + '-'); if (hit) hashRest = hashRest.slice(word.length + 1); return hit; };
+const hashPainted = take('painted'), hashLayers = take('layers'), hashBiome = hashRest;
 
 export const GUIDE = q.has('guide');   // flat clay colours, no weather or light: the picture a painter works over
 
@@ -26,15 +27,26 @@ export const SHOT_CAM = GUIDE ? pair(q.get('cam'), ',') : null;
 export const W = SHOT_VIEW ? Math.round(SHOT_VIEW[0] * TILE) : GW, H = SHOT_VIEW ? Math.round(SHOT_VIEW[1] * TILE) : GH;   // canvas, pixels
 // How far the camera may look below the room's bottom edge. Ground floors run toward the camera as wet road, and this
 // is what puts that road in the bottom of the frame.
-export const APRON = GUIDE ? 0 : Math.max(0, Math.min(6, +(q.get('apron') ?? 3)));
+export let APRON = GUIDE ? 0 : Math.max(0, Math.min(6, +(q.get('apron') ?? 3)));
+// Two ways to put a room's paintings on screen.
+//  scene (default when the room has one): the terrain paintings are whole scenes, so they are laid together into one
+//    picture of the room and that picture is the scene. Nothing behind it moves on its own; only what is drawn in
+//    front of it (the hero, rain, the foreground) does. The camera stays on the picture, which ends one tile below
+//    the room.
+//  layers (#layers or ?scene=0): the city bands, the structure and the props are separate pictures at their own
+//    depths, each sliding at its own speed.
+const noScene = hashLayers || q.get('scene') === '0';
+export const WANT_SCENE = !GUIDE && !noScene;
+export let SCENE = false;
+export function useScene() { SCENE = true; APRON = 1; }
 export const BIOME = hashBiome || q.get('biome') || 'trunkways';
 export const QUERY = q;
-// Open the page again with another look or biome (the P and B keys).
-export function reopen({ pixel = PIXEL, biome = BIOME }) {
-  const u = new URL(location.href);
-  const inQuery = u.searchParams.has('px') || u.searchParams.has('biome');
-  u.searchParams.delete('px'); u.searchParams.delete('biome');
-  u.hash = [pixel ? '' : 'painted', biome === 'trunkways' ? '' : biome].filter(Boolean).join('-');
+// Open the page again with another look, scene or biome (the P, L and B keys).
+export function reopen({ pixel = PIXEL, biome = BIOME, scene = !noScene }) {
+  const u = new URL(location.href), keys = ['px', 'biome', 'scene'];
+  const inQuery = keys.some(k => u.searchParams.has(k));
+  for (const k of keys) u.searchParams.delete(k);
+  u.hash = [pixel ? '' : 'painted', scene ? '' : 'layers', biome === 'trunkways' ? '' : biome].filter(Boolean).join('-');
   if (inQuery) { location.href = u.toString(); return; }
   location.hash = u.hash; location.reload();
 }

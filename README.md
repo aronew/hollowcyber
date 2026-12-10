@@ -24,11 +24,18 @@ grid for every room, and a one-room look test:
 
 ![Room R12 in the look test](docs/look-R12.png)
 
-One room of the Trunkways, to judge the look before any more of the game is built: collision from the room's tile
-grid, depth by parallax, rain, a wet road that mirrors the scene, light glow, and a stack of foreground layers that
-runs from full colour beside the hero to a black silhouette nearest the camera.
+One room of the Trunkways, to judge the look before any more of the game is built. It can put the room's paintings
+on screen in two ways, and the L key swaps between them:
 
-The hall is one street, and every layer stands on it:
+- **Whole paintings** (the default). The four terrain paintings are whole scenes, so they are laid together into one
+  picture of the room and that picture is the scene. The hero, the rain and the foreground stack are drawn over it.
+  Nothing behind the hero slides on its own, because it is all one picture; only the foreground still moves at its
+  own speed.
+- **Layers** (`#layers`). The city bands, the structure and the props are separate pictures at their own depths:
+  collision from the room's tile grid, depth by parallax, rain, a wet road that mirrors the scene, light glow, and a
+  stack of foreground layers that runs from full colour beside the hero to a black silhouette nearest the camera.
+
+In the layers look the hall is one street, and every layer stands on it:
 
 - **Behind the hero**, the nearest city layer is a row of building fronts at street level (`STREET_Z` in
   `src/look/backdrop.js`). `src/fx/street.js` draws the ground between them and the hero: pavement, kerb, far lane.
@@ -51,20 +58,23 @@ npm run dev
 
 Then open the address Vite prints. Move with the arrow keys or A/D, jump with Z or Space, dash with X or Shift, R to
 respawn. Keys 1 to 9 (and the chips at the top right) switch single parts of the look on and off, B steps the accent
-colour and weather through the biomes, P swaps between the pixel look and the smooth painted look.
+colour and weather through the biomes, P swaps between the pixel look and the smooth painted look, L between the
+whole paintings and the layers.
 
 | Address switch | What it does |
 |---|---|
 | `?px=0` | smooth painted look at 960x540 instead of the pixel look at 640x360 |
 | `?paint=0` | placeholder shapes only, no paintings |
+| `?scene=0` | the layers look: the paintings cut into bands, structure and props, each at its own depth |
 | `?biome=<id>` | accent colour and weather of another biome, by its id in `design/biomes.json` |
-| `?apron=<0-6>` | how many tiles of road the camera shows below the room (default 3) |
+| `?apron=<0-6>` | layers look: how many tiles of road the camera shows below the room (default 3) |
 | `?tile=<16-64>` | pixels per tile in the render buffer |
 | `?guide=1` | flat clay colours with no weather or light: the picture a painter works over |
 | `?guide=1&view=42x18&cam=41,8` | the guide through a bigger window (tiles) with the camera held on one point: how the terrain sheets are drawn |
 
-The look and the biome can also follow `#`, as in `#painted`, `#galleria` or `#painted-galleria`; that is what the
-P and B keys write, and it wins over `?px=` and `?biome=`.
+The look, the scene and the biome can also follow `#`, as in `#painted`, `#layers`, `#galleria` or, joined in that
+order, `#painted-layers-galleria`; that is what the P, L and B keys write, and it wins over `?px=`, `?scene=` and
+`?biome=`.
 
 ### How a room gets its look
 
@@ -80,7 +90,12 @@ P and B keys write, and it wins over `?px=` and `?biome=`.
    prompt, guide, style reference and size for each of R12's ten paintings, and how to paint them by hand-off.
 4. **Layers.** `python3 tools/paint/apply.py` cuts the paintings back into layers with the guides' own outlines, so
    the painted edge of the ground is the edge the hero stands on, and takes one 72-colour palette from all of them.
-   From a terrain painting it keeps only the structure, cut along the collision grid.
+   From a terrain painting it keeps only the structure, cut along the collision grid. It also lays the terrain
+   paintings together, whole, into one picture of the room (`scene_<n>.webp`) for the whole-paintings look. Each
+   painting was drawn from the middle of its own window, so the city behind the structure does not line up from one
+   painting to the next; `guides/terrain_windows.json` says which painting lies on top where two overlap and how
+   wide an edge fades into the one beneath (`"scene": {"layer": 3, "feather": {"left": 1.5, "top": 2}}`).
+   `python3 tools/paint/apply.py --preview room.png` saves that picture in one file to look the joins over.
 5. **Pixels.** At load the game redraws each layer at its exact size on the 640x360 screen and snaps it to that
    palette, so every layer sits on one pixel grid whatever its depth.
 
