@@ -9,6 +9,22 @@ twice (rooftops first, then the street wall kept here), so eleven generations in
 To repaint a piece: regenerate its guide (`tools/paint/compose.py`), send the guide and the prompt below, save the
 result as `paint/<piece>.png` (or `.webp`) and run `tools/paint/apply.py`.
 
+## Painting by hand-off
+
+The paintings can also be made outside this repository, from the same sheets. The key frame was repainted that way
+with GPT-6.2 Sol, and that frame is the look every other piece should match.
+
+1. Paint `guides/upload/keyart.png` first: one screen of the room with every layer in place.
+2. Paint `far`, `mid`, `near`, `terrain_0`, `props` and `fg` from their sheets with the prompts below, each with the
+   finished key frame attached as the second image. Keep the sheet's shape (width to height); any resolution will do,
+   because `apply.py` scales a painting to its sheet. Shapes must stay exactly where they are on the sheet.
+3. Save each result in `paint/` under its sheet's name (`keyart.png`, `far.png`, ...). A `.png` wins over an older
+   `.webp` of the same name.
+4. Run `python3 tools/paint/compose.py`. It rebuilds the sheets for `terrain_1` to `terrain_3`, which carry a strip of
+   the painted neighbour so the joins match. Set the old `terrain_1` to `terrain_3` paintings aside first, or their
+   pixels go into those strips. Paint the three.
+5. Run `python3 tools/paint/apply.py` to cut everything into game layers.
+
 ## keyart
 
 Key art: one composed screen, to agree the look. Used afterwards as the style reference for every other piece.
