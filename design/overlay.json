@@ -1,0 +1,63 @@
+{
+  "note": "Hand-made changes laid over the generated world. They name rooms, so they hold for one seed only: tools/gen-world.js applies them when the world is built from `seed` and ignores them for any other seed.",
+  "seed": 94,
+  "pinned": {
+    "note": "Rooms whose tile grid is finished by hand or already painted. tools/gen-rooms.js never rebuilds them, and gen-world.js refuses an overlay change that would move their gates.",
+    "rooms": ["R12"]
+  },
+  "handFinish": {
+    "note": "Rooms the kit's builder cannot cut. tools/gen-rooms.js builds each from the one `seed` given, then applies `ops` in order, then proves the result like any other room. An op is [\"air\" or \"rock\", x0, y0, x1, y1] in tiles with y up, or [\"cam\", x0, y0, x1, y1] to add a camera box.",
+    "rooms": {
+      "R40": {
+        "note": "The west gate stands 10 tiles above the east one in a hall one screen high. The kit fills the climb with rock; this cuts it as six steps of 1 to 4 with a stepped ceiling.",
+        "seed": 41,
+        "ops": [
+          ["air", 7, 20, 27, 21],
+          ["rock", 28, 16, 31, 17], ["rock", 28, 22, 31, 22],
+          ["air", 32, 16, 34, 21], ["air", 35, 14, 37, 20], ["air", 38, 12, 42, 18], ["air", 43, 11, 47, 16], ["air", 48, 13, 55, 14],
+          ["cam", 28, 11, 55, 21]
+        ]
+      }
+    }
+  },
+  "trunk": {
+    "note": "Transit lines from one concourse in the hub to a station in a biome the hub does not border. Each is a pair of doors. The concourse door is sealed until the line is opened from its station, the same as the kit's one-way shortcuts, so a line never lets the player skip ahead. `dock` puts a save point in the concourse.",
+    "terminus": "R4",
+    "dock": true,
+    "lines": [
+      { "n": 1, "station": "R53",  "door": 20, "stationDoor": 30 },
+      { "n": 2, "station": "R93",  "door": 38, "stationDoor": 44 },
+      { "n": 3, "station": "R105", "door": 56, "stationDoor": 34 },
+      { "n": 4, "station": "R131", "door": 74, "stationDoor": 60 },
+      { "n": 5, "station": "R141", "door": 92, "stationDoor": 60 }
+    ]
+  },
+  "secrets": {
+    "note": "Gates into dead-end branches, locked by an ability found later or elsewhere. The lock stands in the `from` room. A `light` lock also makes every room behind it unlit.",
+    "gates": [
+      { "from": "R18",  "to": "R19",  "lock": "dive" },
+      { "from": "R48",  "to": "R59",  "lock": "dive" },
+      { "from": "R139", "to": "R140", "lock": "dive" },
+      { "from": "R144", "to": "R145", "lock": "dive" },
+
+      { "from": "R33",  "to": "R37",  "lock": "longdash" },
+      { "from": "R69",  "to": "R71",  "lock": "longdash" },
+      { "from": "R143", "to": "R144", "lock": "longdash" },
+
+      { "from": "R54",  "to": "R56",  "lock": "swim" },
+      { "from": "R79",  "to": "R81",  "lock": "swim" },
+      { "from": "R90",  "to": "R92",  "lock": "swim" },
+      { "from": "R137", "to": "R138", "lock": "swim" },
+      { "from": "R146", "to": "R149", "lock": "swim" },
+
+      { "from": "R118", "to": "R122", "lock": "light" },
+      { "from": "R93",  "to": "R95",  "lock": "light" },
+      { "from": "R90",  "to": "R91",  "lock": "light" },
+
+      { "from": "R31",  "to": "R40",  "lock": "shadowdash" },
+      { "from": "R74",  "to": "R77",  "lock": "shadowdash" },
+
+      { "from": "R50",  "to": "R51",  "lock": "wall" }
+    ]
+  }
+}

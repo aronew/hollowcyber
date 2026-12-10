@@ -334,6 +334,41 @@
      "kind": "open",
      "gateA": "g12",
      "gateB": "g13"
+    },
+    {
+     "a": "R4",
+     "b": "R53",
+     "kind": "trunk",
+     "gateA": "g424",
+     "gateB": "g425"
+    },
+    {
+     "a": "R4",
+     "b": "R93",
+     "kind": "trunk",
+     "gateA": "g426",
+     "gateB": "g427"
+    },
+    {
+     "a": "R4",
+     "b": "R105",
+     "kind": "trunk",
+     "gateA": "g428",
+     "gateB": "g429"
+    },
+    {
+     "a": "R4",
+     "b": "R131",
+     "kind": "trunk",
+     "gateA": "g430",
+     "gateB": "g431"
+    },
+    {
+     "a": "R4",
+     "b": "R141",
+     "kind": "trunk",
+     "gateA": "g432",
+     "gateB": "g433"
     }
    ],
    "gates": [
@@ -350,9 +385,54 @@
      "pos": 5,
      "to": "R5",
      "entry": "g13"
+    },
+    {
+     "id": "g424",
+     "side": "D",
+     "pos": 20,
+     "to": "R53",
+     "trunk": 1,
+     "lock": "lever",
+     "entry": "g425"
+    },
+    {
+     "id": "g426",
+     "side": "D",
+     "pos": 38,
+     "to": "R93",
+     "trunk": 2,
+     "lock": "lever",
+     "entry": "g427"
+    },
+    {
+     "id": "g428",
+     "side": "D",
+     "pos": 56,
+     "to": "R105",
+     "trunk": 3,
+     "lock": "lever",
+     "entry": "g429"
+    },
+    {
+     "id": "g430",
+     "side": "D",
+     "pos": 74,
+     "to": "R131",
+     "trunk": 4,
+     "lock": "lever",
+     "entry": "g431"
+    },
+    {
+     "id": "g432",
+     "side": "D",
+     "pos": 92,
+     "to": "R141",
+     "trunk": 5,
+     "lock": "lever",
+     "entry": "g433"
     }
    ],
-   "bench": false,
+   "bench": true,
    "dark": false,
    "content": null,
    "features": {
@@ -369,7 +449,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "trunkways"
+   "zone": "trunkways",
+   "terminus": true
   },
   {
    "id": "R5",
@@ -1449,7 +1530,9 @@
      "side": "B",
      "pos": 16,
      "to": "R19",
-     "entry": "g59"
+     "entry": "g59",
+     "lock": "dive",
+     "secret": true
     },
     {
      "id": "g60",
@@ -2352,7 +2435,9 @@
      "side": "L",
      "pos": 13,
      "to": "R40",
-     "entry": "g95"
+     "entry": "g95",
+     "lock": "shadowdash",
+     "secret": true
     },
     {
      "id": "g96",
@@ -2514,7 +2599,9 @@
      "side": "R",
      "pos": 4,
      "to": "R37",
-     "entry": "g103"
+     "entry": "g103",
+     "lock": "longdash",
+     "secret": true
     },
     {
      "id": "g104",
@@ -3503,7 +3590,9 @@
      "side": "B",
      "pos": 140,
      "to": "R59",
-     "entry": "g139"
+     "entry": "g139",
+     "lock": "dive",
+     "secret": true
     }
    ],
    "bench": false,
@@ -3628,7 +3717,9 @@
      "side": "T",
      "pos": 31,
      "to": "R51",
-     "entry": "g143"
+     "entry": "g143",
+     "lock": "wall",
+     "secret": true
     },
     {
      "id": "g144",
@@ -3836,6 +3927,13 @@
      "a": "R53",
      "b": "R178",
      "kind": "door"
+    },
+    {
+     "a": "R4",
+     "b": "R53",
+     "kind": "trunk",
+     "gateA": "g424",
+     "gateB": "g425"
     }
    ],
    "gates": [
@@ -3859,6 +3957,15 @@
      "pos": 71,
      "to": "R178",
      "entry": "g405"
+    },
+    {
+     "id": "g425",
+     "side": "D",
+     "pos": 30,
+     "to": "R4",
+     "trunk": 1,
+     "oneWayOpen": true,
+     "entry": "g424"
     }
    ],
    "bench": false,
@@ -3878,7 +3985,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "station": 1
   },
   {
    "id": "R54",
@@ -3931,7 +4039,9 @@
      "side": "R",
      "pos": 17,
      "to": "R56",
-     "entry": "g153"
+     "entry": "g153",
+     "lock": "swim",
+     "secret": true
     }
    ],
    "bench": false,
@@ -4823,7 +4933,9 @@
      "side": "R",
      "pos": 12,
      "to": "R71",
-     "entry": "g175"
+     "entry": "g175",
+     "lock": "longdash",
+     "secret": true
     },
     {
      "id": "g176",
@@ -5164,7 +5276,9 @@
      "side": "R",
      "pos": 45,
      "to": "R77",
-     "entry": "g187"
+     "entry": "g187",
+     "lock": "shadowdash",
+     "secret": true
     }
    ],
    "bench": false,
@@ -5555,7 +5669,9 @@
      "side": "R",
      "pos": 22,
      "to": "R81",
-     "entry": "g203"
+     "entry": "g203",
+     "lock": "swim",
+     "secret": true
     }
    ],
    "bench": false,
@@ -6272,14 +6388,18 @@
      "side": "L",
      "pos": 10,
      "to": "R91",
-     "entry": "g223"
+     "entry": "g223",
+     "lock": "light",
+     "secret": true
     },
     {
      "id": "g224",
      "side": "L",
      "pos": 43,
      "to": "R92",
-     "entry": "g225"
+     "entry": "g225",
+     "lock": "swim",
+     "secret": true
     },
     {
      "id": "g226",
@@ -6453,6 +6573,13 @@
      "kind": "biome",
      "gateA": "g232",
      "gateB": "g233"
+    },
+    {
+     "a": "R4",
+     "b": "R93",
+     "kind": "trunk",
+     "gateA": "g426",
+     "gateB": "g427"
     }
    ],
    "gates": [
@@ -6468,7 +6595,9 @@
      "side": "L",
      "pos": 8,
      "to": "R95",
-     "entry": "g231"
+     "entry": "g231",
+     "lock": "light",
+     "secret": true
     },
     {
      "id": "g232",
@@ -6477,6 +6606,15 @@
      "to": "R110",
      "entry": "g233",
      "lock": "doublejump"
+    },
+    {
+     "id": "g427",
+     "side": "D",
+     "pos": 44,
+     "to": "R4",
+     "trunk": 2,
+     "oneWayOpen": true,
+     "entry": "g426"
     }
    ],
    "bench": false,
@@ -6496,7 +6634,8 @@
     "tollGate": true,
     "lift": false
    },
-   "zone": "coldsink"
+   "zone": "coldsink",
+   "station": 2
   },
   {
    "id": "R94",
@@ -7269,6 +7408,13 @@
      "kind": "open",
      "gateA": "g258",
      "gateB": "g259"
+    },
+    {
+     "a": "R4",
+     "b": "R105",
+     "kind": "trunk",
+     "gateA": "g428",
+     "gateB": "g429"
     }
    ],
    "gates": [
@@ -7285,6 +7431,15 @@
      "pos": 12,
      "to": "R106",
      "entry": "g259"
+    },
+    {
+     "id": "g429",
+     "side": "D",
+     "pos": 34,
+     "to": "R4",
+     "trunk": 3,
+     "oneWayOpen": true,
+     "entry": "g428"
     }
    ],
    "bench": true,
@@ -7304,7 +7459,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "chargeworks"
+   "zone": "chargeworks",
+   "station": 3
   },
   {
    "id": "R106",
@@ -7672,7 +7828,8 @@
      "pos": 4,
      "to": "R114",
      "entry": "g273",
-     "lock": "swim"
+     "lock": "swim",
+     "secret": true
     }
    ],
    "bench": false,
@@ -8113,7 +8270,9 @@
      "side": "T",
      "pos": 90,
      "to": "R122",
-     "entry": "g287"
+     "entry": "g287",
+     "lock": "light",
+     "secret": true
     }
    ],
    "bench": true,
@@ -8928,6 +9087,13 @@
      "kind": "open",
      "gateA": "g312",
      "gateB": "g313"
+    },
+    {
+     "a": "R4",
+     "b": "R131",
+     "kind": "trunk",
+     "gateA": "g430",
+     "gateB": "g431"
     }
    ],
    "gates": [
@@ -8944,6 +9110,15 @@
      "pos": 3,
      "to": "R132",
      "entry": "g313"
+    },
+    {
+     "id": "g431",
+     "side": "D",
+     "pos": 60,
+     "to": "R4",
+     "trunk": 4,
+     "oneWayOpen": true,
+     "entry": "g430"
     }
    ],
    "bench": false,
@@ -8963,7 +9138,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "furnace-rim"
+   "zone": "furnace-rim",
+   "station": 4
   },
   {
    "id": "R132",
@@ -9307,7 +9483,9 @@
      "side": "R",
      "pos": 13,
      "to": "R138",
-     "entry": "g325"
+     "entry": "g325",
+     "lock": "swim",
+     "secret": true
     },
     {
      "id": "g326",
@@ -9432,7 +9610,9 @@
      "side": "B",
      "pos": 167,
      "to": "R140",
-     "entry": "g329"
+     "entry": "g329",
+     "lock": "dive",
+     "secret": true
     },
     {
      "id": "g330",
@@ -9535,6 +9715,13 @@
      "kind": "open",
      "gateA": "g334",
      "gateB": "g335"
+    },
+    {
+     "a": "R4",
+     "b": "R141",
+     "kind": "trunk",
+     "gateA": "g432",
+     "gateB": "g433"
     }
    ],
    "gates": [
@@ -9551,6 +9738,15 @@
      "pos": 11,
      "to": "R143",
      "entry": "g335"
+    },
+    {
+     "id": "g433",
+     "side": "D",
+     "pos": 60,
+     "to": "R4",
+     "trunk": 5,
+     "oneWayOpen": true,
+     "entry": "g432"
     }
    ],
    "bench": false,
@@ -9570,7 +9766,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "null-core"
+   "zone": "null-core",
+   "station": 5
   },
   {
    "id": "R142",
@@ -9654,7 +9851,9 @@
      "side": "L",
      "pos": 25,
      "to": "R144",
-     "entry": "g337"
+     "entry": "g337",
+     "lock": "longdash",
+     "secret": true
     }
    ],
    "bench": false,
@@ -9713,7 +9912,9 @@
      "side": "B",
      "pos": 65,
      "to": "R145",
-     "entry": "g339"
+     "entry": "g339",
+     "lock": "dive",
+     "secret": true
     }
    ],
    "bench": false,
@@ -9859,7 +10060,9 @@
      "side": "L",
      "pos": 49,
      "to": "R149",
-     "entry": "g347"
+     "entry": "g347",
+     "lock": "swim",
+     "secret": true
     }
    ],
    "bench": false,
@@ -9964,7 +10167,8 @@
      "pos": 106,
      "to": "R151",
      "entry": "g349",
-     "lock": "longdash"
+     "lock": "longdash",
+     "secret": true
     }
    ],
    "bench": false,
@@ -11250,68 +11454,69 @@
   "rooms": 188,
   "degreeHist": {
    "1": 60,
-   "2": 54,
-   "3": 47,
-   "4": 20,
-   "5": 7
+   "2": 50,
+   "3": 48,
+   "4": 22,
+   "5": 7,
+   "7": 1
   },
-  "loops": 25,
-  "benches": 24,
+  "loops": 30,
+  "benches": 25,
   "hopsToBench": {
-   "0": 24,
-   "1": 55,
+   "0": 25,
+   "1": 60,
    "2": 55,
-   "3": 47,
-   "4": 7
+   "3": 42,
+   "4": 6
   },
-  "gates": 424,
+  "gates": 434,
   "sides": {
    "T": 57,
    "B": 57,
    "L": 155,
    "R": 120,
-   "D": 35
+   "D": 45
   },
   "deadEndShare": 0.319,
-  "loopsPerRoom": 0.133,
-  "hubTouchesBiomes": 3,
+  "loopsPerRoom": 0.16,
+  "hubTouchesBiomes": 8,
   "biomeTouches": {
    "intake": 2,
    "relay-town": 2,
-   "trunkways": 3,
+   "trunkways": 8,
    "fiberwood": 4,
-   "saltworks": 2,
+   "saltworks": 3,
    "driftyard": 1,
    "galleria": 5,
-   "coldsink": 3,
-   "chargeworks": 2,
+   "coldsink": 4,
+   "chargeworks": 3,
    "blackout": 2,
-   "furnace-rim": 3,
-   "null-core": 2,
+   "furnace-rim": 4,
+   "null-core": 3,
    "proving-stack": 1
   },
-  "benchWithin3": 0.963,
+  "benchWithin3": 0.968,
   "benchFurthest": 4,
   "progression": [
    {
     "ability": null,
     "at": "R0",
-    "newRooms": 35
+    "newRooms": 34
    },
    {
     "ability": "dash",
     "at": "R28",
-    "newRooms": 51
+    "newRooms": 42
    },
    {
     "ability": "wall",
     "at": "R45",
-    "newRooms": 59
+    "newRooms": 52
    },
    {
     "ability": "light",
     "at": "R46",
-    "newRooms": 0
+    "newRooms": 4
    },
    {
     "ability": "doublejump",
@@ -11321,12 +11526,12 @@
    {
     "ability": "dive",
     "at": "R107",
-    "newRooms": 0
+    "newRooms": 2
    },
    {
     "ability": "longdash",
     "at": "R85",
-    "newRooms": 0
+    "newRooms": 2
    },
    {
     "ability": "shadowdash",
@@ -11336,13 +11541,56 @@
    {
     "ability": "swim",
     "at": "R135",
-    "newRooms": 1
+    "newRooms": 10
+   }
+  ],
+  "secretGates": {
+   "trunkways": 1,
+   "fiberwood": 2,
+   "saltworks": 3,
+   "galleria": 3,
+   "coldsink": 3,
+   "blackout": 2,
+   "null-core": 3,
+   "proving-stack": 3
+  }
+ },
+ "trunk": {
+  "terminus": "R4",
+  "lines": [
+   {
+    "n": 1,
+    "station": "R53",
+    "zone": "saltworks"
+   },
+   {
+    "n": 2,
+    "station": "R93",
+    "zone": "coldsink"
+   },
+   {
+    "n": 3,
+    "station": "R105",
+    "zone": "chargeworks"
+   },
+   {
+    "n": 4,
+    "station": "R131",
+    "zone": "furnace-rim"
+   },
+   {
+    "n": 5,
+    "station": "R141",
+    "zone": "null-core"
    }
   ]
  },
+ "pinned": [
+  "R12"
+ ],
  "plan": {
   "rooms": 150,
-  "score": 1.837
+  "score": 1.065
  },
  "biomes": [
   {
@@ -11482,56 +11730,72 @@
    "kind": "ladder",
    "does": "short air dash; crosses 11-wide hazard pits",
    "at": "R28",
-   "zone": "trunkways"
+   "zone": "trunkways",
+   "gates": 6,
+   "neededBy": 154
   },
   "wall": {
    "name": "Mag-Grip",
    "kind": "ladder",
    "does": "cling to and kick off ferrous walls; climbs 4-wide shafts",
    "at": "R45",
-   "zone": "fiberwood"
+   "zone": "fiberwood",
+   "gates": 4,
+   "neededBy": 112
   },
   "doublejump": {
    "name": "Thruster",
    "kind": "ladder",
    "does": "second jump in the air; climbs shafts whose walls cannot be gripped",
    "at": "R109",
-   "zone": "chargeworks"
+   "zone": "chargeworks",
+   "gates": 5,
+   "neededBy": 52
   },
   "shadowdash": {
    "name": "Phase Shift",
    "kind": "ladder",
    "does": "dash that passes through firewall barriers",
    "at": "R121",
-   "zone": "blackout"
+   "zone": "blackout",
+   "gates": 3,
+   "neededBy": 21
   },
   "light": {
    "name": "Fibre Lantern",
    "kind": "side",
    "does": "lights unpowered rooms",
    "at": "R46",
-   "zone": "fiberwood"
+   "zone": "fiberwood",
+   "gates": 3,
+   "neededBy": 7
   },
   "dive": {
    "name": "Pile Driver",
    "kind": "side",
    "does": "downward slam that breaks floor grates",
    "at": "R107",
-   "zone": "chargeworks"
+   "zone": "chargeworks",
+   "gates": 4,
+   "neededBy": 11
   },
   "longdash": {
    "name": "Rail Shunt",
    "kind": "side",
    "does": "charged dash with no distance limit; crosses 15-wide pits",
    "at": "R85",
-   "zone": "galleria"
+   "zone": "galleria",
+   "gates": 4,
+   "neededBy": 11
   },
   "swim": {
    "name": "Ceramic Coat",
    "kind": "side",
    "does": "survive coolant and electrolyte pools",
    "at": "R135",
-   "zone": "furnace-rim"
+   "zone": "furnace-rim",
+   "gates": 6,
+   "neededBy": 10
   }
  }
 }

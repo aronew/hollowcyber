@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// Draws world/world.json as a labelled SVG map: rooms by biome, gates, locks, docks (benches), abilities.
+// Draws world/world.json as a labelled SVG map: rooms by biome, gates, locks, trunk lines, docks (benches), abilities.
 // Usage: node tools/map-svg.js [world/world.json] [world/map.svg]
 const fs = require('fs'), path = require('path');
 const file = process.argv[2] || path.join(__dirname, '..', 'world', 'world.json');
@@ -10,6 +10,7 @@ const byId = new Map(W.rooms.map(r => [r.id, r]));
 const zone = Object.fromEntries(W.biomes.map(b => [b.id, b]));
 const placed = W.rooms.filter(r => r.x !== null);
 const LOCK = { dash: '#ffb000', wall: '#00e0c6', doublejump: '#ff6ad5', shadowdash: '#b18cff', dive: '#ff7a3d', swim: '#7fd1ff', longdash: '#f7f06d', light: '#ffffff', lever: '#9aa3b2' };
+const TRUNK = '#9dffb0';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const PAD = 40, LEG = 380;
@@ -38,7 +39,18 @@ for (const b of W.biomes) {
 }
 // gates: each sits on the edge shared with the neighbour room
 const side = (r, g) => g.side === 'L' ? [r.x, r.y + g.pos + 2] : g.side === 'R' ? [r.x + r.w, r.y + g.pos + 2] : g.side === 'T' ? [r.x + g.pos + 2, r.y + r.h] : [r.x + g.pos + 2, r.y];
+const door = (r, g) => [X(r.x + g.pos), Y(r.y + 4)];
+// trunk lines first, so rooms' gates and markers sit on top of them
+for (const r of placed) for (const g of r.gates) if (g.trunk && r.terminus) {
+  const [ax, ay] = door(r, g), [bx, by] = door(byId.get(g.to), byId.get(g.to).gates.find(h => h.id === g.entry));
+  o.push(`<path d="M${ax} ${ay} L${bx} ${by}" stroke="${TRUNK}" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="7 5" fill="none"><title>trunk ${g.trunk}: ${esc(r.id)} to ${esc(g.to)}</title></path>`);
+}
 for (const r of placed) for (const g of r.gates) {
+  if (g.trunk) { // trunk door: the line's number, on the floor line
+    const [dx, dy] = door(r, g), big = !r.terminus;
+    o.push(`<rect x="${dx - (big ? 7 : 4.5)}" y="${dy - (big ? 7 : 4.5)}" width="${big ? 14 : 9}" height="${big ? 14 : 9}" rx="2" fill="#0b0d12" stroke="${TRUNK}" stroke-width="${big ? 1.6 : 1}"><title>trunk ${g.trunk} door in ${esc(r.id)}${g.lock ? ', sealed until the line is opened from ' + esc(g.to) : ', opens the line to ' + esc(g.to)}</title></rect>`);
+    o.push(`<text x="${dx}" y="${dy + (big ? 4 : 2.8)}" font-size="${big ? 11 : 7.5}" font-weight="700" text-anchor="middle" fill="${TRUNK}">${g.trunk}</text>`); continue;
+  }
   if (g.side === 'D') { // door to a side room: a small marker on the floor line
     const d = byId.get(g.to); o.push(`<circle cx="${X(r.x + g.pos)}" cy="${Y(r.y + 4)}" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to ${esc(d.id)}: ${esc(d.content || 'side room')}</title></circle>`); continue;
   }
@@ -48,7 +60,8 @@ for (const r of placed) for (const g of r.gates) {
   const sz = lock ? 4.5 : 2.5;
   // nudge a lock marker into the room that holds the lock, so both sides of a shared edge stay readable
   const nx = lock ? (g.side === 'L' ? 4 : g.side === 'R' ? -4 : 0) : 0, ny = lock ? (g.side === 'B' ? 4 : g.side === 'T' ? -4 : 0) : 0;
-  o.push(`<rect x="${X(gx + nx) - (vert ? sz / 2 : sz)}" y="${Y(gy + ny) - (vert ? sz : sz / 2)}" width="${vert ? sz : sz * 2}" height="${vert ? sz * 2 : sz}" fill="${col}"${lock ? ' stroke="#0b0d12" stroke-width="0.8"' : ''}><title>${esc(r.id)} to ${esc(g.to)}${lock ? ' needs ' + esc(lock) : ''}</title></rect>`);
+  o.push(`<rect x="${X(gx + nx) - (vert ? sz / 2 : sz)}" y="${Y(gy + ny) - (vert ? sz : sz / 2)}" width="${vert ? sz : sz * 2}" height="${vert ? sz * 2 : sz}" fill="${col}"${lock ? ' stroke="#0b0d12" stroke-width="0.8"' : ''}><title>${esc(r.id)} to ${esc(g.to)}${lock ? ' needs ' + esc(lock) : ''}${g.secret ? ' (secret branch)' : ''}</title></rect>`);
+  if (g.secret) o.push(`<circle cx="${X(gx + nx)}" cy="${Y(gy + ny)}" r="1.4" fill="#0b0d12"/>`);
 }
 // docks, abilities, start
 for (const r of placed) {
@@ -71,10 +84,18 @@ T('BIOMES (tier · rooms)', 12, '#9aa3b2', 700);
 for (const b of W.biomes) { o.push(`<rect x="${lx}" y="${ly - 11}" width="14" height="12" fill="${b.color}" fill-opacity="0.35" stroke="${b.color}"/>`); o.push(`<text x="${lx + 22}" y="${ly}" font-size="13" fill="#e6e9ef">${esc(b.name)}</text><text x="${lx + 170}" y="${ly}" font-size="12" fill="#9aa3b2">tier ${b.tier} · ${b.rooms}</text>`); ly += 20; }
 ly += 10; T('ABILITIES (diamond = where found)', 12, '#9aa3b2', 700);
 const order = W.stats.progression.map(s => s.ability).filter(Boolean);
-for (const k of order) { const a = W.abilities[k], col = LOCK[k]; o.push(`<path d="M${lx + 7} ${ly - 11} L${lx + 14} ${ly - 4} L${lx + 7} ${ly + 3} L${lx} ${ly - 4} Z" fill="${col}"/>`); o.push(`<text x="${lx + 22}" y="${ly}" font-size="13" fill="#e6e9ef">${esc(a.name)}</text><text x="${lx + 170}" y="${ly}" font-size="12" fill="#9aa3b2">${esc(a.at)} · ${esc(zone[a.zone].name)}</text>`); ly += 20; }
+for (const k of order) { const a = W.abilities[k], col = LOCK[k]; o.push(`<path d="M${lx + 7} ${ly - 11} L${lx + 14} ${ly - 4} L${lx + 7} ${ly + 3} L${lx} ${ly - 4} Z" fill="${col}"/>`); o.push(`<text x="${lx + 22}" y="${ly}" font-size="13" fill="#e6e9ef">${esc(a.name)}</text><text x="${lx + 140}" y="${ly}" font-size="12" fill="#9aa3b2">${esc(a.at)} · ${esc(zone[a.zone].name)}</text>`);
+  if (a.gates !== undefined) o.push(`<text x="${lx + 22}" y="${ly + 14}" font-size="11" fill="#6d7686">${a.gates} gates · ${a.neededBy} rooms need it</text>`); ly += a.gates !== undefined ? 34 : 20; }
+if (W.trunk && W.trunk.lines.length) {
+  ly += 10; T(`TRUNK LINES (from ${W.trunk.terminus})`, 12, '#9aa3b2', 700);
+  for (const l of W.trunk.lines) { o.push(`<rect x="${lx}" y="${ly - 12}" width="14" height="14" rx="2" fill="#0b0d12" stroke="${TRUNK}" stroke-width="1.4"/><text x="${lx + 7}" y="${ly - 1}" font-size="11" font-weight="700" text-anchor="middle" fill="${TRUNK}">${l.n}</text>`);
+    o.push(`<text x="${lx + 22}" y="${ly}" font-size="13" fill="#e6e9ef">${esc(zone[l.zone].name)}</text><text x="${lx + 140}" y="${ly}" font-size="12" fill="#9aa3b2">station ${esc(l.station)}</text>`); ly += 20; }
+  o.push(`<text x="${lx}" y="${ly}" font-size="11" fill="#6d7686">a line opens from its station, then runs both ways</text>`); ly += 16;
+}
 ly += 10; T('GATES', 12, '#9aa3b2', 700);
 o.push(`<rect x="${lx + 3}" y="${ly - 10}" width="5" height="10" fill="#e6e9ef"/><text x="${lx + 22}" y="${ly}" font-size="13" fill="#e6e9ef">open gate</text>`); ly += 20;
 o.push(`<rect x="${lx + 2}" y="${ly - 11}" width="8" height="13" fill="${LOCK.dash}"/><text x="${lx + 22}" y="${ly}" font-size="13" fill="#e6e9ef">locked: colour = ability needed</text>`); ly += 20;
+o.push(`<rect x="${lx + 2}" y="${ly - 11}" width="8" height="13" fill="${LOCK.dive}"/><circle cx="${lx + 6}" cy="${ly - 4.5}" r="1.8" fill="#0b0d12"/><text x="${lx + 22}" y="${ly}" font-size="13" fill="#e6e9ef">dot = secret branch, not a biome gate</text>`); ly += 20;
 o.push(`<rect x="${lx + 2}" y="${ly - 11}" width="8" height="13" fill="${LOCK.lever}"/><text x="${lx + 22}" y="${ly}" font-size="13" fill="#e6e9ef">one-way shortcut (opens from far side)</text>`); ly += 20;
 o.push(`<circle cx="${lx + 6}" cy="${ly - 5}" r="3.5" fill="#0b0d12" stroke="#e6e9ef"/><text x="${lx + 22}" y="${ly}" font-size="13" fill="#e6e9ef">door to a side room</text>`); ly += 20;
 o.push(`<rect x="${lx + 1}" y="${ly - 11}" width="10" height="10" rx="2" fill="#36e0ff"/><text x="${lx + 22}" y="${ly}" font-size="13" fill="#e6e9ef">dock (save point)</text>`); ly += 20;

@@ -15,7 +15,8 @@ function passable(g, has) {
   return has.has(need);
 }
 
-function simulate(world) {
+// `without` names an ability the player never picks up: what stays unreached is what that ability is needed for.
+function simulate(world, { without = null } = {}) {
   const byId = new Map(world.rooms.map(r => [r.id, r]));
   const has = new Set(), reached = new Set([world.start]);
   const stages = [{ ability: null, rooms: [world.start] }];
@@ -32,14 +33,14 @@ function simulate(world) {
       }
     }
     // take one new ability, the one whose room was reached earliest, then flood again
-    const found = world.rooms.filter(r => r.ability && reached.has(r.id) && !has.has(r.ability))
+    const found = world.rooms.filter(r => r.ability && r.ability !== without && reached.has(r.id) && !has.has(r.ability))
       .sort((a, b) => firstStage.get(a.id) - firstStage.get(b.id) || world.ladder.indexOf(a.ability) - world.ladder.indexOf(b.ability));
     if (found.length) { has.add(found[0].ability); stages.push({ ability: found[0].ability, at: found[0].id, rooms: [] }); changed = true; }
   }
   const used = new Set();
   for (const r of world.rooms) for (const g of r.gates) { const n = g.lock || g.lockFar; if (n && n !== 'lever') used.add(n); }
   const unreached = world.rooms.filter(r => !reached.has(r.id)).map(r => r.id);
-  const missing = [...used].filter(a => !has.has(a));
+  const missing = [...used].filter(a => !has.has(a) && a !== without);
   return { ok: unreached.length === 0 && missing.length === 0, order: stages.slice(1).map(s => s.ability), stages, firstStage, unreached, missing, has: [...has] };
 }
 
@@ -52,7 +53,17 @@ function benchHops(world) {
   return { within3: hops.filter(h => h <= 3).length / hops.length, max: Math.max(...hops), hist: hops.reduce((h, v) => (h[v] = (h[v] || 0) + 1, h), {}) };
 }
 
-module.exports = { simulate, benchHops, passable };
+// For each ability: the gates it opens and the rooms that cannot be reached without it.
+function needs(world) {
+  const out = {};
+  for (const a of Object.keys(world.abilityAt)) {
+    const gates = world.rooms.reduce((n, r) => n + r.gates.filter(g => g.lock === a).length, 0);
+    out[a] = { gates, rooms: simulate(world, { without: a }).unreached };
+  }
+  return out;
+}
+
+module.exports = { simulate, benchHops, passable, needs };
 
 if (require.main === module) {
   const world = JSON.parse(fs.readFileSync(process.argv[2] || 'world/world.json', 'utf8'));
@@ -60,8 +71,10 @@ if (require.main === module) {
   const name = a => (world.abilities && world.abilities[a] ? `${world.abilities[a].name} (${a})` : a);
   console.log('stage'.padEnd(28), 'new rooms'.padEnd(10), 'share');
   for (const st of s.stages) console.log((st.ability ? '+ ' + name(st.ability) + ' @' + st.at : 'start').padEnd(28), String(st.rooms.length).padEnd(10), (100 * st.rooms.length / n).toFixed(0) + '%');
+  console.log('\n' + 'ability'.padEnd(28), 'gates'.padEnd(6), 'rooms that need it');
+  for (const [a, v] of Object.entries(needs(world))) console.log(name(a).padEnd(28), String(v.gates).padEnd(6), `${v.rooms.length} (${(100 * v.rooms.length / n).toFixed(0)}%)`);
   const b = benchHops(world);
-  console.log(`benches: ${(100 * b.within3).toFixed(0)}% of rooms within 3 transitions, furthest ${b.max}`, JSON.stringify(b.hist));
+  console.log(`\nbenches: ${(100 * b.within3).toFixed(0)}% of rooms within 3 transitions, furthest ${b.max}`, JSON.stringify(b.hist));
   console.log(s.ok ? `OK: all ${n} rooms reachable, every lock has its ability` : `PROBLEM: unreached ${s.unreached.join(',') || '-'}; locks with no ability ${s.missing.join(',') || '-'}`);
   process.exit(s.ok ? 0 : 1);
 }

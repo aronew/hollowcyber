@@ -319,6 +319,11 @@
 <text x="1083.5257611241218" y="954.3313817330211" font-size="30" font-weight="700" text-anchor="middle" fill="#ff7a3d" stroke="#0b0d12" stroke-width="5" paint-order="stroke" letter-spacing="1">FURNACE RIM</text>
 <text x="1081.2534836584748" y="1168.115657461363" font-size="30" font-weight="700" text-anchor="middle" fill="#aab4ff" stroke="#0b0d12" stroke-width="5" paint-order="stroke" letter-spacing="1">NULL CORE</text>
 <text x="617.1287100778693" y="1624.0647218146937" font-size="30" font-weight="700" text-anchor="middle" fill="#ff4d4d" stroke="#0b0d12" stroke-width="5" paint-order="stroke" letter-spacing="1">PROVING STACK</text>
+<path d="M1605 301 L1970 576" stroke="#9dffb0" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="7 5" fill="none"><title>trunk 1: R4 to R53</title></path>
+<path d="M1623 301 L844 661" stroke="#9dffb0" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="7 5" fill="none"><title>trunk 2: R4 to R93</title></path>
+<path d="M1641 301 L1609 1016" stroke="#9dffb0" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="7 5" fill="none"><title>trunk 3: R4 to R105</title></path>
+<path d="M1659 301 L1120 946" stroke="#9dffb0" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="7 5" fill="none"><title>trunk 4: R4 to R131</title></path>
+<path d="M1677 301 L945 1301" stroke="#9dffb0" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="7 5" fill="none"><title>trunk 5: R4 to R141</title></path>
 <rect x="1823.5" y="343.75" width="5" height="2.5" fill="#e6e9ef"><title>R0 to R1</title></rect>
 <rect x="1689.5" y="343.75" width="5" height="2.5" fill="#e6e9ef"><title>R0 to R3</title></rect>
 <rect x="1766.5" y="418.75" width="9" height="4.5" fill="#ffb000" stroke="#0b0d12" stroke-width="0.8"><title>R0 to R48 needs dash</title></rect>
@@ -331,6 +336,16 @@
 <rect x="1698.75" y="313.5" width="2.5" height="5" fill="#e6e9ef"><title>R3 to R2</title></rect>
 <rect x="1698.75" y="289.5" width="2.5" height="5" fill="#e6e9ef"><title>R4 to R2</title></rect>
 <rect x="1583.75" y="295.5" width="2.5" height="5" fill="#e6e9ef"><title>R4 to R5</title></rect>
+<rect x="1600.5" y="296.5" width="9" height="9" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1"><title>trunk 1 door in R4, sealed until the line is opened from R53</title></rect>
+<text x="1605" y="303.8" font-size="7.5" font-weight="700" text-anchor="middle" fill="#9dffb0">1</text>
+<rect x="1618.5" y="296.5" width="9" height="9" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1"><title>trunk 2 door in R4, sealed until the line is opened from R93</title></rect>
+<text x="1623" y="303.8" font-size="7.5" font-weight="700" text-anchor="middle" fill="#9dffb0">2</text>
+<rect x="1636.5" y="296.5" width="9" height="9" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1"><title>trunk 3 door in R4, sealed until the line is opened from R105</title></rect>
+<text x="1641" y="303.8" font-size="7.5" font-weight="700" text-anchor="middle" fill="#9dffb0">3</text>
+<rect x="1654.5" y="296.5" width="9" height="9" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1"><title>trunk 4 door in R4, sealed until the line is opened from R131</title></rect>
+<text x="1659" y="303.8" font-size="7.5" font-weight="700" text-anchor="middle" fill="#9dffb0">4</text>
+<rect x="1672.5" y="296.5" width="9" height="9" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1"><title>trunk 5 door in R4, sealed until the line is opened from R141</title></rect>
+<text x="1677" y="303.8" font-size="7.5" font-weight="700" text-anchor="middle" fill="#9dffb0">5</text>
 <rect x="1583.75" y="295.5" width="2.5" height="5" fill="#e6e9ef"><title>R5 to R4</title></rect>
 <rect x="1521.5" y="283.75" width="5" height="2.5" fill="#e6e9ef"><title>R5 to R6</title></rect>
 <rect x="1508.75" y="305.5" width="2.5" height="5" fill="#e6e9ef"><title>R5 to R12</title></rect>
@@ -376,7 +391,8 @@
 <rect x="1563.75" y="236.5" width="2.5" height="5" fill="#e6e9ef"><title>R17 to R7</title></rect>
 <rect x="1576.5" y="253.75" width="5" height="2.5" fill="#e6e9ef"><title>R17 to R16</title></rect>
 <rect x="1358.75" y="223.5" width="2.5" height="5" fill="#e6e9ef"><title>R18 to R9</title></rect>
-<rect x="1325.5" y="248.75" width="5" height="2.5" fill="#e6e9ef"><title>R18 to R19</title></rect>
+<rect x="1323.5" y="243.75" width="9" height="4.5" fill="#ff7a3d" stroke="#0b0d12" stroke-width="0.8"><title>R18 to R19 needs dive (secret branch)</title></rect>
+<circle cx="1328" cy="246" r="1.4" fill="#0b0d12"/>
 <rect x="1317.5" y="218.75" width="5" height="2.5" fill="#e6e9ef"><title>R18 to R20</title></rect>
 <rect x="1308.75" y="230.5" width="2.5" height="5" fill="#e6e9ef"><title>R18 to R29</title></rect>
 <rect x="1325.5" y="248.75" width="5" height="2.5" fill="#e6e9ef"><title>R19 to R18</title></rect>
@@ -410,14 +426,16 @@
 <rect x="1473.75" y="433.5" width="2.5" height="5" fill="#e6e9ef"><title>R30 to R32</title></rect>
 <rect x="1513.75" y="436.5" width="2.5" height="5" fill="#e6e9ef"><title>R30 to R34</title></rect>
 <rect x="1473.75" y="407.5" width="2.5" height="5" fill="#e6e9ef"><title>R31 to R30</title></rect>
-<rect x="1398.75" y="407.5" width="2.5" height="5" fill="#e6e9ef"><title>R31 to R40</title></rect>
+<rect x="1401.75" y="405.5" width="4.5" height="9" fill="#b18cff" stroke="#0b0d12" stroke-width="0.8"><title>R31 to R40 needs shadowdash (secret branch)</title></rect>
+<circle cx="1404" cy="410" r="1.4" fill="#0b0d12"/>
 <rect x="1436.5" y="418.75" width="9" height="4.5" fill="#9aa3b2" stroke="#0b0d12" stroke-width="0.8"><title>R31 to R32 needs lever</title></rect>
 <rect x="1473.75" y="433.5" width="2.5" height="5" fill="#e6e9ef"><title>R32 to R30</title></rect>
 <rect x="1438.5" y="423.75" width="5" height="2.5" fill="#e6e9ef"><title>R32 to R31</title></rect>
 <rect x="1288.75" y="450.5" width="2.5" height="5" fill="#e6e9ef"><title>R32 to R33</title></rect>
 <rect x="1288.75" y="450.5" width="2.5" height="5" fill="#e6e9ef"><title>R33 to R32</title></rect>
 <rect x="1118.75" y="445.5" width="2.5" height="5" fill="#e6e9ef"><title>R33 to R36</title></rect>
-<rect x="1288.75" y="501.5" width="2.5" height="5" fill="#e6e9ef"><title>R33 to R37</title></rect>
+<rect x="1283.75" y="499.5" width="4.5" height="9" fill="#f7f06d" stroke="#0b0d12" stroke-width="0.8"><title>R33 to R37 needs longdash (secret branch)</title></rect>
+<circle cx="1286" cy="504" r="1.4" fill="#0b0d12"/>
 <rect x="1135.5" y="503.75" width="9" height="4.5" fill="#00e0c6" stroke="#0b0d12" stroke-width="0.8"><title>R33 to R87 needs wall</title></rect>
 <rect x="1513.75" y="436.5" width="2.5" height="5" fill="#e6e9ef"><title>R34 to R30</title></rect>
 <rect x="1628.75" y="462.5" width="2.5" height="5" fill="#e6e9ef"><title>R34 to R35</title></rect>
@@ -454,11 +472,13 @@
 <rect x="1733.75" y="481.5" width="2.5" height="5" fill="#e6e9ef"><title>R48 to R47</title></rect>
 <rect x="1898.75" y="530.5" width="2.5" height="5" fill="#e6e9ef"><title>R48 to R50</title></rect>
 <rect x="1898.75" y="427.5" width="2.5" height="5" fill="#e6e9ef"><title>R48 to R57</title></rect>
-<rect x="1874.5" y="543.75" width="5" height="2.5" fill="#e6e9ef"><title>R48 to R59</title></rect>
+<rect x="1872.5" y="538.75" width="9" height="4.5" fill="#ff7a3d" stroke="#0b0d12" stroke-width="0.8"><title>R48 to R59 needs dive (secret branch)</title></rect>
+<circle cx="1877" cy="541" r="1.4" fill="#0b0d12"/>
 <rect x="1668.75" y="561.5" width="2.5" height="5" fill="#e6e9ef"><title>R49 to R47</title></rect>
 <rect x="1668.75" y="592.5" width="2.5" height="5" fill="#e6e9ef"><title>R49 to R52</title></rect>
 <rect x="1898.75" y="530.5" width="2.5" height="5" fill="#e6e9ef"><title>R50 to R48</title></rect>
-<rect x="1930.5" y="513.75" width="5" height="2.5" fill="#e6e9ef"><title>R50 to R51</title></rect>
+<rect x="1928.5" y="516.75" width="9" height="4.5" fill="#00e0c6" stroke="#0b0d12" stroke-width="0.8"><title>R50 to R51 needs wall (secret branch)</title></rect>
+<circle cx="1933" cy="519" r="1.4" fill="#0b0d12"/>
 <rect x="1938.75" y="538.5" width="2.5" height="5" fill="#e6e9ef"><title>R50 to R53</title></rect>
 <rect x="1930.5" y="513.75" width="5" height="2.5" fill="#e6e9ef"><title>R51 to R50</title></rect>
 <circle cx="1936" cy="511" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R175: shop</title></circle>
@@ -470,9 +490,12 @@
 <rect x="1938.75" y="538.5" width="2.5" height="5" fill="#e6e9ef"><title>R53 to R50</title></rect>
 <rect x="2020.5" y="533.75" width="5" height="2.5" fill="#e6e9ef"><title>R53 to R54</title></rect>
 <circle cx="2011" cy="576" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R178: map-seller</title></circle>
+<rect x="1963" y="569" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.6"><title>trunk 1 door in R53, opens the line to R4</title></rect>
+<text x="1970" y="580" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">1</text>
 <rect x="2020.5" y="533.75" width="5" height="2.5" fill="#e6e9ef"><title>R54 to R53</title></rect>
 <rect x="2148.75" y="458.5" width="2.5" height="5" fill="#e6e9ef"><title>R54 to R55</title></rect>
-<rect x="2148.75" y="513.5" width="2.5" height="5" fill="#e6e9ef"><title>R54 to R56</title></rect>
+<rect x="2143.75" y="511.5" width="4.5" height="9" fill="#7fd1ff" stroke="#0b0d12" stroke-width="0.8"><title>R54 to R56 needs swim (secret branch)</title></rect>
+<circle cx="2146" cy="516" r="1.4" fill="#0b0d12"/>
 <rect x="2148.75" y="458.5" width="2.5" height="5" fill="#e6e9ef"><title>R55 to R54</title></rect>
 <rect x="2148.75" y="513.5" width="2.5" height="5" fill="#e6e9ef"><title>R56 to R54</title></rect>
 <rect x="1898.75" y="427.5" width="2.5" height="5" fill="#e6e9ef"><title>R57 to R48</title></rect>
@@ -498,7 +521,8 @@
 <rect x="1313.75" y="541.5" width="2.5" height="5" fill="#e6e9ef"><title>R68 to R70</title></rect>
 <rect x="1358.75" y="586.5" width="2.5" height="5" fill="#e6e9ef"><title>R68 to R73</title></rect>
 <rect x="1313.75" y="588.5" width="2.5" height="5" fill="#e6e9ef"><title>R69 to R68</title></rect>
-<rect x="1313.75" y="608.5" width="2.5" height="5" fill="#e6e9ef"><title>R69 to R71</title></rect>
+<rect x="1308.75" y="606.5" width="4.5" height="9" fill="#f7f06d" stroke="#0b0d12" stroke-width="0.8"><title>R69 to R71 needs longdash (secret branch)</title></rect>
+<circle cx="1311" cy="611" r="1.4" fill="#0b0d12"/>
 <rect x="1188.75" y="583.5" width="2.5" height="5" fill="#e6e9ef"><title>R69 to R72</title></rect>
 <rect x="1313.75" y="541.5" width="2.5" height="5" fill="#e6e9ef"><title>R70 to R68</title></rect>
 <circle cx="1231" cy="561" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R154: map-seller</title></circle>
@@ -511,7 +535,8 @@
 <rect x="1358.75" y="586.5" width="2.5" height="5" fill="#e6e9ef"><title>R73 to R68</title></rect>
 <rect x="1188.75" y="689.5" width="2.5" height="5" fill="#e6e9ef"><title>R74 to R72</title></rect>
 <rect x="1188.75" y="800.5" width="2.5" height="5" fill="#e6e9ef"><title>R74 to R76</title></rect>
-<rect x="1238.75" y="760.5" width="2.5" height="5" fill="#e6e9ef"><title>R74 to R77</title></rect>
+<rect x="1233.75" y="758.5" width="4.5" height="9" fill="#b18cff" stroke="#0b0d12" stroke-width="0.8"><title>R74 to R77 needs shadowdash (secret branch)</title></rect>
+<circle cx="1236" cy="763" r="1.4" fill="#0b0d12"/>
 <rect x="1043.75" y="586.5" width="2.5" height="5" fill="#e6e9ef"><title>R75 to R72</title></rect>
 <rect x="970.5" y="608.75" width="9" height="4.5" fill="#ff6ad5" stroke="#0b0d12" stroke-width="0.8"><title>R75 to R110 needs doublejump</title></rect>
 <rect x="1019.5" y="533.75" width="5" height="2.5" fill="#e6e9ef"><title>R75 to R87</title></rect>
@@ -528,7 +553,8 @@
 <circle cx="1069" cy="841" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R176: bench</title></circle>
 <rect x="1098.75" y="797.5" width="2.5" height="5" fill="#e6e9ef"><title>R79 to R76</title></rect>
 <rect x="1091.5" y="803.75" width="5" height="2.5" fill="#e6e9ef"><title>R79 to R78</title></rect>
-<rect x="1098.75" y="778.5" width="2.5" height="5" fill="#e6e9ef"><title>R79 to R81</title></rect>
+<rect x="1093.75" y="776.5" width="4.5" height="9" fill="#7fd1ff" stroke="#0b0d12" stroke-width="0.8"><title>R79 to R81 needs swim (secret branch)</title></rect>
+<circle cx="1096" cy="781" r="1.4" fill="#0b0d12"/>
 <rect x="1188.75" y="652.5" width="2.5" height="5" fill="#e6e9ef"><title>R80 to R72</title></rect>
 <rect x="1263.75" y="651.5" width="2.5" height="5" fill="#e6e9ef"><title>R80 to R82</title></rect>
 <circle cx="1224" cy="656" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R171: stash</title></circle>
@@ -553,16 +579,21 @@
 <rect x="1018.75" y="489.5" width="2.5" height="5" fill="#e6e9ef"><title>R89 to R88</title></rect>
 <rect x="862.5" y="508.75" width="5" height="2.5" fill="#e6e9ef"><title>R89 to R90</title></rect>
 <rect x="862.5" y="508.75" width="5" height="2.5" fill="#e6e9ef"><title>R90 to R89</title></rect>
-<rect x="763.75" y="585.5" width="2.5" height="5" fill="#e6e9ef"><title>R90 to R91</title></rect>
-<rect x="763.75" y="552.5" width="2.5" height="5" fill="#e6e9ef"><title>R90 to R92</title></rect>
+<rect x="766.75" y="583.5" width="4.5" height="9" fill="#ffffff" stroke="#0b0d12" stroke-width="0.8"><title>R90 to R91 needs light (secret branch)</title></rect>
+<circle cx="769" cy="588" r="1.4" fill="#0b0d12"/>
+<rect x="766.75" y="550.5" width="4.5" height="9" fill="#7fd1ff" stroke="#0b0d12" stroke-width="0.8"><title>R90 to R92 needs swim (secret branch)</title></rect>
+<circle cx="769" cy="555" r="1.4" fill="#0b0d12"/>
 <rect x="828.5" y="598.75" width="5" height="2.5" fill="#e6e9ef"><title>R90 to R93</title></rect>
 <rect x="763.75" y="585.5" width="2.5" height="5" fill="#e6e9ef"><title>R91 to R90</title></rect>
 <circle cx="692" cy="606" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R172: bench</title></circle>
 <rect x="763.75" y="552.5" width="2.5" height="5" fill="#e6e9ef"><title>R92 to R90</title></rect>
 <rect x="673.75" y="545.5" width="2.5" height="5" fill="#e6e9ef"><title>R92 to R94</title></rect>
 <rect x="828.5" y="598.75" width="5" height="2.5" fill="#e6e9ef"><title>R93 to R90</title></rect>
-<rect x="798.75" y="652.5" width="2.5" height="5" fill="#e6e9ef"><title>R93 to R95</title></rect>
+<rect x="801.75" y="650.5" width="4.5" height="9" fill="#ffffff" stroke="#0b0d12" stroke-width="0.8"><title>R93 to R95 needs light (secret branch)</title></rect>
+<circle cx="804" cy="655" r="1.4" fill="#0b0d12"/>
 <rect x="873.75" y="626.5" width="4.5" height="9" fill="#ff6ad5" stroke="#0b0d12" stroke-width="0.8"><title>R93 to R110 needs doublejump</title></rect>
+<rect x="837" y="654" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.6"><title>trunk 2 door in R93, opens the line to R4</title></rect>
+<text x="844" y="665" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">2</text>
 <rect x="673.75" y="545.5" width="2.5" height="5" fill="#e6e9ef"><title>R94 to R92</title></rect>
 <circle cx="561" cy="556" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R180: npc</title></circle>
 <rect x="798.75" y="652.5" width="2.5" height="5" fill="#e6e9ef"><title>R95 to R93</title></rect>
@@ -595,6 +626,8 @@
 <rect x="1678.75" y="813.5" width="2.5" height="5" fill="#e6e9ef"><title>R104 to R107</title></rect>
 <rect x="1583.5" y="993.75" width="5" height="2.5" fill="#e6e9ef"><title>R105 to R103</title></rect>
 <rect x="1573.75" y="1003.5" width="2.5" height="5" fill="#e6e9ef"><title>R105 to R106</title></rect>
+<rect x="1602" y="1009" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.6"><title>trunk 3 door in R105, opens the line to R4</title></rect>
+<text x="1609" y="1020" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">3</text>
 <rect x="1573.75" y="1003.5" width="2.5" height="5" fill="#e6e9ef"><title>R106 to R105</title></rect>
 <rect x="1503.75" y="1013.5" width="2.5" height="5" fill="#e6e9ef"><title>R106 to R108</title></rect>
 <rect x="1678.75" y="813.5" width="2.5" height="5" fill="#e6e9ef"><title>R107 to R104</title></rect>
@@ -606,7 +639,8 @@
 <rect x="993.75" y="691.5" width="2.5" height="5" fill="#e6e9ef"><title>R110 to R112</title></rect>
 <rect x="993.75" y="721.5" width="2.5" height="5" fill="#e6e9ef"><title>R111 to R110</title></rect>
 <rect x="1004.5" y="708.75" width="5" height="2.5" fill="#e6e9ef"><title>R111 to R112</title></rect>
-<rect x="1048.75" y="744.5" width="4.5" height="9" fill="#7fd1ff" stroke="#0b0d12" stroke-width="0.8"><title>R111 to R114 needs swim</title></rect>
+<rect x="1048.75" y="744.5" width="4.5" height="9" fill="#7fd1ff" stroke="#0b0d12" stroke-width="0.8"><title>R111 to R114 needs swim (secret branch)</title></rect>
+<circle cx="1051" cy="749" r="1.4" fill="#0b0d12"/>
 <rect x="993.75" y="691.5" width="2.5" height="5" fill="#e6e9ef"><title>R112 to R110</title></rect>
 <rect x="1004.5" y="708.75" width="5" height="2.5" fill="#e6e9ef"><title>R112 to R111</title></rect>
 <rect x="878.75" y="747.5" width="2.5" height="5" fill="#e6e9ef"><title>R113 to R110</title></rect>
@@ -622,7 +656,8 @@
 <rect x="878.75" y="773.5" width="2.5" height="5" fill="#e6e9ef"><title>R117 to R116</title></rect>
 <rect x="658.75" y="715.5" width="2.5" height="5" fill="#e6e9ef"><title>R118 to R115</title></rect>
 <rect x="478.75" y="724.5" width="2.5" height="5" fill="#e6e9ef"><title>R118 to R119</title></rect>
-<rect x="569.5" y="703.75" width="5" height="2.5" fill="#e6e9ef"><title>R118 to R122</title></rect>
+<rect x="567.5" y="706.75" width="9" height="4.5" fill="#ffffff" stroke="#0b0d12" stroke-width="0.8"><title>R118 to R122 needs light (secret branch)</title></rect>
+<circle cx="572" cy="709" r="1.4" fill="#0b0d12"/>
 <rect x="478.75" y="724.5" width="2.5" height="5" fill="#e6e9ef"><title>R119 to R118</title></rect>
 <rect x="383.75" y="724.5" width="2.5" height="5" fill="#e6e9ef"><title>R119 to R120</title></rect>
 <rect x="383.75" y="724.5" width="2.5" height="5" fill="#e6e9ef"><title>R120 to R119</title></rect>
@@ -650,6 +685,8 @@
 <rect x="1288.75" y="919.5" width="2.5" height="5" fill="#e6e9ef"><title>R130 to R129</title></rect>
 <rect x="1168.75" y="899.5" width="2.5" height="5" fill="#e6e9ef"><title>R131 to R128</title></rect>
 <rect x="1062.5" y="948.75" width="5" height="2.5" fill="#e6e9ef"><title>R131 to R132</title></rect>
+<rect x="1113" y="939" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.6"><title>trunk 4 door in R131, opens the line to R4</title></rect>
+<text x="1120" y="950" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">4</text>
 <rect x="1062.5" y="948.75" width="5" height="2.5" fill="#e6e9ef"><title>R132 to R131</title></rect>
 <rect x="1008.75" y="978.5" width="2.5" height="5" fill="#e6e9ef"><title>R132 to R133</title></rect>
 <rect x="1008.75" y="978.5" width="2.5" height="5" fill="#e6e9ef"><title>R133 to R132</title></rect>
@@ -660,30 +697,38 @@
 <rect x="888.75" y="1005.5" width="2.5" height="5" fill="#e6e9ef"><title>R135 to R133</title></rect>
 <rect x="1158.75" y="1006.5" width="2.5" height="5" fill="#e6e9ef"><title>R136 to R137</title></rect>
 <rect x="1158.75" y="1006.5" width="2.5" height="5" fill="#e6e9ef"><title>R137 to R136</title></rect>
-<rect x="1323.75" y="1097.5" width="2.5" height="5" fill="#e6e9ef"><title>R137 to R138</title></rect>
+<rect x="1318.75" y="1095.5" width="4.5" height="9" fill="#7fd1ff" stroke="#0b0d12" stroke-width="0.8"><title>R137 to R138 needs swim (secret branch)</title></rect>
+<circle cx="1321" cy="1100" r="1.4" fill="#0b0d12"/>
 <rect x="1164.5" y="1113.75" width="5" height="2.5" fill="#e6e9ef"><title>R137 to R139</title></rect>
 <rect x="1323.75" y="1097.5" width="2.5" height="5" fill="#e6e9ef"><title>R138 to R137</title></rect>
 <rect x="1164.5" y="1113.75" width="5" height="2.5" fill="#e6e9ef"><title>R139 to R137</title></rect>
-<rect x="1166.5" y="1208.75" width="5" height="2.5" fill="#e6e9ef"><title>R139 to R140</title></rect>
+<rect x="1164.5" y="1203.75" width="9" height="4.5" fill="#ff7a3d" stroke="#0b0d12" stroke-width="0.8"><title>R139 to R140 needs dive (secret branch)</title></rect>
+<circle cx="1169" cy="1206" r="1.4" fill="#0b0d12"/>
 <rect x="998.75" y="1185.5" width="2.5" height="5" fill="#e6e9ef"><title>R139 to R141</title></rect>
 <rect x="1056.5" y="1113.75" width="5" height="2.5" fill="#e6e9ef"><title>R139 to R142</title></rect>
 <rect x="1166.5" y="1208.75" width="5" height="2.5" fill="#e6e9ef"><title>R140 to R139</title></rect>
 <rect x="998.75" y="1185.5" width="2.5" height="5" fill="#e6e9ef"><title>R141 to R139</title></rect>
 <rect x="883.75" y="1289.5" width="2.5" height="5" fill="#e6e9ef"><title>R141 to R143</title></rect>
+<rect x="938" y="1294" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.6"><title>trunk 5 door in R141, opens the line to R4</title></rect>
+<text x="945" y="1305" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">5</text>
 <rect x="1056.5" y="1113.75" width="5" height="2.5" fill="#e6e9ef"><title>R142 to R139</title></rect>
 <rect x="883.75" y="1289.5" width="2.5" height="5" fill="#e6e9ef"><title>R143 to R141</title></rect>
-<rect x="768.75" y="1390.5" width="2.5" height="5" fill="#e6e9ef"><title>R143 to R144</title></rect>
+<rect x="771.75" y="1388.5" width="4.5" height="9" fill="#f7f06d" stroke="#0b0d12" stroke-width="0.8"><title>R143 to R144 needs longdash (secret branch)</title></rect>
+<circle cx="774" cy="1393" r="1.4" fill="#0b0d12"/>
 <rect x="768.75" y="1390.5" width="2.5" height="5" fill="#e6e9ef"><title>R144 to R143</title></rect>
-<rect x="649.5" y="1428.75" width="5" height="2.5" fill="#e6e9ef"><title>R144 to R145</title></rect>
+<rect x="647.5" y="1423.75" width="9" height="4.5" fill="#ff7a3d" stroke="#0b0d12" stroke-width="0.8"><title>R144 to R145 needs dive (secret branch)</title></rect>
+<circle cx="652" cy="1426" r="1.4" fill="#0b0d12"/>
 <rect x="649.5" y="1428.75" width="5" height="2.5" fill="#e6e9ef"><title>R145 to R144</title></rect>
 <rect x="638.75" y="1563.5" width="2.5" height="5" fill="#e6e9ef"><title>R145 to R146</title></rect>
 <rect x="798.75" y="1557.5" width="2.5" height="5" fill="#e6e9ef"><title>R145 to R148</title></rect>
 <rect x="638.75" y="1563.5" width="2.5" height="5" fill="#e6e9ef"><title>R146 to R145</title></rect>
 <rect x="638.75" y="1595.5" width="2.5" height="5" fill="#e6e9ef"><title>R146 to R147</title></rect>
-<rect x="438.75" y="1641.5" width="2.5" height="5" fill="#e6e9ef"><title>R146 to R149</title></rect>
+<rect x="441.75" y="1639.5" width="4.5" height="9" fill="#7fd1ff" stroke="#0b0d12" stroke-width="0.8"><title>R146 to R149 needs swim (secret branch)</title></rect>
+<circle cx="444" cy="1644" r="1.4" fill="#0b0d12"/>
 <rect x="638.75" y="1595.5" width="2.5" height="5" fill="#e6e9ef"><title>R147 to R146</title></rect>
 <rect x="798.75" y="1557.5" width="2.5" height="5" fill="#e6e9ef"><title>R148 to R145</title></rect>
-<rect x="983.75" y="1542.5" width="4.5" height="9" fill="#f7f06d" stroke="#0b0d12" stroke-width="0.8"><title>R148 to R151 needs longdash</title></rect>
+<rect x="983.75" y="1542.5" width="4.5" height="9" fill="#f7f06d" stroke="#0b0d12" stroke-width="0.8"><title>R148 to R151 needs longdash (secret branch)</title></rect>
+<circle cx="986" cy="1547" r="1.4" fill="#0b0d12"/>
 <rect x="438.75" y="1641.5" width="2.5" height="5" fill="#e6e9ef"><title>R149 to R146</title></rect>
 <rect x="438.75" y="1766.5" width="2.5" height="5" fill="#e6e9ef"><title>R149 to R150</title></rect>
 <rect x="238.75" y="1768.5" width="2.5" height="5" fill="#e6e9ef"><title>R149 to R152</title></rect>
@@ -691,6 +736,7 @@
 <rect x="988.75" y="1544.5" width="2.5" height="5" fill="#e6e9ef"><title>R151 to R148</title></rect>
 <rect x="238.75" y="1768.5" width="2.5" height="5" fill="#e6e9ef"><title>R152 to R149</title></rect>
 <rect x="1731" y="381" width="8" height="8" rx="1.5" fill="#36e0ff" stroke="#0b0d12" stroke-width="1"><title>dock (save point) in R0</title></rect>
+<rect x="1638.5" y="288.5" width="8" height="8" rx="1.5" fill="#36e0ff" stroke="#0b0d12" stroke-width="1"><title>dock (save point) in R4</title></rect>
 <rect x="1458.5" y="211" width="8" height="8" rx="1.5" fill="#36e0ff" stroke="#0b0d12" stroke-width="1"><title>dock (save point) in R8</title></rect>
 <rect x="1426" y="178.5" width="8" height="8" rx="1.5" fill="#36e0ff" stroke="#0b0d12" stroke-width="1"><title>dock (save point) in R10</title></rect>
 <rect x="1123.5" y="166" width="8" height="8" rx="1.5" fill="#36e0ff" stroke="#0b0d12" stroke-width="1"><title>dock (save point) in R25</title></rect>
@@ -728,7 +774,7 @@
 <rect x="716" y="1496" width="8" height="8" rx="1.5" fill="#36e0ff" stroke="#0b0d12" stroke-width="1"><title>dock (save point) in R145</title></rect>
 <text x="1735" y="409" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="#0b0d12" stroke-width="3" paint-order="stroke">START</text>
 <text x="2365" y="46" font-size="20" font-weight="700" fill="#ffffff">WORLD MAP</text>
-<text x="2365" y="73" font-size="12" font-weight="400" fill="#9aa3b2">seed 94 · 188 rooms · 24 docks</text>
+<text x="2365" y="73" font-size="12" font-weight="400" fill="#9aa3b2">seed 94 · 188 rooms · 25 docks</text>
 <text x="2365" y="100" font-size="12" font-weight="700" fill="#9aa3b2">BIOMES (tier · rooms)</text>
 <rect x="2365" y="108" width="14" height="12" fill="#8d99ae" fill-opacity="0.35" stroke="#8d99ae"/>
 <text x="2387" y="119" font-size="13" fill="#e6e9ef">The Intake</text><text x="2535" y="119" font-size="12" fill="#9aa3b2">tier 0 · 1</text>
@@ -758,28 +804,49 @@
 <text x="2387" y="359" font-size="13" fill="#e6e9ef">Proving Stack</text><text x="2535" y="359" font-size="12" fill="#9aa3b2">tier 4 · 9</text>
 <text x="2365" y="389" font-size="12" font-weight="700" fill="#9aa3b2">ABILITIES (diamond = where found)</text>
 <path d="M2372 397 L2379 404 L2372 411 L2365 404 Z" fill="#ffb000"/>
-<text x="2387" y="408" font-size="13" fill="#e6e9ef">Burst</text><text x="2535" y="408" font-size="12" fill="#9aa3b2">R28 · Trunkways</text>
-<path d="M2372 417 L2379 424 L2372 431 L2365 424 Z" fill="#00e0c6"/>
-<text x="2387" y="428" font-size="13" fill="#e6e9ef">Mag-Grip</text><text x="2535" y="428" font-size="12" fill="#9aa3b2">R45 · Fiberwood</text>
-<path d="M2372 437 L2379 444 L2372 451 L2365 444 Z" fill="#ffffff"/>
-<text x="2387" y="448" font-size="13" fill="#e6e9ef">Fibre Lantern</text><text x="2535" y="448" font-size="12" fill="#9aa3b2">R46 · Fiberwood</text>
-<path d="M2372 457 L2379 464 L2372 471 L2365 464 Z" fill="#ff6ad5"/>
-<text x="2387" y="468" font-size="13" fill="#e6e9ef">Thruster</text><text x="2535" y="468" font-size="12" fill="#9aa3b2">R109 · Chargeworks</text>
-<path d="M2372 477 L2379 484 L2372 491 L2365 484 Z" fill="#ff7a3d"/>
-<text x="2387" y="488" font-size="13" fill="#e6e9ef">Pile Driver</text><text x="2535" y="488" font-size="12" fill="#9aa3b2">R107 · Chargeworks</text>
-<path d="M2372 497 L2379 504 L2372 511 L2365 504 Z" fill="#f7f06d"/>
-<text x="2387" y="508" font-size="13" fill="#e6e9ef">Rail Shunt</text><text x="2535" y="508" font-size="12" fill="#9aa3b2">R85 · The Galleria</text>
-<path d="M2372 517 L2379 524 L2372 531 L2365 524 Z" fill="#b18cff"/>
-<text x="2387" y="528" font-size="13" fill="#e6e9ef">Phase Shift</text><text x="2535" y="528" font-size="12" fill="#9aa3b2">R121 · Blackout</text>
-<path d="M2372 537 L2379 544 L2372 551 L2365 544 Z" fill="#7fd1ff"/>
-<text x="2387" y="548" font-size="13" fill="#e6e9ef">Ceramic Coat</text><text x="2535" y="548" font-size="12" fill="#9aa3b2">R135 · Furnace Rim</text>
-<text x="2365" y="578" font-size="12" font-weight="700" fill="#9aa3b2">GATES</text>
-<rect x="2368" y="587" width="5" height="10" fill="#e6e9ef"/><text x="2387" y="597" font-size="13" fill="#e6e9ef">open gate</text>
-<rect x="2367" y="606" width="8" height="13" fill="#ffb000"/><text x="2387" y="617" font-size="13" fill="#e6e9ef">locked: colour = ability needed</text>
-<rect x="2367" y="626" width="8" height="13" fill="#9aa3b2"/><text x="2387" y="637" font-size="13" fill="#e6e9ef">one-way shortcut (opens from far side)</text>
-<circle cx="2371" cy="652" r="3.5" fill="#0b0d12" stroke="#e6e9ef"/><text x="2387" y="657" font-size="13" fill="#e6e9ef">door to a side room</text>
-<rect x="2366" y="666" width="10" height="10" rx="2" fill="#36e0ff"/><text x="2387" y="677" font-size="13" fill="#e6e9ef">dock (save point)</text>
-<rect x="2365" y="686" width="14" height="12" fill="#8d99ae" fill-opacity="0.1" stroke="#8d99ae"/><text x="2387" y="697" font-size="13" fill="#e6e9ef">dim fill = unlit room</text>
-<text x="2365" y="727" font-size="11" font-weight="400" fill="#9aa3b2">1 px = 1 tile · a screen is 29 x 17 tiles</text>
-<rect x="2365" y="739" width="29.2" height="16.6" fill="none" stroke="#9aa3b2"/>
+<text x="2387" y="408" font-size="13" fill="#e6e9ef">Burst</text><text x="2505" y="408" font-size="12" fill="#9aa3b2">R28 · Trunkways</text>
+<text x="2387" y="422" font-size="11" fill="#6d7686">6 gates · 154 rooms need it</text>
+<path d="M2372 431 L2379 438 L2372 445 L2365 438 Z" fill="#00e0c6"/>
+<text x="2387" y="442" font-size="13" fill="#e6e9ef">Mag-Grip</text><text x="2505" y="442" font-size="12" fill="#9aa3b2">R45 · Fiberwood</text>
+<text x="2387" y="456" font-size="11" fill="#6d7686">4 gates · 112 rooms need it</text>
+<path d="M2372 465 L2379 472 L2372 479 L2365 472 Z" fill="#ffffff"/>
+<text x="2387" y="476" font-size="13" fill="#e6e9ef">Fibre Lantern</text><text x="2505" y="476" font-size="12" fill="#9aa3b2">R46 · Fiberwood</text>
+<text x="2387" y="490" font-size="11" fill="#6d7686">3 gates · 7 rooms need it</text>
+<path d="M2372 499 L2379 506 L2372 513 L2365 506 Z" fill="#ff6ad5"/>
+<text x="2387" y="510" font-size="13" fill="#e6e9ef">Thruster</text><text x="2505" y="510" font-size="12" fill="#9aa3b2">R109 · Chargeworks</text>
+<text x="2387" y="524" font-size="11" fill="#6d7686">5 gates · 52 rooms need it</text>
+<path d="M2372 533 L2379 540 L2372 547 L2365 540 Z" fill="#ff7a3d"/>
+<text x="2387" y="544" font-size="13" fill="#e6e9ef">Pile Driver</text><text x="2505" y="544" font-size="12" fill="#9aa3b2">R107 · Chargeworks</text>
+<text x="2387" y="558" font-size="11" fill="#6d7686">4 gates · 11 rooms need it</text>
+<path d="M2372 567 L2379 574 L2372 581 L2365 574 Z" fill="#f7f06d"/>
+<text x="2387" y="578" font-size="13" fill="#e6e9ef">Rail Shunt</text><text x="2505" y="578" font-size="12" fill="#9aa3b2">R85 · The Galleria</text>
+<text x="2387" y="592" font-size="11" fill="#6d7686">4 gates · 11 rooms need it</text>
+<path d="M2372 601 L2379 608 L2372 615 L2365 608 Z" fill="#b18cff"/>
+<text x="2387" y="612" font-size="13" fill="#e6e9ef">Phase Shift</text><text x="2505" y="612" font-size="12" fill="#9aa3b2">R121 · Blackout</text>
+<text x="2387" y="626" font-size="11" fill="#6d7686">3 gates · 21 rooms need it</text>
+<path d="M2372 635 L2379 642 L2372 649 L2365 642 Z" fill="#7fd1ff"/>
+<text x="2387" y="646" font-size="13" fill="#e6e9ef">Ceramic Coat</text><text x="2505" y="646" font-size="12" fill="#9aa3b2">R135 · Furnace Rim</text>
+<text x="2387" y="660" font-size="11" fill="#6d7686">6 gates · 10 rooms need it</text>
+<text x="2365" y="690" font-size="12" font-weight="700" fill="#9aa3b2">TRUNK LINES (from R4)</text>
+<rect x="2365" y="697" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.4"/><text x="2372" y="708" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">1</text>
+<text x="2387" y="709" font-size="13" fill="#e6e9ef">Saltworks</text><text x="2505" y="709" font-size="12" fill="#9aa3b2">station R53</text>
+<rect x="2365" y="717" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.4"/><text x="2372" y="728" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">2</text>
+<text x="2387" y="729" font-size="13" fill="#e6e9ef">Coldsink</text><text x="2505" y="729" font-size="12" fill="#9aa3b2">station R93</text>
+<rect x="2365" y="737" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.4"/><text x="2372" y="748" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">3</text>
+<text x="2387" y="749" font-size="13" fill="#e6e9ef">Chargeworks</text><text x="2505" y="749" font-size="12" fill="#9aa3b2">station R105</text>
+<rect x="2365" y="757" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.4"/><text x="2372" y="768" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">4</text>
+<text x="2387" y="769" font-size="13" fill="#e6e9ef">Furnace Rim</text><text x="2505" y="769" font-size="12" fill="#9aa3b2">station R131</text>
+<rect x="2365" y="777" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.4"/><text x="2372" y="788" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">5</text>
+<text x="2387" y="789" font-size="13" fill="#e6e9ef">Null Core</text><text x="2505" y="789" font-size="12" fill="#9aa3b2">station R141</text>
+<text x="2365" y="809" font-size="11" fill="#6d7686">a line opens from its station, then runs both ways</text>
+<text x="2365" y="835" font-size="12" font-weight="700" fill="#9aa3b2">GATES</text>
+<rect x="2368" y="844" width="5" height="10" fill="#e6e9ef"/><text x="2387" y="854" font-size="13" fill="#e6e9ef">open gate</text>
+<rect x="2367" y="863" width="8" height="13" fill="#ffb000"/><text x="2387" y="874" font-size="13" fill="#e6e9ef">locked: colour = ability needed</text>
+<rect x="2367" y="883" width="8" height="13" fill="#ff7a3d"/><circle cx="2371" cy="889.5" r="1.8" fill="#0b0d12"/><text x="2387" y="894" font-size="13" fill="#e6e9ef">dot = secret branch, not a biome gate</text>
+<rect x="2367" y="903" width="8" height="13" fill="#9aa3b2"/><text x="2387" y="914" font-size="13" fill="#e6e9ef">one-way shortcut (opens from far side)</text>
+<circle cx="2371" cy="929" r="3.5" fill="#0b0d12" stroke="#e6e9ef"/><text x="2387" y="934" font-size="13" fill="#e6e9ef">door to a side room</text>
+<rect x="2366" y="943" width="10" height="10" rx="2" fill="#36e0ff"/><text x="2387" y="954" font-size="13" fill="#e6e9ef">dock (save point)</text>
+<rect x="2365" y="963" width="14" height="12" fill="#8d99ae" fill-opacity="0.1" stroke="#8d99ae"/><text x="2387" y="974" font-size="13" fill="#e6e9ef">dim fill = unlit room</text>
+<text x="2365" y="1004" font-size="11" font-weight="400" fill="#9aa3b2">1 px = 1 tile · a screen is 29 x 17 tiles</text>
+<rect x="2365" y="1016" width="29.2" height="16.6" fill="none" stroke="#9aa3b2"/>
 </svg>

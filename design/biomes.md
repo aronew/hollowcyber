@@ -43,13 +43,56 @@ The room counts are for a 150-room world; 35 small side rooms behind doors (shop
 | Mag-Grip | wall | cling to and kick off steel walls | shaft 4 wide and 8 or more tall with no ledges | Fiberwood, R45 |
 | Thruster | doublejump | second jump in the air | shaft whose walls cannot be gripped, rise 6 to 10 | Chargeworks, R109 |
 | Phase Shift | shadowdash | dash that passes through firewall barriers | firewall barrier across a passage | Blackout, R121 |
-| Fibre Lantern | light | lights unlit rooms | none; unlit rooms are passable but blind | Fiberwood, R46 |
+| Fibre Lantern | light | lights unlit rooms | the way into an unlit branch; nothing bars it, the rooms behind are blind without it | Fiberwood, R46 |
 | Pile Driver | dive | downward slam | floor grates | Chargeworks, R107 |
 | Rail Shunt | longdash | charged dash with no distance limit | pit 15 tiles wide | The Galleria, R85 |
 | Ceramic Coat | swim | survive coolant and electrolyte | pool 14 wide under a low ceiling | Furnace Rim, R135 |
 
 The first four are the ladder: each opens a tier. The last four are side abilities that open secrets and shortcuts.
 Mag-Grip only holds on steel, which gives the game its reason for walls that cannot be climbed: glass, ceramic and salt.
+
+## Secret branches
+
+Dead-end branches locked by an ability found later or somewhere else, so each biome gives a reason to come back.
+The list is `secrets` in `design/overlay.json` (18 gates) plus two the generator made. No side ability stands on the
+way to any other ability, so none of them can block the ladder.
+
+| Biome | Locked branch | Needs |
+|---|---|---|
+| Trunkways | R19, a health shard under the western junction | Pile Driver |
+| Fiberwood | R37 | Rail Shunt |
+| Fiberwood | R40, R41 and a stash | Phase Shift |
+| Saltworks | R59, a chest under the big sump hall | Pile Driver |
+| Saltworks | R51 and its two shops, up a shaft | Mag-Grip |
+| Saltworks | R56, a health shard past an electrolyte pool | Ceramic Coat |
+| The Galleria | R71, a charm | Rail Shunt |
+| The Galleria | R77, a charm | Phase Shift |
+| The Galleria | R81 | Ceramic Coat |
+| Coldsink | R92, R94 and their side room, past a coolant pool | Ceramic Coat |
+| Coldsink | R91 and its dock; R95 and its map seller | Fibre Lantern |
+| Blackout | R122 to R124, a chest at the end | Fibre Lantern |
+| Blackout | R114 | Ceramic Coat |
+| Null Core | R138 | Ceramic Coat |
+| Null Core | R140 | Pile Driver |
+| Proving Stack | the whole stack, from its only entrance | Rail Shunt |
+| Proving Stack | everything below the first room | Pile Driver |
+| Proving Stack | the last three rooms; R151 | Ceramic Coat; Rail Shunt |
+
+## Trunk lines
+
+The hub borders three biomes. Five transit lines join it to five more: each runs from the concourse (R4, the long
+hall between Relay Town and the hub's first junction, with a dock) to one station.
+
+| Line | To | Station |
+|---|---|---|
+| 1 | Saltworks | R53, between the dock room and the upper works |
+| 2 | Coldsink | R93, at the gate to Blackout |
+| 3 | Chargeworks | R105, the dock three rooms before Thruster |
+| 4 | Furnace Rim | R131, mid-biome |
+| 5 | Null Core | R141, next to the room that leads into the Proving Stack |
+
+A line's concourse door stays sealed until the line is opened from its station. After that it runs both ways. The
+ticker in R12 ("TRUNK 4 SEALED") is this.
 
 ## Words
 
@@ -75,7 +118,7 @@ and the people who send the hero down.
 
 **Trunkways.** Elevated transit decks, cable trunks and service crawlways hung around and under the town, open to the rain. Small rooms, many doors, few enemies.
 Hazard: bare bus bars. Enemies: maintenance units that ignore the hero until disturbed (walkers, crawlers).
-Burst is at its far end.
+Burst is at its far end. Its first hall is the trunk concourse: five sealed platform doors, passed on the way in.
 
 ### Tier 1: needs Burst
 
@@ -115,7 +158,8 @@ Hazards: slag, falling debris, and floor grates to break with the Pile Driver (0
 The quiet before the end.
 
 **Proving Stack.** A sealed test range under the core. The gauntlet: rooms six screens wide and eight tall, almost no
-enemies, all saws, crushers and laser grids. Needs every ability.
+enemies, all saws, crushers and laser grids. Needs every ability: the Rail Shunt to get in, the Pile Driver to go
+below the first room, the Ceramic Coat for the last three.
 
 ## Look
 

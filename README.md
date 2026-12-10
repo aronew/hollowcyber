@@ -1,15 +1,18 @@
 # hollowcyber
 
-A 2D interconnected metroidvania in a cyber setting. This repository so far holds the world design and a one-room
-look test:
+A 2D interconnected metroidvania in a cyber setting. This repository so far holds the world design, a blockout tile
+grid for every room, and a one-room look test:
 
 | Path | What it is |
 |---|---|
 | `design/biomes.md` | the biome plan: 12 biomes and an intro room in 5 ability tiers, and the look of each |
 | `design/biomes.json` | the same plan as data, plus the chosen world seed |
+| `design/overlay.json` | hand-made changes laid over the generated world: trunk lines, secret locks, hand-finished and pinned rooms |
 | `world/world.json` | the generated world: 188 rooms, their gates, locks, docks and abilities |
 | `world/map.svg` | the world map, drawn from `world.json` |
-| `world/rooms/R12.json` | the tile grid of the one room built so far |
+| `world/rooms/` | the tile grid of every room, one file each, proven by the kit's movement search |
+| `world/rooms-report.json` | seed, tries, lock geometry and proof result for every room |
+| `docs/world-rooms.png` | the map with every room's grid drawn in, 1 pixel per tile |
 | `src/` | the look test: room R12 running in Phaser 4, with a placeholder hero |
 | `art/rooms/R12/` | the room's paint guides, the paintings made over them and the prompts used |
 | `public/paint/R12/` | the paintings cut into game layers (written by `tools/paint/apply.py`) |
@@ -78,9 +81,66 @@ P and B keys write, and it wins over `?px=` and `?biome=`.
 
 The paint tools need Python 3 with Pillow and numpy, and `export-guides.cjs` needs Playwright.
 
+## The world
+
+![Every room's grid](docs/world-rooms.png)
+
+188 rooms in 13 biomes and five ability tiers. Against the numbers the kit measured from a shipped game:
+
+| | This world | Measured |
+|---|---|---|
+| dead-end rooms | 32% | 31% |
+| loops per room | 0.160 | 0.165 |
+| rooms within 3 transitions of a dock | 97%, furthest 4 | 90%, never more than 5 |
+| biomes the hub links to | 8 | 6 or more |
+| rooms whose grid passes the movement proof | 188 of 188 (see Room grids) | 96% in the kit's sample run |
+
+Two things in the world are hand-made, in `design/overlay.json`, because the generator does not produce them:
+
+- **Trunk lines.** The generator only joins rooms that touch, and the hub touches three biomes. Five transit lines
+  run from a concourse in the hub (R4, between Relay Town and the first junction) to stations in Saltworks, Coldsink,
+  Chargeworks, Furnace Rim and Null Core. Each is a pair of doors. A concourse door is sealed until its line is
+  opened from the station, the way the kit's one-way shortcuts work, so a line never lets the player skip ahead.
+- **Secret branches.** 18 dead-end branches are locked by an ability found later or somewhere else, so every
+  ability opens rooms and early biomes give a reason to come back. With the two the generator made there are 20,
+  one to three in eight of the thirteen biomes. The Intake and Relay Town are the start, and Driftyard, Chargeworks
+  and Furnace Rim have no free dead end to lock.
+
+| Ability | Gates it opens | Rooms that cannot be reached without it |
+|---|---|---|
+| Burst | 6 | 154 |
+| Mag-Grip | 4 | 112 |
+| Thruster | 5 | 52 |
+| Phase Shift | 3 | 21 |
+| Fibre Lantern | 3 | 7 |
+| Pile Driver | 4 | 11 |
+| Rail Shunt | 4 | 11 |
+| Ceramic Coat | 6 | 10 |
+
+### Room grids
+
+Every room is cut by the kit's room builder and proven by its movement search: each pair of open gates must connect
+with the abilities the room's tier is reached with, and each locked gate must need its ability. The grids are
+blockouts: the collision the game runs on and the shapes a room's look is built over.
+
+- A room takes its seeds from its own number, so rebuilding one room never changes another. A room the first 40
+  seeds do not solve gets more rounds: R9, R22 and R78 needed a second.
+- The proof is run with the roof closed. The kit's search treats everything above a room as open air, so once the
+  hero can leave through one top gate the search can walk along the roof to any other top gate; in the game a top
+  gate leads to the next room. `gen-rooms.js` proves a copy of the room with spikes laid over the roof, and only
+  that result counts. It changes one verdict: R87, where the open-roof search walks from an open top gate to a
+  locked one, passes.
+- A room the builder cannot cut is hand-finished: `design/overlay.json` names one seed and a short list of
+  rectangles to re-cut, and the result is proven like any other. R40 is the only one.
+- A pinned room is never rebuilt. R12 is pinned, because the look test's paintings are fitted to its grid.
+- Lock geometry is the kit's: a spike pit for Burst, a grip shaft for Mag-Grip, a firewall barrier for Phase Shift,
+  a grate for the Pile Driver, a pool for the Ceramic Coat. Where a gate's position leaves no room for the real
+  thing the kit stands a plain barrier in (`"lockAs": "key"` on the gate): 11 gates, which are four of the six Burst gates, two of the four Mag-Grip gates and all five Thruster gates. Those gates need a hand-made
+  lock before the game ships. A light lock and a sealed trunk door have no geometry at all.
+
 ## Rebuilding the world
 
-The world is generated by the world script of the interconnected-metroidvania-kit skill, which is not part of this
+The world and the rooms are generated by the interconnected-metroidvania-kit skill, which is not part of this
 repository. The tools look for it under `~/.claude/plugins`; set `METROIDVANIA_KIT` to the skill folder to point
 somewhere else. Node 18 or later, no other dependencies.
 
@@ -93,14 +153,38 @@ node tools/progression.js world/world.json
 ```
 
 ```bash
+node tools/gen-rooms.js --stale
+```
+
+```bash
 node tools/map-svg.js
 ```
 
-- `gen-world.js` rebuilds `world/world.json` from the plan and the saved seed. `--search 2000` tries seeds 1 to 2000,
-  lists the best, and writes the top one; `--seed N` builds one seed and reports any check it fails.
+```bash
+node tools/map-rooms.js
+```
+
+- `gen-world.js` rebuilds `world/world.json` from the plan and the saved seed, then lays `design/overlay.json` over
+  it and reports any overlay entry it has to refuse (a lock on a gate that can be walked round, a door too close to
+  another, a change to a pinned room). `--search 2000` tries seeds 1 to 2000, lists the best, and writes the top
+  one; `--seed N` builds one seed and reports any check it fails. The overlay names rooms, so it applies to its
+  own seed only.
 - `progression.js` plays the world through: it starts with no abilities, crosses every gate the current abilities
-  allow, and reports what each new ability opens. It fails if a room can never be reached.
-- `map-svg.js` redraws the map.
+  allow, and reports what each new ability opens and how many rooms need it. It fails if a room can never be reached.
+- `gen-rooms.js` builds room grids into `world/rooms/`. With no switch it builds rooms that have no file; `--stale`
+  also rebuilds rooms whose size, gates or locks changed in the world; `--all` rebuilds everything but pinned rooms
+  (about three minutes on four cores); `--only R9,R53` rebuilds the rooms named; `--check` builds nothing and lists
+  missing, stale and failed rooms.
+- `map-svg.js` redraws the map, and `map-rooms.js` the picture of every room's grid.
+
+To compare the rooms with the kit's measured numbers (sizes, floor runs, rises, gaps, platforms, gate sides), run the
+kit's own `scripts/check.js` on the `world` folder. Room sizes, gate sides, floor steps and gaps sit near the measured
+columns. Rooms come out more solid (median 0.64 against 0.54) with shorter halls (9 tiles against 13) and more
+floating platforms in the busiest rooms, which the kit lists as limits of its builder. Enemies per screen reads low
+there because the 35 side rooms are counted and are kept empty.
 
 In `world.json`, `biome` on a room is the kit's name for the biome role (the kit's room builder needs it) and `zone`
-is this game's biome id.
+is this game's biome id. A gate with `secret` is a lock on a dead-end branch, not a biome gate; a gate with `trunk`
+is a trunk-line door. In a room file, `grid` is the tile rows from the top down (`#` rock, `.` open, `p` platform,
+`^` spikes, `~` pool, `T` barrier, `S` firewall, `D` grate, `B` breakable, `N` rock that cannot be gripped, `C`
+collapsing floor), and positions elsewhere count tiles from the bottom left.

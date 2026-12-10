@@ -9,10 +9,12 @@
 //   - the four side abilities (light, dive, long dash, swim) placed at dead ends of their home biomes,
 //     because the kit places only the four ladder abilities;
 //   - a playthrough check (tools/progression.js): every room reachable, every lock has its ability;
-//   - a seed search scored against the kit's measured targets.
+//   - a seed search scored against the kit's measured targets;
+//   - the hand-made overlay in design/overlay.json, for the seed it was made for: trunk lines from the hub to
+//     biomes it does not border, and dead-end branches locked by an ability found later or elsewhere.
 const fs = require('fs'), path = require('path');
 const kit = require('./kit.js');
-const { simulate, benchHops } = require('./progression.js');
+const { simulate, benchHops, needs } = require('./progression.js');
 const { generate, LADDER } = kit.world();
 const BIOMES = kit.data('biomes.json'), WORLD = kit.data('world.json');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -55,10 +57,95 @@ function placeSideAbilities(world) {
   return { problems, away };
 }
 
+// ---- the overlay
+const overlayFile = path.join(__dirname, '..', 'design', 'overlay.json');
+const overlay = fs.existsSync(overlayFile) ? JSON.parse(fs.readFileSync(overlayFile, 'utf8')) : null;
+// the gate sides on which the kit's room builder can cut each lock: a dive floor over a bottom gate, pits and pools
+// in a side gate's apron, climb shafts under a top gate. Light and shadow-dash barriers fit any side.
+const LOCK_SIDES = { dive: 'B', dash: 'LR', longdash: 'LR', swim: 'LR', wall: 'T', doublejump: 'T' };
+const DOOR_GAP = 6; // tiles between two doors, and between a door and the room's side walls
+
+function applyOverlay(world) {
+  const problems = [], byId = new Map(world.rooms.map(r => [r.id, r]));
+  const pinned = new Set((overlay.pinned && overlay.pinned.rooms) || []);
+  const room = (id, what) => { const r = byId.get(id); if (!r) problems.push(`${what}: no room ${id}`); return r; };
+  let gid = 1 + Math.max(...world.rooms.flatMap(r => r.gates.map(g => +String(g.id).slice(1))));
+  // trunk lines: a pair of doors between the terminus and a station
+  const T = overlay.trunk, lines = [];
+  if (T && T.lines.length) {
+    const hub = room(T.terminus, 'trunk terminus');
+    const doorOk = (r, pos, what) => {
+      if (r.interior || pinned.has(r.id) || r.ability) return problems.push(`${what}: ${r.id} is a side room, pinned or an ability room`) && false;
+      if (pos < DOOR_GAP || pos > r.w - DOOR_GAP - 2) return problems.push(`${what}: door at ${pos} is too close to the side of ${r.id} (${r.w} wide)`) && false;
+      const near = r.gates.find(g => (g.side === 'D' && Math.abs(g.pos - pos) < DOOR_GAP) || (g.side === 'B' && pos > g.pos - DOOR_GAP && pos < g.pos + 4 + DOOR_GAP));
+      if (near) return problems.push(`${what}: door at ${pos} in ${r.id} is too close to gate ${near.id} (${near.side}@${near.pos})`) && false;
+      return true; };
+    for (const line of hub ? T.lines : []) {
+      const st = room(line.station, `trunk ${line.n}`); if (!st) continue;
+      if (st.zone === hub.zone || lines.some(l => l.zone === st.zone)) { problems.push(`trunk ${line.n}: ${st.zone} already has a line`); continue; }
+      if (!doorOk(hub, line.door, `trunk ${line.n}`) || !doorOk(st, line.stationDoor, `trunk ${line.n}`)) continue;
+      const gA = { id: 'g' + gid++, side: 'D', pos: line.door, to: st.id, trunk: line.n, lock: 'lever' };
+      const gB = { id: 'g' + gid++, side: 'D', pos: line.stationDoor, to: hub.id, trunk: line.n, oneWayOpen: true };
+      gA.entry = gB.id; gB.entry = gA.id; hub.gates.push(gA); st.gates.push(gB);
+      const e = { a: hub.id, b: st.id, kind: 'trunk', gateA: gA.id, gateB: gB.id }; hub.links.push(e); st.links.push(e);
+      hub.terminus = true; st.station = line.n; world.stats.loops++; lines.push({ n: line.n, station: st.id, zone: st.zone });
+    }
+    if (lines.length && T.dock && !hub.bench) { hub.bench = true; world.stats.benches++; }
+  }
+  // secrets: the rooms behind a gate, or null when there is another way round (a lock there could be walked past)
+  const behind = (a, g) => { const seen = new Set([g.to]), q = [g.to];
+    while (q.length) { const x = q.pop(); for (const h of byId.get(x).gates) { if (h.id === g.entry) continue; if (h.to === a) return null; if (!seen.has(h.to)) { seen.add(h.to); q.push(h.to); } } }
+    return [...seen].map(id => byId.get(id)); };
+  for (const s of (overlay.secrets && overlay.secrets.gates) || []) {
+    const A = room(s.from, 'secret'), tag = `secret ${s.from}>${s.to} (${s.lock})`; if (!A) continue;
+    const g = A.gates.find(g => g.to === s.to && g.side !== 'D');
+    if (!g) { problems.push(`${tag}: no gate`); continue; }
+    if (!plan.abilities[s.lock]) { problems.push(`${tag}: unknown ability`); continue; }
+    if (g.lock || g.lockFar) { problems.push(`${tag}: gate already locked by ${g.lock || g.lockFar}`); continue; }
+    if (pinned.has(A.id)) { problems.push(`${tag}: ${A.id} is pinned`); continue; }
+    if (LOCK_SIDES[s.lock] && !LOCK_SIDES[s.lock].includes(g.side)) { problems.push(`${tag}: a ${s.lock} lock cannot be cut on a ${g.side} gate`); continue; }
+    if (s.lock === 'swim' && g.pos < 4) { problems.push(`${tag}: gate floor at ${g.pos} is too low for a pool`); continue; }
+    const rooms = behind(A.id, g);
+    if (!rooms) { problems.push(`${tag}: not a dead-end branch`); continue; }
+    const bad = rooms.find(r => r.id === world.start || r.station || r.terminus || r.ability === s.lock || (s.lock === 'light' && pinned.has(r.id)));
+    if (bad) { problems.push(`${tag}: ${bad.id} must not sit behind this lock`); continue; }
+    g.lock = s.lock; if (s.lock === 'light') for (const r of rooms) if (!r.interior) r.dark = true;
+  }
+  // the kit's stats, recounted
+  const st = world.stats; st.degreeHist = {}; for (const r of world.rooms) st.degreeHist[r.links.length] = (st.degreeHist[r.links.length] || 0) + 1;
+  st.gates = world.rooms.reduce((a, r) => a + r.gates.length, 0); st.sides = world.rooms.flatMap(r => r.gates).reduce((h, g) => (h[g.side] = (h[g.side] || 0) + 1, h), {});
+  st.hopsToBench = benchHops(world).hist;
+  world.trunk = { terminus: T ? T.terminus : null, lines }; world.pinned = [...pinned];
+  return problems;
+}
+
+// A secret is an ability lock with no barrier on its far side: the kit's own later-ability gates and the overlay's.
+function markSecrets(world) {
+  const gates = new Map(world.rooms.flatMap(r => r.gates.map(g => [g.id, g]))), byZone = {};
+  for (const r of world.rooms) for (const g of r.gates) if (g.lock && g.lock !== 'lever' && !gates.get(g.entry).lockFar) { g.secret = true; byZone[r.zone] = (byZone[r.zone] || 0) + 1; }
+  return byZone;
+}
+
+// A pinned room's grid is already built, so its gates in the world must still be the gates in its file.
+function pinnedProblems(world) {
+  const out = [];
+  for (const id of world.pinned || []) {
+    const f = path.join(__dirname, '..', 'world', 'rooms', id + '.json'); if (!fs.existsSync(f)) continue;
+    const sig = gs => gs.map(g => `${g.id}:${g.side}@${g.pos}>${g.to}${g.lock ? '!' + g.lock : ''}`).sort().join(' ');
+    const built = sig(JSON.parse(fs.readFileSync(f, 'utf8')).gates), now = sig(world.rooms.find(r => r.id === id).gates);
+    if (built !== now) out.push(`pinned room ${id}: its file has gates [${built}], the world has [${now}]`);
+  }
+  return out;
+}
+
 function build(seed) {
   const world = generate({ rooms: plan.rooms, seed, tiers });
   for (const r of world.rooms) r.zone = zoneOf[r.biome].id;
   const { problems, away } = placeSideAbilities(world);
+  const overlaid = !!overlay && overlay.seed === seed;
+  if (overlaid) problems.push(...applyOverlay(world), ...pinnedProblems(world));
+  const secrets = markSecrets(world), need = needs(world);
+  if (overlaid) for (const [a, v] of Object.entries(need)) if (!v.rooms.length) problems.push(`no room needs ${a}`);
   const sim = simulate(world), bench = benchHops(world), n = world.rooms.length;
   if (!sim.ok) problems.push(`unreached ${sim.unreached.length} rooms; locks with no ability: ${sim.missing.join(',') || '-'}`);
   const ladderOrder = sim.order.filter(a => plan.abilities[a].kind === 'ladder');
@@ -84,7 +171,7 @@ function build(seed) {
   const score = 4 * Math.abs(deadEnd - WORLD.deadEndShare) / WORLD.deadEndShare + 2 * Math.abs(loops - WORLD.loopsPerRoom) / WORLD.loopsPerRoom
     + 2 * countErr + 0.15 * Math.max(0, 6 - hubTouches.size) + 0.25 * lonely + 0.5 * away.length + (1 - townHigh) + coreLow + Math.abs(hubX - 0.5);
   const touchCount = Object.fromEntries(flat.map(b => [zoneOf[b].id, touches[b] ? touches[b].size : 0]));
-  return { world, sim, bench, problems, score, measures: { deadEnd, loops, hubTouches: hubTouches.size, townHigh, coreLow, countErr, have, lonely, hubX, touchCount } };
+  return { world, sim, bench, problems, score, overlaid, secrets, need, measures: { deadEnd, loops, hubTouches: hubTouches.size, townHigh, coreLow, countErr, have, lonely, hubX, touchCount } };
 }
 
 let best = null, passed = 0, tried = 0; const failed = {}, ranked = [];
@@ -104,11 +191,13 @@ const { world, sim, bench, measures } = best, n = world.rooms.length;
 if (best.problems.length) { console.log('PROBLEMS with this seed:\n  ' + best.problems.join('\n  ')); process.exitCode = 1; }
 world.plan = { rooms: plan.rooms, score: +best.score.toFixed(3) };
 world.biomes = flat.map(a => { const z = zoneOf[a]; return { id: z.id, name: z.name, archetype: a, tier: z.tier, role: z.role, color: z.color, rooms: measures.have[a] || 0, target: target[a] }; });
-world.abilities = Object.fromEntries(Object.entries(plan.abilities).map(([k, a]) => [k, { name: a.name, kind: a.kind, does: a.does, at: world.abilityAt[k] || null, zone: (world.rooms.find(r => r.id === world.abilityAt[k]) || {}).zone || null }]));
+world.abilities = Object.fromEntries(Object.entries(plan.abilities).map(([k, a]) => [k, { name: a.name, kind: a.kind, does: a.does, at: world.abilityAt[k] || null, zone: (world.rooms.find(r => r.id === world.abilityAt[k]) || {}).zone || null,
+  gates: best.need[k] ? best.need[k].gates : 0, neededBy: best.need[k] ? best.need[k].rooms.length : 0 }]));
 world.stats.deadEndShare = +measures.deadEnd.toFixed(3); world.stats.loopsPerRoom = +measures.loops.toFixed(3);
 world.stats.hubTouchesBiomes = measures.hubTouches; world.stats.biomeTouches = measures.touchCount;
 world.stats.benchWithin3 = +bench.within3.toFixed(3); world.stats.benchFurthest = bench.max;
 world.stats.progression = sim.stages.map(s => ({ ability: s.ability, at: s.at || world.start, newRooms: s.rooms.length }));
+world.stats.secretGates = best.secrets;
 const out = arg('out', path.join(__dirname, '..', 'world', 'world.json'));
 fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(world, null, 1));
 
@@ -119,5 +208,7 @@ console.log(`dead ends ${(100 * measures.deadEnd).toFixed(0)}% (measured ${100 *
 console.log(`benches: ${(100 * bench.within3).toFixed(0)}% of rooms within 3 transitions, furthest ${bench.max}`);
 console.log(`hub touches ${measures.hubTouches} biomes; biomes touching fewer than 2 others: ${measures.lonely}; town height rank ${measures.townHigh.toFixed(2)}, core height rank ${measures.coreLow.toFixed(2)}, hub left-right ${measures.hubX.toFixed(2)}`);
 for (const b of world.biomes) console.log(`  tier ${b.tier}  ${b.name.padEnd(14)} ${String(b.rooms).padStart(3)} rooms (target ${b.target})`);
-for (const s of world.stats.progression) console.log(`  ${(s.ability ? '+ ' + plan.abilities[s.ability].name : 'start').padEnd(16)} @${s.at.padEnd(5)} opens ${String(s.newRooms).padStart(3)} rooms (${(100 * s.newRooms / n).toFixed(0)}%)`);
+for (const s of world.stats.progression) console.log(`  ${(s.ability ? '+ ' + plan.abilities[s.ability].name : 'start').padEnd(16)} @${s.at.padEnd(5)} opens ${String(s.newRooms).padStart(3)} rooms (${(100 * s.newRooms / n).toFixed(0)}%)` + (s.ability ? `, ${world.abilities[s.ability].gates} gates, ${world.abilities[s.ability].neededBy} rooms need it` : ''));
+if (best.overlaid) console.log(`overlay: ${world.trunk.lines.length} trunk lines from ${world.trunk.terminus} to ${world.trunk.lines.map(l => l.zone).join(', ')}; secret gates by biome ${JSON.stringify(best.secrets)}`);
+else if (overlay) console.log(`overlay not applied: it was made for seed ${overlay.seed}`);
 console.log('wrote', path.relative(process.cwd(), out));
