@@ -1,28 +1,30 @@
 # R12 paintings: what was asked for
 
-Every painting in `paint/` was made by handing an image model the matching flat-colour guide from `guides/upload/`
-as the first reference image and, for all but the key art, a finished painting as the second (style) reference.
-Made with Higgsfield, model `gpt_image_2_6` (GPT Image 2.6), quality high. Ten paintings, 3.25 credits each at the
-4k size tier and 2 credits each for the two 16:9 2k pieces (key art and prop sheet). The near layer was painted
-twice (rooftops first, then the street wall kept here), so eleven generations in all.
+The paintings in `paint/` come from two rounds.
+
+- `keyart` and `terrain_0` to `terrain_3` were painted by hand-off with GPT-6.2 Sol, from the full-scene sheets in
+  `guides/upload/` (see "Painting by hand-off"). They set the look every other piece should match.
+- `far`, `mid`, `near`, `props` and `fg` are older: made with Higgsfield, model `gpt_image_2_6` (GPT Image 2.6),
+  quality high, by handing the model the matching flat-colour guide as the first reference image and a finished
+  painting as the second (style) reference. That round was ten paintings, 3.25 credits each at the 4k size tier and 2
+  credits each for the two 16:9 2k pieces (key art and prop sheet); the near layer was painted twice (rooftops first,
+  then the street wall kept here), so eleven generations in all. Its key art and terrain have since been replaced.
+  These five are still to be repainted in the new look.
 
 To repaint a piece: regenerate its guide (`tools/paint/export-guides.cjs`, then `tools/paint/compose.py`), send the
 guide and the prompt below, save the result as `paint/<piece>.png` (or `.webp`) and run `tools/paint/apply.py`.
 
-Since those paintings were made, two things changed, and the paintings in `paint/` are older than both:
-
-- The hall's deck was raised (its underside was at y = 11 and 13, and is now at y = 19 and 21). The old terrain
-  paintings are still used, cut to the new shape, until new ones replace them.
-- The terrain sheets are now whole scenes. Each `terrain_<n>.png` used to be the bare structure on flat navy, which
-  gave an image model nothing to build depth from. It is now the full scene seen through that window: city, street
-  wall, signs, props and structure together, like the key frame. `apply.py` still cuts only the structure out of the
-  painting, along the collision grid, so everything else in a terrain painting is there for light and depth and is
-  thrown away. The terrain prompts below are written for these sheets and have not been run yet.
+The terrain sheets are whole scenes. Each `terrain_<n>.png` used to be the bare structure on flat navy, which gave an
+image model nothing to build depth from. It is now the full scene seen through that window: city, street wall, signs,
+props and structure together, like the key frame. `apply.py` cuts only the structure out of the painting, along the
+collision grid, so everything else in a terrain painting is there for light and depth and is thrown away. The
+terrain prompts below were written for these sheets. The prompts actually used for the terrain paintings in `paint/`
+are not recorded here.
 
 ## Painting by hand-off
 
-The paintings can also be made outside this repository, from the same sheets. The key frame was repainted that way
-with GPT-6.2 Sol, and that frame is the look every other piece should match.
+The paintings can also be made outside this repository, from the same sheets. The key frame and the four terrain
+scenes were painted that way with GPT-6.2 Sol, and the key frame is the look every other piece should match.
 
 1. Paint `guides/upload/keyart.png` first: one screen of the room with every layer in place.
 2. Paint `far`, `mid`, `near`, `terrain_0` to `terrain_3`, `props` and `fg` from their sheets with the prompts below,
