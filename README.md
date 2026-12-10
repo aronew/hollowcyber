@@ -46,6 +46,9 @@ colour and weather through the biomes, P swaps between the pixel look and the sm
 | `?tile=<16-64>` | pixels per tile in the render buffer |
 | `?guide=1` | flat clay colours with no weather or light: the picture a painter works over |
 
+The look and the biome can also follow `#`, as in `#painted`, `#galleria` or `#painted-galleria`; that is what the
+P and B keys write, and it wins over `?px=` and `?biome=`.
+
 ### How a room gets its look
 
 ![Shapes, paintings, pixel look](docs/look-stages.jpg)

@@ -1,5 +1,10 @@
 // Shared numbers. World units are tiles with y up (the kit's convention); pixels only appear at draw time.
 const q = new URLSearchParams(location.search);
+// The look and the biome can also ride after '#', where a hosted copy of the page still sees them:
+// "#painted", "#galleria" or "#painted-galleria". What the '#' part names wins over ?px= and ?biome=.
+const hash = decodeURIComponent(location.hash.slice(1));
+const hashPainted = /^painted(-|$)/.test(hash);
+const hashBiome = hash.replace(/^painted-?/, '');
 
 export const GUIDE = q.has('guide');   // flat clay colours, no weather or light: the picture a painter works over
 
@@ -7,7 +12,7 @@ export const GUIDE = q.has('guide');   // flat clay colours, no weather or light
 //  pixel (default): the game is drawn at 640 x 360 and scaled up with hard pixels; every painting is redrawn on that
 //    grid with one shared palette. 22 px per tile keeps the kit's view (29.1 x 16.4 tiles; the kit measured 29.2 x 16.6).
 //  painted (?px=0): 960 x 540 with the paintings shown smooth.
-export const PIXEL = q.get('px') !== '0' && !GUIDE;
+export const PIXEL = !hashPainted && q.get('px') !== '0' && !GUIDE;
 const clampTile = v => Math.max(16, Math.min(64, v));
 export const TILE = clampTile(+q.get('tile') || (PIXEL ? 22 : 32));    // pixels per tile in the render buffer
 export const W = PIXEL ? 640 : Math.round(30 * TILE), H = PIXEL ? 360 : Math.round(16.875 * TILE);
@@ -15,8 +20,17 @@ export const VIEW_TW = W / TILE, VIEW_TH = H / TILE;                   // view i
 // How far the camera may look below the room's bottom edge. Ground floors run toward the camera as wet road, and this
 // is what puts that road in the bottom of the frame.
 export const APRON = GUIDE ? 0 : Math.max(0, Math.min(6, +(q.get('apron') ?? 3)));
-export const BIOME = q.get('biome') || 'trunkways';
+export const BIOME = hashBiome || q.get('biome') || 'trunkways';
 export const QUERY = q;
+// Open the page again with another look or biome (the P and B keys).
+export function reopen({ pixel = PIXEL, biome = BIOME }) {
+  const u = new URL(location.href);
+  const inQuery = u.searchParams.has('px') || u.searchParams.has('biome');
+  u.searchParams.delete('px'); u.searchParams.delete('biome');
+  u.hash = [pixel ? '' : 'painted', biome === 'trunkways' ? '' : biome].filter(Boolean).join('-');
+  if (inQuery) { location.href = u.toString(); return; }
+  location.hash = u.hash; location.reload();
+}
 // Depth. The camera is a perspective camera that only slides: it sits CAM_D tiles in front of the play plane (z = 0).
 // Anything at depth z is drawn at scale f(z) and scrolls at f(z). z > 0 is behind the play plane, z < 0 in front.
 export const CAM_D = 20;

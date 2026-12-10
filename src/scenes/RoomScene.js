@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, MOVE, CAM, GUIDE, PIXEL, APRON, QUERY, f } from '../config.js';
+import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, MOVE, CAM, GUIDE, PIXEL, APRON, QUERY, f, reopen } from '../config.js';
 import { Room } from '../room.js';
 import { Hero } from '../hero.js';
 import { makeInput } from '../input.js';
@@ -315,11 +315,11 @@ export class RoomScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-' + ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'][i], flip);
     });
     const b = document.createElement('button'); b.textContent = `B accent: ${BIOME}`; b.className = 'on';
-    const next = () => { const u = new URL(location.href); u.searchParams.set('biome', biomeIds[(biomeIds.indexOf(BIOME) + 1) % biomeIds.length]); location.href = u.toString(); };
+    const next = () => reopen({ biome: biomeIds[(biomeIds.indexOf(BIOME) + 1) % biomeIds.length] });
     b.addEventListener('click', next); host.appendChild(b);
     this.input.keyboard.on('keydown-B', next);
     const look = document.createElement('button'); look.textContent = `P look: ${PIXEL ? 'pixel' : 'painted'}`; look.className = 'on';
-    const swap = () => { const u = new URL(location.href); u.searchParams.set('px', PIXEL ? '0' : '1'); location.href = u.toString(); };
+    const swap = () => reopen({ pixel: !PIXEL });
     look.addEventListener('click', swap); host.appendChild(look);
     this.input.keyboard.on('keydown-P', swap);
     this.setSwitch = (id, v) => { if (state[id] !== v) { state[id] = v; if (chips[id]) chips[id].className = v ? 'on' : ''; apply(id); } };
