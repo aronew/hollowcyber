@@ -290,16 +290,19 @@ Dark observation windows along the back of every room. White floodlights, red wa
 
 ## Order of work
 
-One room in each place is painted first and sets the look for the rest of that place.
+One room in each place is painted first and sets the look for the rest of that place. A room is painted in one go
+from its whole-room placeholder sheet, so the first room of a place is one that fits a single painting (up to about
+2,500 square tiles at the size R12's painting came back). The landmark rooms come after it, on a larger picture or
+more than one sheet.
 
 | Location | First room to paint | Why this one |
 |---|---|---|
-| Trunkways | R12 (under way) | a street, two buildings and a viaduct in one room |
-| Relay Town | R1 | the mast |
+| Trunkways | R12 (painted), then R5 (placeholder ready) | a street, two buildings and a viaduct in one room; R5 is the inside of the Trunk 4 station next door |
+| Relay Town | R2 (placeholder ready), then R1 | the Stacks: container homes under the truss, with the mast in view. R1, the mast itself, is 115x70 tiles: too big for one painting |
 | The Intake | R0 | the start of the game |
 | Fiberwood | R30 | the way in from the hub, with a dock |
 | Saltworks | R48 | the sump hall |
-| Driftyard | R61 | the way in, an arena |
+| Driftyard | R61 (placeholder ready) | the way in, an arena: scrap bales, stacked transit cars, the gantry crane, the press shed |
 | The Galleria | R72 | the great atrium |
 | Coldsink | R93 | the line 2 station |
 | Chargeworks | R107 | the long hall with the Pile Driver |

@@ -190,4 +190,7 @@ except ImportError:
 if '--preview' in sys.argv and room_picture is not None:   # the whole room in one file, to look the joins over
     room_picture.save(sys.argv[sys.argv.index('--preview') + 1])
 (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1))
+# the game only asks for paintings of the rooms listed here
+have = sorted((d.name for d in (ROOT / 'public' / 'paint').iterdir() if (d / 'manifest.json').exists()), key=lambda s: int(s[1:]))
+(ROOT / 'src' / 'rooms' / 'painted.json').write_text(json.dumps(have) + '\n')
 print(json.dumps({k: (len(v) if not isinstance(v, str) else v) for k, v in manifest.items()}))

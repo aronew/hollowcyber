@@ -1,9 +1,11 @@
 // Shared numbers. World units are tiles with y up (the kit's convention); pixels only appear at draw time.
 const q = new URLSearchParams(location.search);
-// The look, the scene and the biome can also ride after '#', where a hosted copy of the page still sees them:
-// "#painted", "#layers", "#galleria", or several joined in that order: "#painted-layers-galleria". What the '#' part
-// names wins over ?px=, ?scene= and ?biome=.
+// The room, the look, the scene and the biome can also ride after '#', where a hosted copy of the page still sees
+// them: "#R5", "#painted", "#layers", "#galleria", or several joined in that order: "#R5-painted-layers-galleria".
+// What the '#' part names wins over ?room=, ?px=, ?scene= and ?biome=.
 let hashRest = decodeURIComponent(location.hash.slice(1));
+const hashRoom = (hashRest.match(/^R\d+(?=-|$)/) || [''])[0];
+if (hashRoom) hashRest = hashRest.slice(hashRoom.length + 1);
 const take = word => { const hit = hashRest === word || hashRest.startsWith(word + '-'); if (hit) hashRest = hashRest.slice(word.length + 1); return hit; };
 const hashPainted = take('painted'), hashLayers = take('layers'), hashBiome = hashRest;
 
@@ -41,14 +43,17 @@ const noScene = hashLayers || q.get('scene') === '0';
 export const WANT_SCENE = !GUIDE && !noScene;
 export let SCENE = false;
 export function useScene() { SCENE = true; APRON = 1; }
-export const BIOME = hashBiome || q.get('biome') || 'trunkways';
+// Which room is shown: any room that has a look file (src/rooms/<id>.look.js).
+export const ROOM = hashRoom || q.get('room') || 'R12';
+// The accent and weather of another place, to try them on this room. Empty: the room's own place.
+export const BIOME = hashBiome || q.get('biome') || '';
 export const QUERY = q;
-// Open the page again with another look, scene or biome (the P, L and B keys).
-export function reopen({ pixel = PIXEL, biome = BIOME, scene = !noScene }) {
-  const u = new URL(location.href), keys = ['px', 'biome', 'scene'];
+// Open the page again with another room, look, scene or biome (the N, P, L and B keys).
+export function reopen({ pixel = PIXEL, biome = BIOME, scene = !noScene, room = ROOM }) {
+  const u = new URL(location.href), keys = ['px', 'biome', 'scene', 'room'];
   const inQuery = keys.some(k => u.searchParams.has(k));
   for (const k of keys) u.searchParams.delete(k);
-  u.hash = [pixel ? '' : 'painted', scene ? '' : 'layers', biome === 'trunkways' ? '' : biome].filter(Boolean).join('-');
+  u.hash = [room === 'R12' ? '' : room, pixel ? '' : 'painted', scene ? '' : 'layers', biome].filter(Boolean).join('-');
   if (inQuery) { location.href = u.toString(); return; }
   location.hash = u.hash; location.reload();
 }

@@ -15,6 +15,8 @@
 // The main hall floor is at y = 2 from x = 22 to 57. The viaduct's deck over it is high: its underside is at y = 19 (x < 42) and
 // y = 21 (x 42..62), so it is above the frame while the hero stands on the street and comes into view on a jump.
 // The drop to the room below (x 30..33) is an open shaft in the hero's lane; the street carries on around it.
+export { default as grid } from '../../world/rooms/R12.json';
+
 const F = 2, DECK_LOW = 19, DECK_HIGH = 21;
 const HANG = +(DECK_HIGH - 12.3).toFixed(2);   // from the top of the ticker up to the deck
 const HALL = [0, 5.8];   // camera heights while the hero is on the hall floor

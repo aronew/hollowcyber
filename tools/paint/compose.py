@@ -74,7 +74,7 @@ full.save(U / 'terrain_full_rgba.png')
 # With --continue, where a neighbour is already painted (art/rooms/<room>/paint/terrain_<n>.png or .webp), its
 # structure goes into the overlap.
 wf = G / 'terrain_windows.json'
-windows = json.loads(wf.read_text()) if wf.exists() else [{'rect': [20, -1, 62, 17]}]   # 42 x 18 tiles is exactly 21:9
+windows = json.loads(wf.read_text()) if wf.exists() else []   # a room painted whole needs none
 K = 2; Q = ppt * K                                       # upload pixels per tile
 PAINT = G.parent / 'paint'
 def window_box(r, q): return ((r[0] - x0) * q, (y1 - r[3]) * q, (r[2] - x0) * q, (y1 - r[1]) * q)

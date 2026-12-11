@@ -3,7 +3,7 @@
 //    comes from the room's `parts` (look/structure.js); a block no part owns is a bare slab.
 //  - "band": the same silhouette with only its edges coloured by which way they face. Copies of it are stacked
 //    behind the face at growing depth, so floors get a top you can see, ceilings an underside and walls a side.
-import { TILE } from '../config.js';
+import { TILE, GUIDE } from '../config.js';
 import { layer, addTexture, box } from './draw.js';
 import { rng } from '../rng.js';
 import { drawParts, partIndex } from './structure.js';
@@ -37,6 +37,17 @@ function drawFace(g, room, pal, [x0, y0, x1, y1], parts) {
     }
   }
   drawParts(g, room, parts, pal, [x0, y0, x1, y1], px);
+  // what the grid itself names: 'p' is a loose platform (a steel grating), 'T' a trapdoor that a lever opens
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const ch = room.ch(x, y);
+    if (ch === 'p') {
+      box(g, x, y, 1, 1, pal.steel); box(g, x, y, 1, 0.45, pal.dark);
+      for (let k = 0.1; k < 1; k += 0.2) box(g, x + k, y + 0.45, 0.08, 0.33, pal.dark);
+    } else if (ch === 'T') {
+      box(g, x, y, 1, 1, GUIDE ? '#d2b84e' : '#8a7526');
+      for (const k of [0, 0.5]) { g.fillStyle = GUIDE ? '#1c232e' : '#05070b'; g.beginPath(); g.moveTo(x + k, y); g.lineTo(x + k + 0.25, y); g.lineTo(x + k + 0.5, y + 1); g.lineTo(x + k + 0.25, y + 1); g.closePath(); g.fill(); }
+    }
+  }
   // edges second, so they sit on top of the seams
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     if (!S(x, y)) continue;

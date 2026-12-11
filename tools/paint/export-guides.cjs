@@ -16,8 +16,9 @@ const PROP_PPT = 64;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
   page.on('pageerror', e => console.error('page error:', e.message));
-  await page.goto(`${base}/?guide=1`, { waitUntil: 'load' });
+  await page.goto(`${base}/?guide=1&room=${roomId}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__hc && window.__hc.scene, null, { timeout: 30000 });
+  if (await page.evaluate(() => window.__hc.roomId) !== roomId) throw new Error(`no look file for ${roomId} (src/rooms/${roomId}.look.js)`);
   await page.waitForTimeout(1200);
   await page.locator('#game canvas').screenshot({ path: path.join(out, 'keyart.png') });
 
@@ -62,12 +63,12 @@ const PROP_PPT = 64;
   // doors and each building's own for its insides, whichever window is shown. So every window is a piece of one
   // picture of the room, and the paintings made over them join.
   const wf = path.join(out, 'terrain_windows.json');
-  const windows = fs.existsSync(wf) ? JSON.parse(fs.readFileSync(wf, 'utf8')) : [{ rect: [20, -1, 62, 17] }];
+  const windows = fs.existsSync(wf) ? JSON.parse(fs.readFileSync(wf, 'utf8')) : [];
   for (const f of fs.readdirSync(out)) if (/^scene_\d+\.png$/.test(f)) fs.unlinkSync(path.join(out, f));
   for (const [i, w] of windows.entries()) {
     const [x0, y0, x1, y1] = w.rect, tw = x1 - x0, th = y1 - y0;
     await page.setViewportSize({ width: tw * meta.tile, height: th * meta.tile });
-    await page.goto(`${base}/?guide=1&view=${tw}x${th}&cam=${(x0 + x1) / 2},${(y0 + y1) / 2}`, { waitUntil: 'load' });
+    await page.goto(`${base}/?guide=1&room=${roomId}&view=${tw}x${th}&cam=${(x0 + x1) / 2},${(y0 + y1) / 2}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__hc && window.__hc.scene, null, { timeout: 30000 });
     await page.evaluate(() => window.__hc.scene.setSwitch('front', false));
     await page.waitForTimeout(800);
@@ -75,12 +76,16 @@ const PROP_PPT = 64;
   }
   meta.scenes = windows.map((w, i) => ({ file: `scene_${i}.png`, rect: w.rect, ppt: meta.tile }));
 
-  // The whole room in one frame (room.png), for painting it in one go: the room with a tile of margin, grown at the
-  // top and bottom until it is no wider than 3:1. An image model handed a wider picture adds to it to get there.
-  const R = [-1, -1, meta.roomSize[0] + 1, meta.roomSize[1] + 1], wide = () => (R[2] - R[0]) / (R[3] - R[1]) > 3;
-  while (wide()) { R[3]++; if (wide()) R[1]--; }
+  // The whole room in one frame (room.png), for painting it in one go: the room with a tile of margin, grown to the
+  // nearest shape an image model keeps (3:1, 21:9, 2:1, 16:9, 3:2, 4:3, 1:1 and the upright ones). Handed any other
+  // shape, a model adds to the picture or stretches it to get to one of these.
+  const SHAPES = [[3, 1], [7, 3], [2, 1], [16, 9], [3, 2], [4, 3], [1, 1], [3, 4], [2, 3], [9, 16], [1, 2]];
+  const w0 = meta.roomSize[0] + 2, h0 = meta.roomSize[1] + 2;
+  const [sw, sh] = SHAPES.map(([a, b]) => { const k = Math.max(Math.ceil(w0 / a), Math.ceil(h0 / b)); return [a * k, b * k]; }).sort((p, q) => p[0] * p[1] - q[0] * q[1])[0];
+  const R = [-1 - Math.floor((sw - w0) / 2), -1 - Math.floor((sh - h0) / 2), 0, 0]; R[2] = R[0] + sw; R[3] = R[1] + sh;
+  if (R[0] < -3 || R[1] < -3 || R[2] > meta.roomSize[0] + 3 || R[3] > meta.roomSize[1] + 3) console.warn(`room.png reaches past the 3 tiles of structure drawn around the room: ${R}`);
   await page.setViewportSize({ width: (R[2] - R[0]) * meta.tile, height: (R[3] - R[1]) * meta.tile });
-  await page.goto(`${base}/?guide=1&view=${R[2] - R[0]}x${R[3] - R[1]}&cam=${(R[0] + R[2]) / 2},${(R[1] + R[3]) / 2}`, { waitUntil: 'load' });
+  await page.goto(`${base}/?guide=1&room=${roomId}&view=${R[2] - R[0]}x${R[3] - R[1]}&cam=${(R[0] + R[2]) / 2},${(R[1] + R[3]) / 2}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__hc && window.__hc.scene, null, { timeout: 30000 });
   await page.evaluate(() => window.__hc.scene.setSwitch('front', false));
   await page.waitForTimeout(800);

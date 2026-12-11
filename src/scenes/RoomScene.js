@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, MOVE, CAM, GUIDE, PIXEL, APRON, SCENE, WANT_SCENE, useScene, QUERY, SHOT_CAM, f, reopen } from '../config.js';
+import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, ROOM, MOVE, CAM, GUIDE, PIXEL, APRON, SCENE, WANT_SCENE, useScene, QUERY, SHOT_CAM, f, reopen } from '../config.js';
 import { Room } from '../room.js';
 import { Hero } from '../hero.js';
 import { makeInput } from '../input.js';
@@ -12,8 +12,10 @@ import { RainSheet, Splashes } from '../fx/rain.js';
 import { Mirror, surfaces, roadOf } from '../fx/mirror.js';
 import { Street } from '../fx/street.js';
 import { pixelize, setPalette, shrink } from '../look/pixelize.js';
-import roomJson from '../../world/rooms/R12.json';
-import * as look from '../rooms/R12.look.js';
+import { rooms, roomIds, painted } from '../rooms/index.js';
+
+const look = rooms[ROOM] || rooms.R12, roomJson = look.grid;
+const PLACE = BIOME || roomJson.zone || 'trunkways';   // whose accent and weather the room wears
 
 const ADD = Phaser.BlendModes.ADD;
 const SLICES = 6, SLICE_STEP = 0.5;      // the structure is 3 tiles deep behind the play plane
@@ -25,8 +27,8 @@ export class RoomScene extends Phaser.Scene {
 
   // Paintings are optional: if public/paint/<room>/manifest.json exists, its pictures replace the matching placeholders.
   preload() {
-    if (GUIDE || QUERY.get('paint') === '0') return;
-    this.load.json('paint', `paint/${roomJson.id || 'R12'}/manifest.json`);
+    if (GUIDE || QUERY.get('paint') === '0' || !painted.includes(roomJson.id)) return;
+    this.load.json('paint', `paint/${roomJson.id}/manifest.json`);
     this.load.once('filecomplete-json-paint', (key, type, m) => {
       const base = `paint/${m.room}/`;
       if (WANT_SCENE && m.scene?.length) {                             // the paintings are the scene: only what stands in front of it is still loaded
@@ -51,7 +53,7 @@ export class RoomScene extends Phaser.Scene {
   }
 
   create() {
-    const pal = this.pal = palette(BIOME), room = this.room = new Room(roomJson);
+    const pal = this.pal = palette(PLACE), room = this.room = new Room(roomJson);
     const paint = this.paint = this.cache.json.get('paint') || null;
     const has = key => this.textures.exists(key);
     this.usePaint = !!paint; this.pairs = [];
@@ -67,13 +69,19 @@ export class RoomScene extends Phaser.Scene {
       for (const e of own) { if (e.x[0] > at) this.strips.push({ x0: at, x1: e.x[0], ex: this.eye[0] }); this.strips.push({ x0: e.x[0], x1: e.x[1], ex: e.eye }); at = e.x[1]; }
       this.strips.push({ x0: at, x1: 1e6, ex: this.eye[0] });
     }
+    // A room with no eyes of its own gets a softer rule for its depth: the structure's sides and the walls inside it
+    // are seen as if from nearly in front of each one (`soft` of the way toward the room's eye), so a wall at the
+    // far end of a wide room does not show five tiles of its side. Up and down stay true to the one horizon.
+    this.soft = SHOT_CAM && !look.eyes ? look.soft ?? 0.3 : null;
+    const softK = z => 1 - this.soft * (1 - f(z));
     const stripAt = x => this.strips.find(s => x >= s.x0 && x < s.x1) || this.strips[this.strips.length - 1];
     this.eyeAt = x => this.strips ? stripAt(x).ex : null;
     // the part of a picture `tiles` wide, laid from tile x0 at depth factor k, that falls in a strip: [first, last) in tiles
     const inStrip = (s, x0, tiles, k) => [Math.max(x0, s.ex + (s.x0 - s.ex) / k), Math.min(x0 + tiles, s.ex + (s.x1 - s.ex) / k)];
     lightTextures(this);
-    // the street: the ground level with the most floor. The buildings behind stand on it and the road runs to the camera.
-    const street = roomStreet(room), ground = street ? street.y : 0, road = this.road = GUIDE || SCENE ? null : street;
+    // the street: the ground level with the most floor. The buildings behind stand on it and the road runs to the
+    // camera. Only a room whose look file describes a street has one; `ground` is where the backdrop stands.
+    const street = look.street ? roomStreet(room) : null, ground = look.ground ?? (street ? street.y : 0), road = this.road = GUIDE || SCENE ? null : street;
     if (PIXEL) {
       // light stays smooth over hard-edged art; every painting is snapped to one palette
       for (const k of ['glow', 'cone', 'streak', 'fadeDown', 'fadeRoad']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
@@ -82,7 +90,7 @@ export class RoomScene extends Phaser.Scene {
 
     // sky, then the city bands with a veil of haze over each
     const sky = this.add.image(0, 0, buildSky(this, pal, W, H)).setOrigin(0).setScrollFactor(0).setDisplaySize(W, H).setDepth(0);
-    buildBackdrop(this, room, pal, ground, SHOT_CAM && this.eye).forEach((b, i) => {
+    buildBackdrop(this, room, pal, ground, SHOT_CAM && this.eye, look.backdrop).forEach((b, i) => {
       const d = 10 + i * 10;
       const band = this.place(this.add.image(0, 0, b.key).setOrigin(0, 0).setDepth(d), b.rect[0], b.rect[3], b.z);
       const pk = 'paint_band_' + b.id;
@@ -103,10 +111,14 @@ export class RoomScene extends Phaser.Scene {
 
     // back walls of the rooms cut into buildings, at the far end of the structure's depth
     const wallZ = SLICES * SLICE_STEP, mid = r => (r[0] + r[2]) / 2;
-    const wallLight = (x, y, color, r, a, it) => this.addLight({ x, y, z: wallZ, color, r, a, eye: this.eyeAt(mid(it.rect)) }, 49.5);
-    for (const w of buildInteriors(this, pal, look.interiors, wallZ, wallLight)) {
+    const soft = this.soft != null, bounds = [-4, -4, room.w + 4, room.h + 4];
+    const wallLight = (x, y, color, r, a, it) => this.addLight({ x, y, z: wallZ, color, r, a, eye: soft ? null : this.eyeAt(mid(it.rect)), soft }, 49.5);
+    const view = soft ? { ex: this.eye[0], ey: this.eye[1], kx: softK(wallZ), k: f(wallZ) } : null;
+    for (const w of buildInteriors(this, pal, look.interiors, wallZ, wallLight, { bounds, view })) {
       const q = TILE * f(wallZ), s = this.strips && stripAt(mid(w.rect));
-      const im = this.place(this.add.image(0, 0, w.key).setOrigin(0, 0).setDepth(49), w.full[0], w.full[3], wallZ, s && s.ex);
+      const im = this.add.image(0, 0, w.key).setOrigin(0, 0).setDepth(49);
+      if (soft) { this.place(im.setScale(softK(wallZ) / f(wallZ), 1), w.full[0], w.full[3], wallZ, null, true); continue; }   // drawn to its openings already
+      this.place(im, w.full[0], w.full[3], wallZ, s && s.ex);
       // In the game a wall ends where its building ends. In a still picture it is seen from its building's eye and
       // fills that building's strip of the picture, which takes a little more wall than the building is wide (`over`).
       const [a, b] = s ? inStrip(s, w.full[0], w.full[2] - w.full[0], f(wallZ)) : [w.rect[0], w.rect[2]], [lo, hi] = s ? [w.full[1], w.full[3]] : [w.rect[1], w.rect[3]];
@@ -119,6 +131,7 @@ export class RoomScene extends Phaser.Scene {
         const z = k * SLICE_STEP, t = k / SLICES, g = Math.round(150 + 105 * t);
         const slice = () => this.add.image(0, 0, c.band).setOrigin(0, 0).setScale(f(z)).setDepth(56 - k).setTint(g << 16 | g << 8 | Math.min(255, g + 8));
         if (!this.strips) { this.groups.depth.push(this.place(slice(), c.x0, c.y1, z)); continue; }
+        if (soft) { this.groups.depth.push(this.place(slice().setScale(softK(z), f(z)), c.x0, c.y1, z, null, true)); continue; }
         for (const s of this.strips) {                                 // a still picture: each strip from its own eye
           const [a, b] = inStrip(s, c.x0, c.x1 - c.x0, f(z)); if (b <= a) continue;
           const img = this.place(slice(), c.x0, c.y1, z, s.ex);
@@ -167,17 +180,18 @@ export class RoomScene extends Phaser.Scene {
     this.heroSprite = this.add.image(0, 0, 'hero_a').setOrigin(0.5, 1).setDepth(110);
     this.groups.actor.push(this.heroSprite, ...this.scarf);
 
-    // weather
-    this.rain = [
-      new RainSheet(this, { count: 240, z: 14, depth: SCENE ? 103 : 40, alpha: 0.22 }),
+    // weather. A room under a roof with the weather `beyond` keeps only the far sheet: rain seen through its openings.
+    const beyond = look.weather === 'beyond';
+    this.rain = [new RainSheet(this, { count: 240, z: 14, depth: SCENE ? 103 : 40, alpha: 0.22 })];
+    if (!beyond) this.rain.push(
       new RainSheet(this, { count: 260, z: 1.5, depth: SCENE ? 104 : 90, alpha: 0.42 }),
       new RainSheet(this, { count: 60, z: -5, depth: 185, alpha: 0.34, len: 1.5 }),
-    ];
+    );
     const roofed = look.interiors ? (x, y) => !room.solid(Math.floor(x), Math.floor(y)) && roofedCells(look.interiors, x, y) : null;
-    this.splashes = new Splashes(this, room, 112, 70, roofed);
-    this.dryAt = roofed && ((sx, sy) => roofed((this.cameras.main.scrollX + sx) / TILE, room.h - (this.cameras.main.scrollY + sy) / TILE));
-    this.groups.rain.push(this.rain[0], this.rain[1], this.splashes);
-    this.groups.front.push(this.rain[2]);
+    this.splashes = new Splashes(this, room, 112, beyond ? 0 : 70, roofed);
+    this.dryAt = !beyond && roofed && ((sx, sy) => roofed((this.cameras.main.scrollX + sx) / TILE, room.h - (this.cameras.main.scrollY + sy) / TILE));
+    this.groups.rain.push(...this.rain.slice(0, 2), this.splashes);
+    if (!beyond) this.groups.front.push(this.rain[2]);
 
     // wet floors. A scene picture has its own painted into it.
     if (!SCENE) {
@@ -214,8 +228,8 @@ export class RoomScene extends Phaser.Scene {
     this.cx = t.x; this.cy = t.y; this.lookX = 0;
     this.applyCamera(0);
     this.buildChips();
-    const bi = biomeInfo(BIOME);                                      // weather follows the biome plan
-    if (bi.sky && bi.sky !== 'open') { this.setSwitch('rain', false); for (const r of this.rain) r.setVisible(false); }
+    const bi = biomeInfo(PLACE);                                      // weather follows the biome plan, unless the room says
+    if (look.weather ? !['rain', 'beyond'].includes(look.weather) : bi.sky && bi.sky !== 'open') { this.setSwitch('rain', false); for (const r of this.rain) r.setVisible(false); }
     if ((bi.wet ?? 1) < 0.5) this.setSwitch('wet', false);
     if (GUIDE) {                                                      // layout only: no weather, light, haze or actors
       for (const id of ['rain', 'wet', 'glow']) this.setSwitch(id, false);
@@ -226,7 +240,7 @@ export class RoomScene extends Phaser.Scene {
     }
     if (PIXEL) for (const key of this.textures.getTextureKeys()) if (key.startsWith('paint_') && !key.includes('@')) this.textures.remove(key);
     if (this.fgReport.length) console.info('foreground pieces grown past the frame edge:', this.fgReport.join(', '));
-    window.__hc = { scene: this, hero: this.hero, registry, room, pal, PROPS, propColours, layer, inside: (x, y) => !room.solid(x, y) && insideCells(look.interiors, x, y) };
+    window.__hc = { scene: this, hero: this.hero, registry, room, roomId: roomJson.id, pal, PROPS, propColours, layer, inside: (x, y) => !room.solid(x, y) && insideCells(look.interiors, x, y) };
   }
 
   // Put an object at a real position in space. Scale is handled by the caller (textures are drawn at their depth's
@@ -234,18 +248,19 @@ export class RoomScene extends Phaser.Scene {
   // still picture, so the object is pinned where a fixed eye sees it: the room's eye, or the eye at `eyeX` (a
   // building's own, for its depth, its insides and what stands in them). Every eye is at the room's eye height, so
   // the whole picture has one horizon, and any window onto it is a piece of the same picture.
-  place(obj, x, y, z, eyeX = null) {
+  place(obj, x, y, z, eyeX = null, soft = false) {
     const k = f(z), wx = x * TILE, wy = (this.room.h - y) * TILE;
     if (this.strips) {
       const px = (eyeX ?? this.eye[0]) * TILE, py = (this.room.h - this.eye[1]) * TILE;
-      return obj.setScrollFactor(1).setPosition(px + (wx - px) * k, py + (wy - py) * k);
+      const kx = soft && this.soft != null ? 1 - this.soft * (1 - k) : k;   // the structure's own depth, in a room without eyes
+      return obj.setScrollFactor(1).setPosition(px + (wx - px) * kx, py + (wy - py) * k);
     }
     return obj.setScrollFactor(k).setPosition(W / 2 + (wx - W / 2) * k, H / 2 + (wy - H / 2) * k);
   }
 
   addLight(l, depth) {
     const k = f(l.z), col = this.pal[l.color] || l.color;
-    const g = this.place(this.add.image(0, 0, 'glow').setBlendMode(ADD).setDepth(depth).setTint(num(col)).setAlpha(l.a ?? 0.8), l.x, l.y, l.z, l.eye);
+    const g = this.place(this.add.image(0, 0, 'glow').setBlendMode(ADD).setDepth(depth).setTint(num(col)).setAlpha(l.a ?? 0.8), l.x, l.y, l.z, l.eye, l.soft);
     const s = l.r * 2 * TILE * k / 128;
     g.setScale(s * (l.sx || 1), s);
     if (l.blink) this.tweens.add({ targets: g, alpha: 0.05, duration: l.blink, delay: l.phase || 0, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [2] });
@@ -261,7 +276,7 @@ export class RoomScene extends Phaser.Scene {
     const dw = p.w * TILE * k, dh = p.h * TILE * k, iw = Math.max(2, Math.round(dw)), ih = Math.max(2, Math.round(dh));
     // `exact` pictures were made at the size they are shown, so they are not resampled again
     const put = (key, exact, y = p.y) => {
-      const im = this.place(this.add.image(0, 0, key).setOrigin(0, 1).setDepth(front ? 170 - p.z : 80 - p.z), p.x, y, p.z, p.inside ? this.eyeAt(p.x) : null);
+      const im = this.place(this.add.image(0, 0, key).setOrigin(0, 1).setDepth(front ? 170 - p.z : 80 - p.z), p.x, y, p.z, p.inside ? this.eyeAt(p.x) : null, !!p.inside);
       return exact ? im : im.setDisplaySize(dw, dh);
     };
     if (front) {
@@ -284,16 +299,16 @@ export class RoomScene extends Phaser.Scene {
     if (painted) this.pair([img], [PIXEL ? put(this.pixelTex(pk, iw, ih), true) : put(pk)]);
     if (!p.light) return;
     const l = p.light, lx = p.x + l.dx, ly = p.y + l.dy, col = num(this.pal[l.color]);
-    this.addLight({ x: lx, y: ly, z: p.z, color: l.color, r: l.r, a: l.a, sx: l.sx, blink: l.blink, phase: l.phase, eye: p.inside ? this.eyeAt(p.x) : null }, 82);
+    this.addLight({ x: lx, y: ly, z: p.z, color: l.color, r: l.r, a: l.a, sx: l.sx, blink: l.blink, phase: l.phase, eye: p.inside ? this.eyeAt(p.x) : null, soft: !!p.inside }, 82);
     if (l.cone) {
-      const c = this.place(this.add.image(0, 0, 'cone').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(82).setTint(col).setAlpha(l.cone[2] ?? 0.26), lx, ly, p.z, p.inside ? this.eyeAt(p.x) : null);
+      const c = this.place(this.add.image(0, 0, 'cone').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(82).setTint(col).setAlpha(l.cone[2] ?? 0.26), lx, ly, p.z, p.inside ? this.eyeAt(p.x) : null, !!p.inside);
       c.setDisplaySize(l.cone[0] * TILE * k, l.cone[1] * TILE * k); this.groups.glow.push(c);
     }
     if (l.floor !== undefined) {                                      // light lying on the wet road under it
       this.floorLights.push({ x: lx, y: l.floor, z: p.z, color: col, a: l.a, w: (l.sx || 1) * 1.3, blink: l.blink, phase: l.phase });
-      const pool = this.place(this.add.image(0, 0, 'glow').setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.7), lx, l.floor, p.z, p.inside ? this.eyeAt(p.x) : null);
+      const pool = this.place(this.add.image(0, 0, 'glow').setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.7), lx, l.floor, p.z, p.inside ? this.eyeAt(p.x) : null, !!p.inside);
       pool.setDisplaySize(l.r * (l.sx || 1) * 1.7 * TILE * k, 0.7 * TILE * k);
-      const streak = this.place(this.add.image(0, 0, 'streak').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.75), lx, l.floor, p.z, p.inside ? this.eyeAt(p.x) : null);
+      const streak = this.place(this.add.image(0, 0, 'streak').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.75), lx, l.floor, p.z, p.inside ? this.eyeAt(p.x) : null, !!p.inside);
       streak.setDisplaySize((l.sx || 1) * 1.1 * TILE * k, 3.4 * TILE);
       this.groups.glow.push(pool, streak);
       if (l.blink) this.tweens.add({ targets: [pool, streak], alpha: 0.02, duration: l.blink, delay: l.phase || 0, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [2] });
@@ -416,8 +431,14 @@ export class RoomScene extends Phaser.Scene {
       b.addEventListener('click', flip); host.appendChild(b);
       this.input.keyboard.on('keydown-' + ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'][i], flip);
     });
-    const b = document.createElement('button'); b.textContent = `B accent: ${BIOME}`; b.className = 'on';
-    const next = () => reopen({ biome: biomeIds[(biomeIds.indexOf(BIOME) + 1) % biomeIds.length] });
+    if (roomIds.length > 1) {                                         // the next room that has a look file
+      const nb = document.createElement('button'); nb.textContent = `N room: ${roomJson.id}`; nb.className = 'on';
+      const go = () => reopen({ room: roomIds[(roomIds.indexOf(roomJson.id) + 1) % roomIds.length], biome: '' });
+      nb.addEventListener('click', go); host.appendChild(nb);
+      this.input.keyboard.on('keydown-N', go);
+    }
+    const b = document.createElement('button'); b.textContent = `B accent: ${PLACE}`; b.className = 'on';
+    const next = () => { const id = biomeIds[(biomeIds.indexOf(PLACE) + 1) % biomeIds.length]; reopen({ biome: id === roomJson.zone ? '' : id }); };
     b.addEventListener('click', next); host.appendChild(b);
     this.input.keyboard.on('keydown-B', next);
     const look = document.createElement('button'); look.textContent = `P look: ${PIXEL ? 'pixel' : 'painted'}`; look.className = 'on';

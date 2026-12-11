@@ -14,9 +14,9 @@ grid for every room, and a one-room look test:
 | `world/rooms/` | the tile grid of every room, one file each, proven by the kit's movement search |
 | `world/rooms-report.json` | seed, tries, lock geometry and proof result for every room |
 | `docs/world-rooms.png` | the map with every room's grid drawn in, 1 pixel per tile |
-| `src/` | the look test: room R12 running in Phaser 4, with a placeholder hero |
-| `art/rooms/R12/` | the room's paint guides, the paintings made over them and the prompts used |
-| `public/paint/R12/` | the paintings cut into game layers (written by `tools/paint/apply.py`) |
+| `src/` | the look test: rooms R12, R5, R2 and R61 running in Phaser 4, with a placeholder hero |
+| `art/rooms/<room>/` | a room's paint guides, the paintings made over them and the prompts used |
+| `public/paint/<room>/` | a room's paintings cut into game layers (written by `tools/paint/apply.py`) |
 | `tools/` | the scripts that build and check the world, and `tools/paint/` for the paint pipeline |
 
 ![World map](world/map.svg)
@@ -36,6 +36,24 @@ street. No rain falls under a roof. `design/locations.md` gives the same answers
 The room is painted in one go: `art/rooms/R12/paint/room.webp` is one picture of the whole room, painted over the
 placeholder sheet `guides/upload/room.png`. (It was first painted as bare concrete slabs, which read as a cave and
 not a place; those paintings are set aside in `art/rooms/R12/paint/earlier/`.)
+
+Three more rooms are built the same way and wait for their paintings. Each has a look file, a whole-room
+placeholder sheet (`art/rooms/<room>/guides/upload/room.png`) and a prompt for it (`art/rooms/<room>/prompts.md`).
+Until a room is painted the game shows its placeholder shapes. The N key steps through the rooms.
+
+![The three rooms to paint](docs/look-new-rooms.jpg)
+
+| Room | Place | What it is | Sheet |
+|---|---|---|---|
+| R12 | Trunkways | a street under the Trunk 4 viaduct (painted) | 87x29 tiles, 3:1 |
+| R5 | Trunkways | the inside of the Trunk 4 station, east of R12: escalator hall, the train that never left, ticket hall, cable vault | 77x33, 7:3 |
+| R2 | Relay Town | the Stacks: container homes under the mast's truss, the mast seen through the yard | 63x42, 3:2 |
+| R61 | Driftyard | the way in: walls of scrap bales and stacked transit cars under a gantry crane, a press shed | 56x42, 4:3 |
+
+A whole-room sheet is the room and a tile of margin, grown to the nearest shape an image model gives back unchanged
+(3:1, 21:9, 2:1, 16:9, 3:2, 4:3, 1:1 and the upright ones). R12's painting came back 2000 pixels wide, 23 to a tile.
+At that size a room of up to about 2,500 square tiles fits one painting; the big landmark rooms (the Intake's R0,
+the mast room R1, the concourse R4) do not, and need a larger picture from the model or more than one sheet.
 
 The game can put a room's paintings on screen in two ways, and the L key swaps between them:
 
@@ -70,10 +88,11 @@ npm run dev
 Then open the address Vite prints. Move with the arrow keys or A/D, jump with Z or Space, dash with X or Shift, R to
 respawn. Keys 1 to 9 (and the chips at the top right) switch single parts of the look on and off, B steps the accent
 colour and weather through the biomes, P swaps between the pixel look and the smooth painted look, L between the
-whole paintings and the layers.
+whole paintings and the layers, N steps to the next room that has a look file.
 
 | Address switch | What it does |
 |---|---|
+| `?room=R5` | another room: any room with a `src/rooms/<room>.look.js` (default R12) |
 | `?px=0` | smooth painted look at 960x540 instead of the pixel look at 640x360 |
 | `?paint=0` | placeholder shapes only, no paintings |
 | `?scene=0` | the layers look: the paintings cut into bands, structure and props, each at its own depth |
@@ -83,24 +102,35 @@ whole paintings and the layers.
 | `?guide=1` | flat clay colours with no weather or light: the picture a painter works over |
 | `?guide=1&view=43x18&cam=42.5,8` | the guide as a still picture: a window of that many tiles centred on `cam`, with everything drawn where a fixed eye sees it and not where the camera does. The room has one eye for everything out of doors and each building has its own for its insides (`eye` and `eyes` in the look file), so any window is a piece of the same picture. How the terrain sheets are drawn |
 
-The look, the scene and the biome can also follow `#`, as in `#painted`, `#layers`, `#galleria` or, joined in that
-order, `#painted-layers-galleria`; that is what the P, L and B keys write, and it wins over `?px=`, `?scene=` and
-`?biome=`.
+The room, the look, the scene and the biome can also follow `#`, as in `#R5`, `#painted`, `#layers`, `#galleria`
+or, joined in that order, `#R5-painted-layers-galleria`; that is what the N, P, L and B keys write, and it wins over
+`?room=`, `?px=`, `?scene=` and `?biome=`. With no biome given a room wears the accent and weather of its own place.
 
 ### How a room gets its look
 
 ![Shapes, paintings, pixel look](docs/look-stages.jpg)
 
 1. **Shapes.** `src/rooms/<room>.look.js` says what each solid block is (`parts`), what is behind the air inside a
-   building (`interiors`), and places simple shapes at set depths over the room's collision grid.
+   building (`interiors`), and places simple shapes at set depths over the room's collision grid. It also names the
+   room's grid, what stands behind the room (`backdrop`), its weather (`weather`: `dry` indoors, `beyond` under a
+   roof with rain seen through the openings, `haze`) and the point its still picture is seen from (`eye`). Every
+   look file in the folder is a room the game can show. The kinds of block (building fronts, decks, container
+   stacks, trusses, scrap bales, stacked cars, crane girders) and the fittings on them are in
+   `src/look/structure.js`; the things behind a room (city, shanty, mast, scrapyard) in `src/look/backdrop.js`.
 2. **Guides.** With the game running, `node tools/paint/export-guides.cjs` saves every layer and prop as flat colours,
    and `python3 tools/paint/compose.py` packs them into the pictures a painter or an image model works over. The
    structure's sheets (`terrain_<n>.png`) are whole scenes: the game draws the city, street, props and structure
    through each window of `guides/terrain_windows.json`, because a structure alone on flat colour gives a painter
    no depth to work from. They are still pictures from fixed eyes, so every sheet is a piece of one picture of the
    room and the paintings join. `room.png` is that whole picture on one sheet, for painting the room in one go.
+   Both tools take the room as an argument (`export-guides.cjs http://localhost:5173 R5`, `compose.py R5`). R12
+   has an eye for each building (`eyes`). The other rooms have one eye and a softer rule: the structure's depth and
+   the back walls shift sideways by only 0.3 of true perspective (`soft` in the look file), so a wide room's sides
+   do not splay and its back walls stay close to where the game draws them. `src/rooms/still.js` gives a look file
+   the place on a back wall that shows at a chosen point of the still picture.
 3. **Paintings.** Each guide is repainted with every shape kept where it is. `art/rooms/R12/prompts.md` lists the
-   prompt, guide, style reference and size for each of R12's paintings, and how to paint them by hand-off.
+   prompt, guide, style reference and size for each of R12's paintings, and how to paint them by hand-off. The
+   other rooms' `prompts.md` hold one prompt each, for the whole room.
 4. **Fit.** An image model does not hand a picture back exactly as it got it: it may add a strip at the top and
    bottom or stretch it a little. `python3 tools/paint/fit.py` matches the edges of the whole-room painting against
    its sheet and writes `paint/room.json`, the part of the room the painting covers.

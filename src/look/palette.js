@@ -30,9 +30,17 @@ function guidePalette(accent) {
   };
 }
 
+// A place whose sky is not the city's rain: the scrapyard lies under a flat brown haze.
+const SKIES = {
+  driftyard: {
+    guide: { skyTop: '#2a2a30', skyMid: '#3a3836', skyLow: '#4b4640', skyGlow: '#5a5148', haze: '#8f8577' },
+    game: { skyTop: '#08080a', skyMid: '#141312', skyLow: '#231f1b', skyGlow: '#2e2620', haze: '#3a322a' },
+  },
+};
+
 export function palette(biomeId) {
-  const accent = biomeInfo(biomeId).color;
-  if (GUIDE) return guidePalette(accent);
+  const accent = biomeInfo(biomeId).color, sky = SKIES[biomeId]?.[GUIDE ? 'guide' : 'game'];
+  if (GUIDE) return { ...guidePalette(accent), ...sky };
   return {
     accent,
     skyTop: '#04060b', skyMid: '#0a1320', skyLow: '#182234', skyGlow: '#2b2233',
@@ -44,5 +52,6 @@ export function palette(biomeId) {
     steel: '#222c3b', steelLit: '#5a6c88', dark: '#05070b',
     amber: '#ffb54a', amberDeep: '#ff8a1f', red: '#ff3a2f', cold: '#a9dcff',
     hero: '#eef1f5', heroShade: '#aeb7c6', heroDark: '#222a38', scarf: '#ff3fa4',
+    ...sky,
   };
 }
