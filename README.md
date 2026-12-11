@@ -15,6 +15,9 @@ grid for every room, and a one-room look test:
 | `world/rooms-report.json` | seed, tries, lock geometry and proof result for every room |
 | `docs/world-rooms.png` | the map with every room's grid drawn in, 1 pixel per tile |
 | `src/` | the look test: rooms R12, R5, R2 and R61 running in Phaser 4, with a placeholder hero |
+| `design/hero.md` | the hero: how she looks, how she moves, her animations |
+| `docs/hero-motion-book.html` | the prompts for her animation sheets, built by `tools/hero/build-book.cjs` |
+| `tools/hero/` | her animation cards, the book builder, and `prep.py`, which turns a painted sheet into game sprites |
 | `art/rooms/<room>/` | a room's paint guides, the paintings made over them and the prompts used |
 | `public/paint/<room>/` | a room's paintings cut into game layers (written by `tools/paint/apply.py`) |
 | `tools/` | the scripts that build and check the world, and `tools/paint/` for the paint pipeline |
@@ -87,7 +90,8 @@ npm run dev
 ```
 
 Then open the address Vite prints. Move with the arrow keys or A/D, jump with Z or Space, dash with X or Shift, R to
-respawn. Keys 1 to 9 (and the chips at the top right) switch single parts of the look on and off, B steps the accent
+respawn. Push into a wall while falling to slide down it and jump to kick off; jump again in the air for the second
+jump (`design/hero.md`). Keys 1 to 9 (and the chips at the top right) switch single parts of the look on and off, B steps the accent
 colour and weather through the biomes, P swaps between the pixel look and the smooth painted look, L between the
 whole paintings and the layers, N steps to the next room that has a look file.
 

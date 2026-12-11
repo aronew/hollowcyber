@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, ROOM, MOVE, CAM, GUIDE, PIXEL, APRON, SCENE, WANT_SCENE, useScene, QUERY, SHOT_CAM, f, reopen } from '../config.js';
 import { Room } from '../room.js';
 import { Hero } from '../hero.js';
+import { HeroView, preloadHero } from '../heroView.js';
 import { makeInput } from '../input.js';
 import { palette, num, biomeIds, biomeInfo } from '../look/palette.js';
 import { layer, addTexture, lightTextures, PROPS, propColours, box, poly, disc, registry } from '../look/draw.js';
@@ -27,6 +28,7 @@ export class RoomScene extends Phaser.Scene {
 
   // Paintings are optional: if public/paint/<room>/manifest.json exists, its pictures replace the matching placeholders.
   preload() {
+    preloadHero(this);
     if (GUIDE || QUERY.get('paint') === '0' || !painted.includes(roomJson.id)) return;
     this.load.json('paint', `paint/${roomJson.id}/manifest.json`);
     this.load.once('filecomplete-json-paint', (key, type, m) => {
@@ -175,10 +177,8 @@ export class RoomScene extends Phaser.Scene {
     // hero
     this.hero = new Hero(room, ...look.spawn);
     for (const pose of ['a', 'b', 'j']) heroTexture(this, pal, 'hero_' + pose, pose);
-    this.scarf = [0, 1, 2, 3].map(i => this.add.image(0, 0, 'px').setDepth(109).setTint(num(pal.scarf)).setDisplaySize((7 - i) * TILE / 32, (4 - i * 0.5) * TILE / 32).setAlpha(1 - i * 0.12));
-    this.trail = [];
-    this.heroSprite = this.add.image(0, 0, 'hero_a').setOrigin(0.5, 1).setDepth(110);
-    this.groups.actor.push(this.heroSprite, ...this.scarf);
+    this.heroView = new HeroView(this, this.hero, { a: 'hero_a', b: 'hero_b', j: 'hero_j' });
+    this.groups.actor.push(...this.heroView.objects);
 
     // weather. A room under a roof with the weather `beyond` keeps only the far sheet: rain seen through its openings.
     const beyond = look.weather === 'beyond';
@@ -353,7 +353,7 @@ export class RoomScene extends Phaser.Scene {
     const h = this.hero, r = this.room, hx = VIEW_TW / 2, hy = VIEW_TH / 2;
     return {
       x: Phaser.Math.Clamp(h.x + (this.lookX || 0), hx, r.w - hx),
-      y: Phaser.Math.Clamp(h.y + CAM.LIFT, hy - APRON, r.h - hy),
+      y: Phaser.Math.Clamp(h.y + CAM.LIFT - (this.lookY || 0), hy - APRON, r.h - hy),
     };
   }
 
@@ -372,7 +372,7 @@ export class RoomScene extends Phaser.Scene {
   }
 
   respawn() {
-    this.hero.reset(); this.trail.length = 0; this.acc = 0;
+    this.hero.reset(); this.heroView.reset(); this.lookY = 0; this.acc = 0;
     const t = this.camTarget(); this.cx = t.x; this.cy = t.y;
     this.cameras.main.fadeIn(260, 2, 3, 5);
   }
@@ -382,31 +382,21 @@ export class RoomScene extends Phaser.Scene {
     if (inp.respawn) { inp.respawn = false; this.respawn(); }
     this.acc += dt;
     while (this.acc >= MOVE.DT) {
-      h.step(inp.sample()); this.acc -= MOVE.DT;
+      h.step(inp.sample()); this.heroView.step(); this.acc -= MOVE.DT;
       if (h.exit) { this.respawn(); break; }
     }
     const a = this.acc / MOVE.DT, x = h.px + (h.x - h.px) * a, y = h.py + (h.y - h.py) * a;
 
     // camera: ease toward the hero, a little ahead of where they face
     this.lookX += (h.facing * CAM.LOOK_X - this.lookX) * Math.min(1, dt * 2.2);
+    // a long fall pulls the view down, so the ground shows before she meets it
+    this.lookY = (this.lookY || 0) + ((!h.onGround && h.vy <= -MOVE.FALL * 0.9 ? CAM.FALL_LOOK : 0) - (this.lookY || 0)) * Math.min(1, dt * 3);
     const t = this.camTarget(), e = 1 - Math.exp(-dt / CAM.DAMP), cap = CAM.MAX * dt;
     this.cx += Phaser.Math.Clamp((t.x - this.cx) * e, -cap, cap);
     this.cy += Phaser.Math.Clamp((t.y - this.cy) * e, -cap, cap);
     this.applyCamera(dt);
 
-    // hero placeholder: pose, lean and a scarf that trails behind
-    const s = this.heroSprite, sx = x * TILE, sy = (this.room.h - y) * TILE;
-    const moving = Math.abs(h.vx) > 0.1 && h.onGround;
-    s.setTexture(!h.onGround ? 'hero_j' : moving && Math.floor(time / 110) % 2 ? 'hero_b' : 'hero_a');
-    s.setFlipX(h.facing < 0);
-    const squash = h.onGround && h.landed < 6 ? 1 - 0.12 * (1 - h.landed / 6) : !h.onGround && h.vy > 6 ? 1.06 : 1;
-    s.setScale(h.dashing ? 1.18 : 2 - squash, h.dashing ? 0.88 : squash).setPosition(sx, sy + (moving ? Math.abs(Math.sin(time / 70)) * -1.5 * TILE / 32 : 0));
-    const neck = { x: sx - h.facing * 0.2 * TILE, y: sy - 1.3 * TILE };
-    this.trail.unshift(neck); if (this.trail.length > 16) this.trail.pop();
-    this.scarf.forEach((seg, i) => {
-      const p = this.trail[Math.min(this.trail.length - 1, 2 + i * 3)];
-      seg.setPosition(p.x - h.facing * (i + 1) * 0.12 * TILE, p.y + i * 0.05 * TILE + Math.sin(time / 130 + i) * 1.2 * TILE / 32);
-    });
+    this.heroView.draw(x, y, a, time);
   }
 
   // On-screen switches (also keys 1-8) so each part of the look can be judged on its own.

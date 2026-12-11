@@ -62,13 +62,22 @@ export function reopen({ pixel = PIXEL, biome = BIOME, scene = !noScene, room = 
 export const CAM_D = 20;
 export const f = z => CAM_D / (CAM_D + z);
 
-// Movement, from the kit's data/movement.json (50 Hz fixed step).
+// Movement. The reach numbers are the kit's (data/movement.json, 50 Hz fixed step): run, jump, dash, wall and double
+// jump are exactly its envelope, so the rooms the kit proved stay proven. What is added on top only forgives: longer
+// coyote time and input buffers, and nudges round corners. None of it lets the hero reach further.
 export const MOVE = {
   DT: 0.02, G: -47.4, RUN: 8.3, FALL: 20,
-  JUMP: 16.65, JUMP_STEPS: 10, JUMP_MIN: 4, COYOTE: 2, BUFFER: 2,
-  DASH: 20, DASH_STEPS: 13, DASH_CD: 0.6,
+  JUMP: 16.65, JUMP_STEPS: 10, JUMP_MIN: 4,
+  COYOTE: 5, BUFFER: 6,                          // kit: 2 and 2. 100 ms and 120 ms feel fair and reach no further
+  DASH: 20, DASH_STEPS: 13, DASH_CD: 0.6, DASH_BUFFER: 10,
+  WALL_SLIDE: 8, WALL_STICK: 3, WALL_COYOTE: 5, KICK: 16, KICK_LOCK: 5, KICK_STEPS: 10,
+  DOUBLE: 1.1, DOUBLE_WAIT: 4, DOUBLE_STEPS: 10,
+  HARD_FALL: 40,                                  // steps of falling (0.8 s) that make a landing a hard one
+  NUDGE_HEAD: 0.3, NUDGE_LIP: 0.35,              // how far a clipped corner is forgiven, tiles
   HW: 0.25, HT: 1.28125,
 };
+// Abilities the hero has: 0 none, 1 dash, 2 + wall cling, 3 + double jump (the kit's ladder). The look test has all.
+export const ABIL = Math.max(0, Math.min(3, +(q.get('abil') ?? 3)));
 
 // Camera follow (kit: damping 0.15, max speed 30).
-export const CAM = { DAMP: 0.15, MAX: 30, LOOK_X: 1.6, LIFT: 3.0 };
+export const CAM = { DAMP: 0.15, MAX: 30, LOOK_X: 1.6, LIFT: 3.0, FALL_LOOK: 2.2 };

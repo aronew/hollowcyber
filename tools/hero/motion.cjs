@@ -1,0 +1,172 @@
+// The hero's motion book as data: one card per sheet GPT Sol paints.
+// build-book.cjs turns it into docs/hero-motion-book.html (the prompts) and art/hero/motion.json (the timing that
+// tools/hero/prep.py and the game read). Change a card here, then run: node tools/hero/build-book.cjs
+//
+// Ticks are the game's fixed steps: 50 a second. The numbers match src/hero.js and src/config.js (MOVE): a dash is
+// 13 ticks, the second jump gathers for 4 ticks, a wall kick carries her for 5.
+//
+// Every cell is 512 px. She stands 320 px tall with her soles on y = 448 and her body centred on x = 256. The game
+// shrinks each cell 8 times, so she is 40 px tall beside 22 px tiles.
+
+const CELL = 512, GROUND = 448, CENTRE = 256, SHRINK = 8, WALL = 304;
+const EIGHT = { cols: 4, rows: 2, words: '2048×1024 px, 4 columns × 2 rows of 512-px cells' };
+const TWELVE = { cols: 4, rows: 3, words: '2048×1536 px, 4 columns × 3 rows of 512-px cells. If Sol cannot make that size, make frames 1–8 on a 2048×1024 sheet and frames 9–12 on a second one, saved with _a and _b' };
+
+// Her colours. prep.py snaps every pixel of a finished sheet to these, so all sheets match.
+const PALETTE = {
+  outline: '#0E0B12',
+  jacket: '#ECE9F1', jacketShade: '#B8B2C6', jacketDeep: '#7C7791',
+  scarf: '#B3245C', scarfLight: '#DB4580', scarfShade: '#771742',
+  suit: '#2C2632', suitLight: '#473E4F', suitDark: '#18151C',
+  skin: '#CB927B', skinShade: '#9A6556', hair: '#2B243A',
+  boot: '#8F8B98', bootDark: '#57525F',
+  glow: '#FF4FD0', glowLight: '#FFB6EE',
+};
+
+const CHARACTER = [
+  'THE CHARACTER (match attached image A, the character reference, exactly; match the approved key-pose sheet H1 exactly when it is attached)',
+  '- A young woman, a courier and climber: lean, athletic, long legs, quick and light on her feet. She never speaks in these sheets; her face is calm and set.',
+  '- Size: 320 px tall from her boot soles to the top of her hood when standing upright, at this cell size. The same size in every cell.',
+  '- Hood and jacket: a short, cropped, padded jacket in white (#ECE9F1, shadow #B8B2C6, deep shadow #7C7791) with a large pointed hood worn UP in every frame, puffy sleeves pushed up to the elbows with dark ribbed cuffs, a dark strap around the upper arm and a thin pink light strip (#FF4FD0) down the jacket front. The hood keeps its size and shape and only tilts with her head.',
+  '- Face and hair: under the hood, in its shadow, a tan face (#CB927B, shadow #9A6556) in profile and short dark violet hair (#2B243A) showing at the cheek.',
+  '- Scarf: a thick crimson scarf (#B3245C, light #DB4580, shadow #771742) wound twice around her neck and over her collar, with one short knot stub (about 30 px) at the back of her neck. DRAW ONLY THE WRAP AND THE STUB. Image A shows a long tail flying out behind her: leave that tail out of every frame. The game draws and animates the long tail itself.',
+  '- Bodysuit: a fitted suit in very dark plum (#2C2632, highlight #473E4F, shadow #18151C) from the neck to the ankles, with a few thin seam lines and a strap around the thigh.',
+  '- Gloves: dark fingerless gloves with a hard back plate and one small pink light (#FF4FD0) on each.',
+  '- Belt: a dark belt with one boxy grey pouch on the near hip, a small pink light on it.',
+  '- Boots: chunky grey boots (#8F8B98, shadow #57525F) with two wide straps and thick soles; a pink light strip (#FF4FD0, core #FFB6EE) along each sole. The boots are big: they make her feet easy to read.',
+  '- She carries nothing: no weapon, no bag on her back, no sheath. Both hands are empty.',
+  '- Never: the hood down, a long scarf tail, a cape or coat, armour plates, a sword, a mask or visor, bare legs, green anywhere on her.',
+];
+
+const frames = (task, list) => ({ task, list });
+const anim = (name, loop, ticks, extra = {}) => ({ name, loop, ticks, ...extra });
+
+const SHEETS = [
+  {
+    id: 'H1', group: 'keys', file: 'hero_keys', title: 'Key poses', size: EIGHT, reference: true, attach: ['A'],
+    about: 'Locks her look and proportions before any animation. Make it first; once you like it, attach it to every other card.',
+    ...frames('TASK: a key-pose sheet of the character in strict side view facing right, one pose per cell, all at the same scale. In cells 1–3 and 8 her soles are on the ground line; in the others she is in the air.', [
+      'Idle: standing easy, weight on the back leg, knees soft, arms loose at her sides with the hands half closed, the hood level, looking ahead.',
+      'Run, contact: leaning forward about 25 degrees, the front leg reaching far ahead with the heel about to touch, the back leg stretched out behind, the arms pumping (the near arm back, the far arm forward), fists loose.',
+      'Run, passing: the same lean, the standing leg bent under her, the other knee driving forward and up, the body at its lowest.',
+      'Jump, rising: the body stretched long and upright, one knee lifted, the other leg trailing straight down, both arms thrown up and forward, the hood tipped up.',
+      'Falling: the legs reaching down and slightly apart, knees a little bent, the arms raised out and up for balance, the hood tipped down to look where she will land.',
+      'Dash: the whole body thrown flat and forward like a dart, head and chest leading, the near arm stretched ahead, the far arm and both legs streaming straight back, the body almost horizontal.',
+      'Wall slide: she faces right, pressed against a wall that would stand at the right edge of her body (do not draw the wall). The near hand flat high on the wall, both boot soles braced against it with the knees bent, the hips held away, her head turned back to look over her shoulder to the left.',
+      'Landing: a deep crouch, both boots flat on the ground line, knees wide, one hand touching the ground between her feet, the other arm back for balance, the hood dipped.',
+    ]),
+  },
+  {
+    id: 'H2', group: 'ground', file: 'hero_idle', title: 'Idle (loop)', size: EIGHT, attach: ['Your approved H1', 'A'],
+    about: 'Standing, breathing, never frozen. 8 drawings, 64 ticks a loop.',
+    anims: [anim('idle', true, [8, 8, 8, 8, 8, 8, 8, 8])], grounded: 'all',
+    ...frames('TASK: her idle, a seamless loop, strict side view facing right. She stands easy with her weight on the back leg, arms loose, hands half closed. Slow breathing, small shifts of weight. Her boots do not move.', [
+      'At rest, breathing in: the chest and shoulders starting to rise.',
+      'Breathing in: the shoulders higher, the jacket hem lifting a little, the hood level.',
+      'Top of the breath: the chin up a touch, the fingers of the near hand opening.',
+      'Breathing out: the shoulders settling, the knees softening.',
+      'The weight easing onto the front leg, the hips shifting a few pixels, the near hand closing again.',
+      'Low point of the breath: the shoulders at their lowest, the hood dipped a degree or two.',
+      'The weight easing back, the far hand flexing.',
+      'Leading back into frame 1: the breath about to rise.',
+    ]),
+  },
+  {
+    id: 'H3', group: 'ground', file: 'hero_run', title: 'Run (loop)', size: EIGHT, attach: ['Your approved H1', 'A'],
+    about: 'Two strides a loop, 8 drawings, 24 ticks. She covers 4 tiles a loop, so the strides are long and low.',
+    anims: [anim('run', true, [3, 3, 3, 3, 3, 3, 3, 3])], grounded: 'all',
+    ...frames('TASK: her run, a seamless loop of two strides, strict side view facing right. Fast and light: the torso leaning forward about 25 degrees and held there, long low strides, the arms pumping opposite the legs with loose fists, the hood tipped slightly down. Her head stays almost level: the bounce is in the hips. She runs on the spot in the middle of the cell.', [
+      'Contact: the near leg reaching far ahead, heel touching the ground line; the far leg stretched behind with only the toe down; the near arm back, the far arm forward.',
+      'Down: the weight landing on the near leg, the knee bent deep, the body at its lowest; the far leg folding up behind.',
+      'Passing: the far knee swinging forward under her, the near leg pushing straight; the arms crossing at her sides.',
+      'Up: pushing off the near toe, the far knee driving high and forward, the body at its highest, both boots close to leaving the ground.',
+      'Contact: the far leg reaching far ahead, heel touching the ground line; the near leg stretched behind; the arms swapped.',
+      'Down: the weight landing on the far leg, the body at its lowest; the near leg folding up behind.',
+      'Passing: the near knee swinging forward under her; the arms crossing.',
+      'Up: pushing off the far toe, the near knee driving high, leading back into frame 1.',
+    ]),
+  },
+  {
+    id: 'H4', group: 'ground', file: 'hero_run_ends', title: 'Run: start, stop and turn', size: EIGHT, attach: ['Your approved H1', 'Your approved H3 (the run)', 'A'],
+    about: 'Frames 1–2: the start. 3–5: the stop. 6–8: the turn. She moves at full speed the instant the stick moves, so these are short: they dress the change, they do not delay it.',
+    anims: [anim('runStart', false, [2, 2]), anim('runStop', false, [2, 3, 3]), anim('turn', false, [2, 2, 2])], grounded: 'all',
+    ...frames('TASK: three short transitions for her run, strict side view. In frames 1–5 she faces right. Frames 6–8 are a turn that ENDS facing right: she was running to the left and plants to go right.', [
+      'Start: from standing, the body dropping and tipping far forward, the back leg loading, the arms cocked.',
+      'Start: exploding forward, the back leg driving straight, the front knee up: it leads into the run\'s frame 4.',
+      'Stop: the front heel digging in ahead of her, the body leaning BACK against the speed, the arms thrown forward.',
+      'Stop: sliding on both soles, knees bent, the body coming upright, the arms dropping.',
+      'Stop: nearly standing, the weight settling onto the back leg: it leads into the idle.',
+      'Turn: her body still faces LEFT but leans to the right, away from where she was going; the left foot planted far out to the left as a brake, the head already turned to the right.',
+      'Turn: the hips swinging round to face the viewer, low, both knees bent, one hand near the ground.',
+      'Turn: facing right now, low, pushing off: it leads into the run\'s frame 4.',
+    ]),
+  },
+  {
+    id: 'H5', group: 'air', file: 'hero_air', title: 'Jump, fall and land', size: TWELVE, attach: ['Your approved H1', 'A'],
+    about: 'Frames 1–3: rising (the last one holds). 4–5: the top of the jump (the last holds). 6–8: falling (a loop). 9–10: landing. 11–12: a hard landing after a long fall. The jump leaves the ground on the very tick the button goes down, so there is no crouch before it.',
+    anims: [anim('rise', false, [2, 3, 4]), anim('apex', false, [3, 4]), anim('fall', true, [3, 3, 3]), anim('land', false, [2, 3]), anim('hardLand', false, [4, 5])],
+    grounded: [9, 10, 11, 12],
+    ...frames('TASK: her jump, fall and landings, strict side view facing right. In the air frames (1–8) her hips stay at about y = 290; in the landing frames (9–12) her soles are on the ground line.', [
+      'Take-off, already in the air: the body stretched as long as it goes, the legs straight down with the toes pointed, both arms thrown up, the hood tipped up.',
+      'Rising: one knee drawing up, the arms opening forward, the body still long.',
+      'Rising, slowing (this one holds): the front knee high, the back leg trailing, the arms out in front, relaxed.',
+      'The top: the body compact and light, both knees tucked, the arms out to the sides for balance, the hood level.',
+      'Tipping over (this one holds): the legs starting to unfold downward, the hood dipping to look down, the arms lifting.',
+      'Falling: the legs reaching down, slightly apart, the arms raised out and up, the jacket hem lifting.',
+      'Falling: the same pose, the arms a little higher, the knees a little more bent, the hem flapping.',
+      'Falling: the arms and hem between the last two: it leads back into frame 6.',
+      'Landing: both boots flat on the ground line, the knees bending deep, the arms swinging down.',
+      'Landing: rising out of the crouch, nearly upright: it leads into the idle or the run.',
+      'Hard landing: a very deep crouch, one hand slammed to the ground between her boots, the other arm thrown back, the head down.',
+      'Hard landing: pushing up off the hand, the head lifting: it leads into frame 10.',
+    ]),
+  },
+  {
+    id: 'H6', group: 'air', file: 'hero_dash', title: 'The dash', size: EIGHT, attach: ['Your approved H1', 'A'],
+    about: 'Frame 1: the burst. 2–4: the dash itself (a loop; the dash lasts 13 ticks and crosses 5 tiles). 5–6: coming out of it on the ground. 7–8: coming out of it in the air.',
+    anims: [anim('dash', true, [2, 3, 3, 3], { loopFrom: 1 }), anim('dashEnd', false, [3, 3]), anim('dashEndAir', false, [3, 3])],
+    grounded: [5, 6],
+    ...frames('TASK: her dash, strict side view facing right. She throws herself flat and forward like a dart. In frames 1–4 and 7–8 her hips are at about y = 330 (the dash keeps her at the height she started at, low to the ground); in frames 5–6 her soles are on the ground line. No speed lines, no glow, no afterimages: the game adds them.', [
+      'The burst: the body snapping from upright to horizontal, the chest already forward, the back leg kicking off, the arms sweeping back.',
+      'Dash: the body flat and stretched, head and chest leading, the near arm reaching ahead, the far arm and both legs streaming straight back, the boots together.',
+      'Dash: the same line, the legs scissored a little, the jacket hem rippling.',
+      'Dash: the same line, the legs together again, the near hand opening: it leads back into frame 2.',
+      'Out on the ground: the front boot stamping down ahead as a brake, the body swinging upright, the arms forward.',
+      'Out on the ground: low and balanced, both boots down, ready to run: it leads into the run or the idle.',
+      'Out in the air: the body swinging upright, the knees coming up under her, the arms opening.',
+      'Out in the air: upright, the legs unfolding: it leads into the fall.',
+    ]),
+  },
+  {
+    id: 'H7', group: 'air', file: 'hero_wall', title: 'Wall slide and wall kick', size: EIGHT, attach: ['Your approved H1', 'A'],
+    about: 'Frames 1–2: catching the wall. 3–5: sliding down it (a loop). 6–8: the kick away. The game flips the sheet for walls on her left.',
+    anims: [anim('wallCatch', false, [2, 3]), anim('wallSlide', true, [5, 5, 5]), anim('kick', false, [2, 2, 3])],
+    ...frames('TASK: her wall slide and wall kick, strict side view. The wall is a vertical line at x = ' + WALL + ' in every cell, just right of her body: do NOT draw it, but her hand and boot soles touch exactly that line in frames 1–6. Her hips stay at about y = 300. In frames 1–5 her body faces right, toward the wall. Frames 6–8 are the kick: she springs away to the LEFT and ends facing left.', [
+      'Catch: arriving at the wall, the near hand slapping flat against it high up, the front boot touching it, the body still swinging in.',
+      'Catch: both soles braced on the wall with the knees bent, the hips held away from it, the head turning back to look over her shoulder to the left.',
+      'Slide: braced on both soles and one hand, looking back over her shoulder, the free arm hanging loose; the jacket hem lifting as she slides down.',
+      'Slide: the same pose, the hand a little lower on the wall, the knees a little straighter.',
+      'Slide: between the last two: it leads back into frame 3.',
+      'Kick: the knees folding tight against the wall, the body coiled, the head and chest already turned to the left.',
+      'Kick: the legs driving straight off the wall, the body stretched out to the left and up, the arms reaching left.',
+      'Kick: flying up and to the left, facing left, one knee coming up: it leads into the jump\'s rising frames.',
+    ]),
+  },
+  {
+    id: 'H8', group: 'air', file: 'hero_double', title: 'The second jump', size: EIGHT, attach: ['Your approved H1', 'A'],
+    about: 'Frames 1–2: gathering (she hangs in the air for 4 ticks). 3–8: the kick off nothing and a forward flip, then out into the rise. 17 ticks in all.',
+    anims: [anim('double', false, [2, 2, 2, 2, 2, 2, 2, 3])],
+    ...frames('TASK: her second jump in mid-air, strict side view facing right. A tight gather, then a stamp downward off nothing and one fast forward somersault. Her hips stay at about y = 290 in every frame. No ring, no flash, no glow under her boots: the game adds them.', [
+      'Gather: the knees snapping up to her chest, the arms pulled in, the hood dipped.',
+      'Gather: tighter still, a ball, the boots together under her.',
+      'Stamp: both legs driving straight down as if off a step, the body shooting up long, the arms thrown up.',
+      'Flip: tucking forward, the head going down and forward, the knees coming up behind.',
+      'Flip: upside down in a tight tuck, the boots at the top, the hood at the bottom.',
+      'Flip: three quarters round, the boots coming down ahead of her, the back to the ground.',
+      'Flip: nearly upright again, opening out, the arms spreading.',
+      'Upright and long, one knee up, the arms forward: it leads into the jump\'s rising frames.',
+    ]),
+  },
+];
+
+module.exports = { CELL, GROUND, CENTRE, SHRINK, WALL, PALETTE, CHARACTER, SHEETS };

@@ -1,0 +1,322 @@
+{
+ "cell": 512,
+ "ground": 448,
+ "centre": 256,
+ "shrink": 8,
+ "palette": {
+  "outline": "#0E0B12",
+  "jacket": "#ECE9F1",
+  "jacketShade": "#B8B2C6",
+  "jacketDeep": "#7C7791",
+  "scarf": "#B3245C",
+  "scarfLight": "#DB4580",
+  "scarfShade": "#771742",
+  "suit": "#2C2632",
+  "suitLight": "#473E4F",
+  "suitDark": "#18151C",
+  "skin": "#CB927B",
+  "skinShade": "#9A6556",
+  "hair": "#2B243A",
+  "boot": "#8F8B98",
+  "bootDark": "#57525F",
+  "glow": "#FF4FD0",
+  "glowLight": "#FFB6EE"
+ },
+ "sheets": [
+  {
+   "id": "H2",
+   "file": "hero_idle",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "anims": [
+    {
+     "name": "idle",
+     "loop": true,
+     "ticks": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+     ],
+     "first": 0,
+     "count": 8
+    }
+   ]
+  },
+  {
+   "id": "H3",
+   "file": "hero_run",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "anims": [
+    {
+     "name": "run",
+     "loop": true,
+     "ticks": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+     ],
+     "first": 0,
+     "count": 8
+    }
+   ]
+  },
+  {
+   "id": "H4",
+   "file": "hero_run_ends",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "anims": [
+    {
+     "name": "runStart",
+     "loop": false,
+     "ticks": [
+      2,
+      2
+     ],
+     "first": 0,
+     "count": 2
+    },
+    {
+     "name": "runStop",
+     "loop": false,
+     "ticks": [
+      2,
+      3,
+      3
+     ],
+     "first": 2,
+     "count": 3
+    },
+    {
+     "name": "turn",
+     "loop": false,
+     "ticks": [
+      2,
+      2,
+      2
+     ],
+     "first": 5,
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "H5",
+   "file": "hero_air",
+   "cols": 4,
+   "rows": 3,
+   "grounded": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "anims": [
+    {
+     "name": "rise",
+     "loop": false,
+     "ticks": [
+      2,
+      3,
+      4
+     ],
+     "first": 0,
+     "count": 3
+    },
+    {
+     "name": "apex",
+     "loop": false,
+     "ticks": [
+      3,
+      4
+     ],
+     "first": 3,
+     "count": 2
+    },
+    {
+     "name": "fall",
+     "loop": true,
+     "ticks": [
+      3,
+      3,
+      3
+     ],
+     "first": 5,
+     "count": 3
+    },
+    {
+     "name": "land",
+     "loop": false,
+     "ticks": [
+      2,
+      3
+     ],
+     "first": 8,
+     "count": 2
+    },
+    {
+     "name": "hardLand",
+     "loop": false,
+     "ticks": [
+      4,
+      5
+     ],
+     "first": 10,
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "H6",
+   "file": "hero_dash",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [
+    5,
+    6
+   ],
+   "anims": [
+    {
+     "name": "dash",
+     "loop": true,
+     "ticks": [
+      2,
+      3,
+      3,
+      3
+     ],
+     "loopFrom": 1,
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "dashEnd",
+     "loop": false,
+     "ticks": [
+      3,
+      3
+     ],
+     "first": 4,
+     "count": 2
+    },
+    {
+     "name": "dashEndAir",
+     "loop": false,
+     "ticks": [
+      3,
+      3
+     ],
+     "first": 6,
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "H7",
+   "file": "hero_wall",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [],
+   "anims": [
+    {
+     "name": "wallCatch",
+     "loop": false,
+     "ticks": [
+      2,
+      3
+     ],
+     "first": 0,
+     "count": 2
+    },
+    {
+     "name": "wallSlide",
+     "loop": true,
+     "ticks": [
+      5,
+      5,
+      5
+     ],
+     "first": 2,
+     "count": 3
+    },
+    {
+     "name": "kick",
+     "loop": false,
+     "ticks": [
+      2,
+      2,
+      3
+     ],
+     "first": 5,
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "H8",
+   "file": "hero_double",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [],
+   "anims": [
+    {
+     "name": "double",
+     "loop": false,
+     "ticks": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3
+     ],
+     "first": 0,
+     "count": 8
+    }
+   ]
+  }
+ ]
+}
