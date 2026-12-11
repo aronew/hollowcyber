@@ -5,6 +5,7 @@
 import * as Phaser from 'phaser';
 import { TILE, MOVE as M } from './config.js';
 import { Glow } from './fx/glow.js';
+import { GUN } from './gun.js';
 
 const U = TILE / 22;                       // sheets are drawn for 22-px tiles
 const SCARF = [0xb3245c, 0xdb4580, 0x771742], GHOST = 0xff4fd0;
@@ -21,7 +22,11 @@ const SHOTS = {
 const STANDIN = {
   jab1: ['dashEnd', 0], jab2: ['runStop', 0], kick3: ['runStop', 0], riser: ['rise', 1], airKick: ['dashEndAir', 0],
   dive: ['fall', 0], diveLand: ['hardLand', 0], slide: ['hardLand', 0],
+  shoot: ['jab1', 2], charge: ['jab1', 2], blast: ['jab1', 2],
 };
+// The gun's pictures and what she is doing underneath: where a gun sheet is missing, the plain one plays instead.
+const SYNC = new Set(['run', 'gunRun']);   // the same stride: one takes over from the other on the same frame
+const GUNPOSE = new Set(['shoot', 'airShoot', 'wallShoot', 'blast', 'airBlast']);
 const AWAY = new Set(['kick']);            // drawn springing off a wall on her right, so they end facing left
 
 export function preloadHero(scene) {
@@ -43,14 +48,16 @@ export class HeroView {
     this.ghosts = Array.from({ length: 8 }, () => scene.add.image(0, 0, standIn.a).setDepth(107).setBlendMode(Phaser.BlendModes.ADD).setVisible(false));
     this.fx = new Glow(scene);
     this.streak = this.fx.newTrail({ maxAge: 13 });          // the ribbon a dash leaves
-    this.objects = [this.sprite, this.tail, ...this.ghosts, ...this.fx.objects];
+    this.boltTrails = new Map();                              // a ribbon for each bolt in flight
+    this.hud = scene.add.graphics().setScrollFactor(0).setDepth(200);
+    this.objects = [this.sprite, this.tail, ...this.ghosts, ...this.fx.objects, this.hud];
     this.reset();
   }
 
   reset() {
     this.base = 'idle'; this.cur = 'idle'; this.shot = null; this.i = 0; this.t = 0; this.tick = 0;
     this.knots = null; this.lastFacing = this.hero.facing;
-    this.fx.reset();
+    this.fx.reset(); this.boltTrails.clear(); this.dryT = 0; this.cellT = 0;
     for (const g of this.ghosts) g.setVisible(false);
   }
 
@@ -58,9 +65,30 @@ export class HeroView {
     if (h.sliding > 0) return 'slide';
     if (h.atk) return h.atk.m.name;
     if (h.dashing > 0) return 'dash';
-    if (h.wall) return 'wallSlide';
-    if (!h.onGround) return h.vy > 3 ? 'rise' : h.vy < -3 ? 'fall' : 'apex';
-    return Math.abs(h.vx) > 0.1 ? 'run' : 'idle';
+    const fired = h.gunPose > 0, blast = fired && h.gunKind === 'blast', aim = fired || h.charge >= GUN.chargeFrom;
+    const or = (gun, plain) => (aim && (this.anims[gun] || STANDIN[gun]) ? gun : plain);
+    if (h.wall) return or('wallShoot', 'wallSlide');
+    if (!h.onGround) return or(blast ? 'airBlast' : 'airShoot', h.vy > 3 ? 'rise' : h.vy < -3 ? 'fall' : 'apex');
+    if (blast) return or('blast', 'idle');
+    return Math.abs(h.vx) > 0.1 ? or('gunRun', 'run') : or(fired ? 'shoot' : 'charge', 'idle');
+  }
+
+  // A bolt in flight, once a step; then what became of it.
+  boltFly(b) {
+    const big = b.kind === 'blast', x = b.x * TILE, y = (this.scene.room.h - b.y) * TILE;
+    let t = this.boltTrails.get(b.id);
+    if (!t) {
+      t = this.fx.trails.find(o => o.bolt && !o.pts.length && ![...this.boltTrails.values()].includes(o)) || Object.assign(this.fx.newTrail({}), { bolt: true });
+      t.maxAge = big ? 11 : 6; t.mid = big ? 'rose' : 'pink';
+      this.boltTrails.set(b.id, t); this.fx.trailPoint(t, b.x0 * TILE, y, big ? 10 : 6);
+    }
+    this.fx.trailPoint(t, x, y, big ? 10 : 6); this.fx.boltFly(x, y, b.dir, big);
+  }
+  boltEnd(b, how) {
+    const big = b.kind === 'blast', x = b.x * TILE, y = (this.scene.room.h - b.y) * TILE, t = this.boltTrails.get(b.id);
+    if (t) this.fx.trailPoint(t, x, y, big ? 10 : 6);
+    if (how === 'hit') this.fx.boltHit(x, y, b.dir, big); else this.fx.boltEnd(x, y, b.dir, big, how === 'wall');
+    if (how !== 'hit' || !b.g.pierce) this.boltTrails.delete(b.id);
   }
 
   // One fixed step: pick the animation, advance it, and answer what just happened with dust.
@@ -81,6 +109,10 @@ export class HeroView {
       else if (e === 'pogo') { fx.ring(X, Y, 8, 60, { sy: 0.3, w: 6, col: 'white', life: 10 }); this.ghost(); }
       else if (e === 'slide') fx.dashStart(X, Y, h.facing, true, Y - 0.3 * TILE);
       else if (e === 'dashEnd' || e === 'dashEndAir') { shot = e; fx.dashEnd(X, mid, h.facing); }
+      else if (e === 'shot' || e === 'blast') { const z = h.muzzle(); fx.muzzle(z.x * TILE, (this.scene.room.h - z.y) * TILE, h.gunDir, e === 'blast', h.onGround ? Y : undefined); this.refire = true; if (e === 'blast') this.ghost(); }
+      else if (e === 'charged') { const z = h.muzzle(); fx.charged(z.x * TILE, (this.scene.room.h - z.y) * TILE); }
+      else if (e === 'dry') { const z = h.muzzle(); fx.dry(z.x * TILE, (this.scene.room.h - z.y) * TILE, z.dir); this.dryT = 14; }
+      else if (e === 'cellUp') this.cellT = 8;
     }
     h.events.length = 0;
     if (base === 'run' && was === 'idle') shot = 'runStart';
@@ -91,7 +123,13 @@ export class HeroView {
     if (this.shot && !SHOTS[this.shot].includes(base)) this.shot = null;
 
     const name = this.shot || base;
-    if (name !== this.cur) { this.cur = name; this.i = 0; this.t = 0; }
+    if (name !== this.cur) {
+      const keep = SYNC.has(name) && SYNC.has(this.cur) && this.anims[name];
+      this.cur = name; if (!keep) { this.i = 0; this.t = 0; }
+      // taking aim without having fired: straight to the settled frame, not the flash
+      const an = this.anims[name]; if (an && GUNPOSE.has(name) && !this.refire && h.gunPose === 0) this.i = an.ticks.length - 1;
+    } else if (this.refire && GUNPOSE.has(name)) { this.i = 0; this.t = 0; }
+    this.refire = false;
     const a = this.anims[name];
     if (a && ++this.t >= a.ticks[this.i]) {
       this.t = 0;
@@ -109,6 +147,9 @@ export class HeroView {
     if (h.atk && h.atk.m.name === 'dive' && !h.onGround && h.atk.t > h.atk.m.startup) { fx.diveShed(X, Y, h.facing); if (this.tick % 2 === 0) this.ghost(); }
     if (h.wall && h.vy < -2 && this.tick % 3 === 0) fx.wallSlide(X + h.wall * M.HW * TILE, Y - 1.0 * TILE, -h.wall);
     if (base === 'run' && this.tick % 12 === 0) fx.step(X - h.facing * 0.2 * TILE, Y, h.facing);
+    if (h.charge >= GUN.chargeFrom) { const z = h.muzzle(), k = Math.min(1, (h.charge - GUN.chargeFrom) / (GUN.blast.hold - GUN.chargeFrom)); fx.chargeGather(z.x * TILE, (this.scene.room.h - z.y) * TILE, k, h.charge >= GUN.blast.hold, this.tick); }
+    if (this.dryT > 0) this.dryT--;
+    if (this.cellT > 0) this.cellT--;
     this.swing();
   }
 
@@ -178,6 +219,15 @@ export class HeroView {
     }
 
     this.fx.update(this.scene.game.loop.delta / 16.667); this.fx.draw();
+
+    // the gun's cell: a row of pips, top left. They dim as she fires, and all blink when she pulls on an empty one.
+    const hud = this.hud, p = Math.max(2, Math.round(U * 2)); hud.clear();
+    for (let k = 0; k < GUN.cell; k++) {
+      const on = k < h.cell, x0 = p * 4 + k * p * 4, y0 = p * 4;
+      hud.fillStyle(0x05060a, 0.7); hud.fillRect(x0 - p / 2, y0 - p / 2, p * 4, p * 3);
+      hud.fillStyle(this.dryT > 0 && this.dryT % 6 < 3 ? 0xffffff : on ? (this.cellT > 0 && k === h.cell - 1 ? 0xffffff : k < GUN.blast.cost && h.charge >= GUN.blast.hold ? 0xffb6ee : 0xff4fd0) : 0x3a2a44, 1);
+      hud.fillRect(x0, y0, p * 3, p * 2);
+    }
     for (const gh of this.ghosts) if (gh.visible) {
       const age = (this.scene.time.now - gh.born) / 240;
       if (age >= 1) gh.setVisible(false); else gh.setAlpha(0.42 * (1 - age));

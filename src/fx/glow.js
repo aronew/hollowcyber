@@ -203,6 +203,58 @@ export class Glow {
     this.puff(x - f * rand(4, 18) * u, y - 3 * u, -f * rand(1, 3), rand(-0.9, 0), rand(6, 12));
     if (Math.random() < 0.8) this.spark(x + f * 10 * u, y - 2 * u, f > 0 ? Math.PI + 0.35 : -0.35, rand(3, 8), { col: pick(['white', 'rose', 'neon', 'yellow']), grav: 0.2, life: rand(7, 13) });
   }
+  // ---- the gun. (x, y) is the muzzle; f is the way it points. ---------------------------------------------------------
+  muzzle(x, y, f, big, feetY) {
+    const fwd = f > 0 ? 0 : Math.PI;
+    if (!big) {
+      this.glint(x + f * 6 * u, y, 46, { rot: 0 }); this.light(x, y, 110, 'neon', 6, 0.5);
+      this.ring(x + f * 4 * u, y, 4, 30, { sx: 0.35, w: 5, col: 'rose', life: 7 });
+      this.sparkBurst(x, y, fwd, 0.45, 6, 6, 16, { cols: ['white', 'rose', 'neon'], grav: 0.05, life: 9 });
+      this.line(x, y, fwd, 6, 40, 46, { w: 4, col: 'white', life: 6 });
+      this.shake(0.07, fwd + Math.PI);
+    } else {
+      this.glint(x + f * 10 * u, y, 120, { rot: 0 }); this.light(x, y, 200, 'neon', 12, 0.38);
+      this.ring(x + f * 6 * u, y, 8, 86, { sx: 0.35, w: 10, col: 'white', life: 11 }); this.ring(x + f * 22 * u, y, 6, 60, { sx: 0.35, w: 7, col: 'neon', life: 14 });
+      this.sparkBurst(x, y, fwd, 0.6, 20, 8, 26, { cols: ['white', 'rose', 'neon', 'purple'], grav: 0.05 });
+      this.sparkBurst(x, y, fwd + Math.PI, 0.9, 8, 3, 9, {});
+      this.lineBurst(x, y, 7, { ang: fwd, spread: 0.16, d0: 16 }); this.emberBurst(x, y, 8, 4);
+      if (feetY !== undefined) for (let i = 0; i < 6; i++) this.puff(x - f * rand(20, 50) * u, feetY - 3 * u, f * rand(1, 5), rand(-1, 0), rand(9, 16));
+      this.shake(0.4, fwd + Math.PI);
+    }
+  }
+  // The head of a bolt in flight, once a step.
+  boltFly(x, y, f, big) {
+    this.light(x, y, big ? 80 : 60, 'neon', 3, big ? 0.3 : 0.45);
+    if (big) { this.glint(x, y, 54, { rot: 0, life: 3 }); this.spark(x, y, (f > 0 ? Math.PI : 0) + rand(-0.9, 0.9), rand(3, 9), { col: pick(HERO), grav: 0.05, life: rand(8, 14) }); if (Math.random() < 0.5) this.ember(x, y + rand(-8, 8) * u, -f * rand(0, 2), rand(-1, 1), { life: rand(10, 22), r: rand(2, 5) }); }
+    else if (Math.random() < 0.5) this.spark(x, y, (f > 0 ? Math.PI : 0) + rand(-0.6, 0.6), rand(2, 6), { col: pick(HERO), grav: 0.05, life: rand(5, 9), w: 1.4 });
+  }
+  // A bolt ending on a wall or in the air.
+  boltEnd(x, y, f, big, wall) {
+    const back = f > 0 ? Math.PI : 0;
+    if (!wall) { this.glint(x, y, big ? 50 : 26, { life: 6 }); this.sparkBurst(x, y, back + Math.PI, 0.5, big ? 8 : 3, 2, 7, { grav: 0.05, life: 8 }); return; }
+    this.glint(x, y, big ? 100 : 50); this.ring(x, y, 4, big ? 90 : 40, { sx: 0.4, w: big ? 9 : 5, col: 'rose', life: big ? 13 : 8 });
+    this.sparkBurst(x, y, back, 1.1, big ? 20 : 8, 4, big ? 20 : 12, { cols: ['white', 'rose', 'neon', 'yellow'] });
+    this.light(x, y, big ? 200 : 90, 'neon', big ? 12 : 7, 0.45);
+    if (big) { this.emberBurst(x, y, 10, 5); this.lineBurst(x, y, 6, { ang: back, spread: 0.7, d0: 16, scale: 0.6 }); this.shake(0.3, back + Math.PI); }
+    for (let i = 0; i < (big ? 5 : 2); i++) this.puff(x - f * rand(0, 8) * u, y + rand(-8, 8) * u, -f * rand(0.5, 3), rand(-1, 0.4), rand(6, 12));
+  }
+  // The charge gathering at the muzzle, once a step. k: 0..1 how full.
+  chargeGather(x, y, k, full, tick) {
+    const a = rand(TAU), R = rand(40, 80) * (1.1 - k * 0.4);
+    this.ember(x + Math.cos(a) * R * u, y + Math.sin(a) * R * u, -Math.cos(a) * R / 9, -Math.sin(a) * R / 9, { life: 9, r: rand(1.5, 3), rise: 0, col: pick(['rose', 'neon', 'neon']) });
+    this.light(x, y, 30 + k * 36, 'neon', 3, 0.1 + k * 0.14);
+    if (full) { if (tick % 5 === 0) this.glint(x, y, 44 + rand(0, 16), { life: 6 }); if (tick % 3 === 0) this.spark(x, y, rand(TAU), rand(3, 7), { col: pick(['white', 'rose']), grav: 0, life: 7, w: 1.4 }); }
+  }
+  charged(x, y) { this.ring(x, y, 70, 6, { w: 6, col: 'white', life: 8 }); this.glint(x, y, 90); this.light(x, y, 160, 'rose', 8, 0.5); }
+  dry(x, y, f) { this.sparkBurst(x, y, f > 0 ? 0 : Math.PI, 0.9, 3, 1, 4, { cols: ['white'], life: 6, w: 1.2 }); this.puff(x, y, f * 0.6, -0.6, 5, { life: 14 }); }
+  // A bolt meeting a target.
+  boltHit(x, y, f, big) {
+    const ang = f > 0 ? 0 : Math.PI;
+    if (big) { this.hit(x, y, ang, 2); return; }
+    this.glint(x, y, 54); this.sparkBurst(x, y, ang + Math.PI, 1.0, 8, 4, 13, { cols: ['white', 'rose', 'neon'] }); this.sparkBurst(x, y, ang, 0.5, 4, 5, 12, {});
+    this.ring(x, y, 4, 40, { w: 5, life: 8, col: 'rose' }); this.light(x, y, 90, 'neon', 7, 0.4); this.shake(0.08, ang);
+  }
+
   // A hit landing at (x, y). `ang` is the way the blow travels, `power` 0..2.
   hit(x, y, ang, power) {
     const back = ang + Math.PI;

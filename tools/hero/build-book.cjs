@@ -41,7 +41,7 @@ const MOTION = [
 ].join('\n');
 
 function prompt(s) {
-  const lines = [STYLE(s.size), '', M.CHARACTER.join('\n'), ''];
+  const lines = [STYLE(s.size), '', (s.character || M.CHARACTER).join('\n'), ''];
   if (!s.reference) lines.push(MOTION, '');
   lines.push(s.task, '');
   let n = 0;
@@ -71,6 +71,7 @@ const GROUPS = [
   ['ground', 'On the ground', 'Idle and run', 'She is at full speed the instant the stick moves and stops dead when it is let go. The start, stop and turn frames dress those changes without slowing them.'],
   ['air', 'In the air', 'Jump, dash, wall and second jump', 'Every one of these answers on the tick the button goes down, so none of them starts with a wind-up on the ground.'],
   ['fight', 'Fighting', 'Fists and feet', 'Three presses are jab, cross and a spinning back kick. Down with attack is a rising kick on the ground and a dive kick in the air; attack alone in the air is a flying side kick; down with dash is the slide. Every hit lands within a tenth of a second of the press, and the game adds the arcs, sparks and freeze.'],
+  ['gun', 'Shooting', 'The arc pistol', 'A tap fires one fast bolt: standing, running, in the air, sliding or off a wall. Holding the button after a shot gathers a blast that goes through what it hits and shoves her back. The gun holds six shots, refills on its own, and every blow she lands with fists or feet puts one back. These three sheets are the only ones where she holds anything. Until they are painted the game shows her punching pose and her plain run in their place.'],
 ];
 const total = sheets.reduce((n, s) => n + s.cols * s.rows, 0);
 const card = s => {

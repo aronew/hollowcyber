@@ -4,6 +4,7 @@ import { Room } from '../room.js';
 import { Hero } from '../hero.js';
 import { HeroView, preloadHero } from '../heroView.js';
 import { Dummy } from '../dummy.js';
+import { Bolts } from '../gun.js';
 import { makeInput } from '../input.js';
 import { palette, num, biomeIds, biomeInfo } from '../look/palette.js';
 import { layer, addTexture, lightTextures, PROPS, propColours, box, poly, disc, registry } from '../look/draw.js';
@@ -181,7 +182,7 @@ export class RoomScene extends Phaser.Scene {
     this.heroView = new HeroView(this, this.hero, { a: 'hero_a', b: 'hero_b', j: 'hero_j' });
     this.groups.actor.push(...this.heroView.objects);
     // a training post on the first flat ground to the right of where she starts
-    this.dummies = []; this.hitstop = 0;
+    this.dummies = []; this.hitstop = 0; this.bolts = new Bolts();
     for (let dx = 5; dx < 14 && !this.dummies.length; dx++) {
       const x = Math.floor(look.spawn[0]) + dx;
       for (let y = Math.ceil(look.spawn[1]) + 1; y >= Math.floor(look.spawn[1]) - 3; y--) {
@@ -383,7 +384,7 @@ export class RoomScene extends Phaser.Scene {
   }
 
   respawn() {
-    this.hero.reset(); this.heroView.reset(); this.lookY = 0; this.acc = 0;
+    this.hero.reset(); this.heroView.reset(); this.bolts.reset(); this.lookY = 0; this.acc = 0;
     const t = this.camTarget(); this.cx = t.x; this.cy = t.y;
     this.cameras.main.fadeIn(260, 2, 3, 5);
   }
@@ -405,6 +406,14 @@ export class RoomScene extends Phaser.Scene {
           this.heroView.fx.hit(hx, hy, ang, m.power); h.landedHit(m); this.hitstop = m.hitstop;
         }
       }
+      // what she fired, and the bolts already in flight
+      const v = this.heroView;
+      for (const s of h.shots) this.bolts.spawn(s);
+      h.shots.length = 0;
+      this.bolts.step(this.room, this.dummies, {
+        fly: b => v.boltFly(b), wall: b => v.boltEnd(b, 'wall'), fade: b => v.boltEnd(b, 'fade'),
+        hit: (b) => { v.boltEnd(b, 'hit'); this.hitstop = Math.max(this.hitstop, b.g.hitstop); },
+      });
       this.heroView.step();
       if (h.exit) { this.respawn(); break; }
     }

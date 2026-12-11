@@ -38,6 +38,10 @@ const CHARACTER = [
   '- Never: the hood down, a long scarf tail, a cape or coat, armour plates, a sword, a mask or visor, bare legs, green anywhere on her.',
 ];
 
+// The gun sheets are the one place she holds something: the same lines, with the pistol in place of the empty hands.
+const PISTOL = '- IN THIS SHEET SHE HOLDS HER ARC PISTOL in her near hand: a compact, blocky sidearm about 70 px long and 40 px tall at this size, drawn the same in every frame. A short squared barrel with a white top shell (#ECE9F1, shadow #B8B2C6) over a dark gunmetal frame and grip (#2C2632, highlight #57525F), and one pink light strip (#FF4FD0, core #FFB6EE) along the side of the barrel, always lit. No scope, no long barrel, no magazine sticking out. When it is not in use it clips to the back of her belt under the jacket hem, so no other sheet shows it.';
+const GUN_CHARACTER = CHARACTER.map(l => l.startsWith('- She carries nothing') ? PISTOL : l.startsWith('- Never:') ? l.replace('a sword,', 'a sword, a rifle or any second gun,') : l);
+
 const frames = (task, list) => ({ task, list });
 const anim = (name, loop, ticks, extra = {}) => ({ name, loop, ticks, ...extra });
 
@@ -230,6 +234,51 @@ const SHEETS = [
       'Slide, dropping in: from a run, the hips dropping and the legs shooting forward, one hand reaching back toward the ground.',
       'Slide: low along the ground, the near leg straight out ahead with the boot leading, the other knee bent up, leaning back on one hand that trails on the ground behind her, the hood level, looking ahead. Her whole body is under 170 px tall here.',
       'Slide: the same pose, the trailing hand lifted a little, the jacket hem fluttering back: it leads back into frame 7.',
+    ]),
+  },
+  {
+    id: 'H13', group: 'gun', file: 'hero_gun', title: 'Shot, charge and blast, standing', size: EIGHT, attach: ['Your approved H1', 'A'], character: GUN_CHARACTER,
+    about: 'Frames 1–3: a quick shot; the bolt leaves on the tick the button goes down, so frame 1 is already firing. 4–5: holding the charge (a loop). 6–8: the blast, which shoves her back.',
+    anims: [anim('shoot', false, [2, 3, 4]), anim('charge', true, [4, 4]), anim('blast', false, [3, 4, 5])], grounded: 'all',
+    ...frames('TASK: her pistol on the ground, strict side view facing right. Both boots on the ground line. In frames 1, 3, 4 and 5 the pistol is level and its muzzle tip is at about x = 423, y = 246 (chest height, at arm\'s length): the game starts its bolt there. No muzzle flash, bolt, glow, smoke or shell: the game adds them.', [
+      'Shot, firing: a side-on duellist\'s stance, feet about 150 px apart, knees soft, the near arm locked straight out with the pistol level, the far hand tucked at her chest, the head low behind the sights, the hood level.',
+      'Shot, kick: the pistol kicked up about 20 degrees, the elbow giving a little, the near shoulder rocked back, the hood nodding back, the jacket hem swinging forward.',
+      'Shot, settled (this one holds): the pistol level again at full reach, the body still, looking down the barrel: it leads into the idle.',
+      'Charge: braced for the big one. Both hands on the pistol, held out level, the knees bent deeper, the back foot dug in, the body leaning forward into the gun, the head down behind it.',
+      'Charge: the same pose with the strain showing: the pistol 6 px higher, the shoulders up, the hood edge and jacket hem fluttering back: it leads back into frame 4.',
+      'Blast, firing: both arms locked straight, the pistol level, and the whole body driven back by it: the torso leaning back about 15 degrees, the front heel planted with the toes lifting, the hood thrown back. The biggest silhouette of the sheet.',
+      'Blast, kick: both arms thrown up to 45 degrees with the pistol pointing up and forward, the back arched, sliding backward on both soles, the back knee bent deep, the hem flying forward.',
+      'Blast, recover: the near arm dropping the pistol back toward level, the far hand letting go, the body straightening: it leads into the idle.',
+    ]),
+  },
+  {
+    id: 'H14', group: 'gun', file: 'hero_gun_run', title: 'Run and gun (loop)', size: EIGHT, attach: ['Your approved H1', 'Your approved H3 (the run)', 'A'], character: GUN_CHARACTER,
+    about: 'The run with the pistol held out: she fires and charges without slowing. The game swaps between this and the plain run on the same frame, so the legs must match H3 frame for frame.',
+    anims: [anim('gunRun', true, [3, 3, 3, 3, 3, 3, 3, 3])], grounded: 'all', lean: 0, pin: 36, lift: { 4: 14, 8: 14 },
+    ...frames('TASK: her run from the attached sheet H3, redrawn with the pistol out, strict side view facing right. COPY THE LEGS, HIPS AND STRIDE OF H3 EXACTLY, frame for frame: the same foot in front, the same reach, the same two flight frames. Change only the body above the belt: the torso leans forward a little less (about 25 degrees), the near arm is locked straight out ahead with the pistol level at chest height, the far arm pumps as in H3, the head is up, looking down the barrel. The pistol stays almost still while she runs: it rises and falls no more than 8 px across the loop. No muzzle flash or bolts.', [
+      'As H3 frame 1 below the belt; pistol level at full reach.',
+      'As H3 frame 2 below the belt; pistol 4 px lower.',
+      'As H3 frame 3 below the belt; pistol level.',
+      'As H3 frame 4 below the belt (flight); pistol 4 px higher.',
+      'As H3 frame 5 below the belt; pistol level.',
+      'As H3 frame 6 below the belt; pistol 4 px lower.',
+      'As H3 frame 7 below the belt; pistol level.',
+      'As H3 frame 8 below the belt (flight); pistol 4 px higher: it leads back into frame 1.',
+    ]),
+  },
+  {
+    id: 'H15', group: 'gun', file: 'hero_gun_air', title: 'Shooting in the air and off a wall', size: EIGHT, attach: ['Your approved H1', 'Your approved H7 (the wall)', 'A'], character: GUN_CHARACTER,
+    about: 'Frames 1–3: a shot in the air (the last holds). 4–5: the blast in the air (the last holds). 6–8: a shot from the wall slide, fired away from the wall (the last holds). The game flips the sheet for walls on her left.',
+    anims: [anim('airShoot', false, [2, 3, 4]), anim('airBlast', false, [4, 8]), anim('wallShoot', false, [2, 3, 4])],
+    ...frames('TASK: her pistol off the ground, strict side view. Frames 1–5: in the air, facing right, her hips at about y = 290. Frames 6–8: sliding down a wall that is a vertical line at x = ' + WALL + ', just right of her body, as in the attached sheet H7: do NOT draw the wall, but her far hand and both boot soles touch exactly that line; her body faces the wall and she fires to the LEFT, away from it. No muzzle flash, bolt, glow or smoke: the game adds them.', [
+      'Air shot, firing: the knees loosely tucked, one higher than the other, the near arm locked straight out with the pistol level at chest height, the far arm thrown back for balance, the head behind the sights.',
+      'Air shot, kick: the pistol kicked up about 20 degrees, the shoulders rocked back, the legs swinging a little forward under her.',
+      'Air shot, settled (this one holds): the pistol level again, the legs starting to unfold downward.',
+      'Air blast, firing: both hands on the pistol, both arms locked straight and level, the body folding back around the shot: the back rounded, both legs thrown forward under the gun, the hood thrown back.',
+      'Air blast, kick (this one holds): the arms thrown up to 45 degrees, the body leaning well back, the legs trailing out in front, the jacket hem and hood blown back.',
+      'Wall shot, firing: on the wall as in H7\'s slide: both soles and the far hand on the wall line, knees bent, hips held away from it. Her chest is turned out toward the viewer and her head is turned to the LEFT; the near arm is locked straight out to the LEFT with the pistol level at chest height.',
+      'Wall shot, kick: the same hold on the wall; the pistol kicked up about 20 degrees, the near shoulder rocking back toward the wall, the hood nodding.',
+      'Wall shot, settled (this one holds): the pistol level again, pointing left, her eyes down the barrel: it leads back into the wall slide.',
     ]),
   },
 ];

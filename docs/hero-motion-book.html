@@ -29,13 +29,13 @@
 </style></head><body><main>
 <div class="eyebrow">Hollowcyber · prompt book</div>
 <h1>The hero's motion book</h1>
-<p class="lead">12 sheets for GPT Sol: one key-pose sheet, then 11 animation sheets with 92 drawings. Each animation is timed to what her controls already do in the game, so a finished sheet drops straight in.</p>
-<nav><a href="#direction">The direction</a><a href="#cards-table">The cards</a><a href="#workflow">How to use it</a><a href="#pack">Image to attach</a><a href="#g-keys">Key poses</a><a href="#g-ground">Idle and run</a><a href="#g-air">Jump, dash, wall and second jump</a><a href="#g-fight">Fists and feet</a><a href="#checks">Check every result</a><a href="#fixes">If Sol falls short</a><a href="#after">What happens next</a></nav>
+<p class="lead">15 sheets for GPT Sol: one key-pose sheet, then 14 animation sheets with 116 drawings. Each animation is timed to what her controls already do in the game, so a finished sheet drops straight in.</p>
+<nav><a href="#direction">The direction</a><a href="#cards-table">The cards</a><a href="#workflow">How to use it</a><a href="#pack">Image to attach</a><a href="#g-keys">Key poses</a><a href="#g-ground">Idle and run</a><a href="#g-air">Jump, dash, wall and second jump</a><a href="#g-fight">Fists and feet</a><a href="#g-gun">The arc pistol</a><a href="#checks">Check every result</a><a href="#fixes">If Sol falls short</a><a href="#after">What happens next</a></nav>
 
 <h2 id="direction">The direction</h2>
 <ul>
   <li><strong>She answers at once.</strong> Run, jump, dash, wall kick and second jump all take effect on the tick the button goes down. The drawings never ask the game to wait: no crouch before a jump, no wind-up before a dash.</li>
-  <li><strong>The game draws the scarf's tail.</strong> The sheets show only the scarf wound round her neck. The long tail is drawn by the game and follows her real movement, so it streams in a run, snaps in a dash and settles when she stops. It also means Sol has one less thing to keep the same over 92 drawings.</li>
+  <li><strong>The game draws the scarf's tail.</strong> The sheets show only the scarf wound round her neck. The long tail is drawn by the game and follows her real movement, so it streams in a run, snaps in a dash and settles when she stops. It also means Sol has one less thing to keep the same over 116 drawings.</li>
   <li><strong>Simple, bold shapes.</strong> She is 40 pixels tall in the game, beside 22-pixel tiles. White hood, crimson scarf, dark suit, big grey boots with pink soles: those four things are what the eye follows.</li>
   <li><strong>No light or effects in the drawings.</strong> Dust, the dash's afterimages, the second jump's ring and all glow are the game's.</li>
 </ul>
@@ -55,6 +55,9 @@
 <tr><td><a href="#H10">H10</a></td><td>The spin kick</td><td>8</td><td><code>hero_spinkick.png</code></td></tr>
 <tr><td><a href="#H11">H11</a></td><td>The rising kick and the air kick</td><td>8</td><td><code>hero_riser.png</code></td></tr>
 <tr><td><a href="#H12">H12</a></td><td>The dive kick and the slide</td><td>8</td><td><code>hero_dive_slide.png</code></td></tr>
+<tr><td><a href="#H13">H13</a></td><td>Shot, charge and blast, standing</td><td>8</td><td><code>hero_gun.png</code></td></tr>
+<tr><td><a href="#H14">H14</a></td><td>Run and gun (loop)</td><td>8</td><td><code>hero_gun_run.png</code></td></tr>
+<tr><td><a href="#H15">H15</a></td><td>Shooting in the air and off a wall</td><td>8</td><td><code>hero_gun_air.png</code></td></tr>
 </table>
 
 <h2 id="workflow">How to use this book</h2>
@@ -782,6 +785,186 @@ TASK: her dive kick and her slide, strict side view facing right. In frames 1–
 8. (4) Slide: the same pose, the trailing hand lifted a little, the jacket hem fluttering back: it leads back into frame 7.
 
 ATTACHED: the approved H1; image A, the character reference.</pre></details>
+</article>
+<h2 id="g-gun"><span class="eyebrow">Shooting</span><br>The arc pistol</h2><p class="lead">A tap fires one fast bolt: standing, running, in the air, sliding or off a wall. Holding the button after a shot gathers a blast that goes through what it hits and shoves her back. The gun holds six shots, refills on its own, and every blow she lands with fists or feet puts one back. These three sheets are the only ones where she holds anything. Until they are painted the game shows her punching pose and her plain run in their place.</p><article class="card" id="H13">
+  <header><span class="id">H13</span><h3>Shot, charge and blast, standing</h3><span class="save">Save as <code>hero_gun.png</code></span></header>
+  <p>Frames 1–3: a quick shot; the bolt leaves on the tick the button goes down, so frame 1 is already firing. 4–5: holding the charge (a loop). 6–8: the blast, which shoves her back.</p>
+  <dl><dt>Canvas</dt><dd>2048×1024 px, 4 columns × 2 rows of 512-px cells (8 cells)</dd><dt>Attach</dt><dd>Your approved H1, A</dd><dt>In the game</dt><dd>shoot: 3 drawings, 9 ticks · charge: 2 drawings, 8 ticks, loop · blast: 3 drawings, 12 ticks</dd></dl>
+  <button class="copy" data-for="p-H13">Copy prompt</button>
+  <details><summary>Read the prompt</summary><pre id="p-H13">STYLE AND TECHNICAL RULES (they apply to everything in this request)
+These images become the sprites of the hero of a 2D side-view platformer, so the technical rules matter as much as the look.
+
+Look
+- Clean flat cel style with bold, simple shapes, matching the attached character reference (A). Three tones per material at most: a base colour, one shadow, one small highlight. No gradients, no airbrush, no texture, no fine detail.
+- The game shrinks every cell 8 times, so she ends up about 40 pixels tall: every shape must still read at that size. Keep the hood, the scarf wrap, the gloves and the boots big and clear.
+- A dark outline (#0E0B12) of one even weight, about 8 px at this canvas size, unbroken around the whole figure.
+- Strict orthographic side view, like a 2D platformer: no perspective, no camera tilt, no floor plane, no three-quarter view.
+- Even, neutral light. No cast shadow, no ground shadow, no rim light, no glow, no bloom, no motion blur, no speed lines: the game adds all light and effects. Her pink lights are flat pink shapes with no halo.
+
+Canvas
+- Exact canvas: 2048×1024 px, 4 columns × 2 rows of 512-px cells.
+- One drawing per cell, read left to right, top to bottom. Each drawing stays inside its own cell with clear space around it.
+- Place: the point between her feet when standing is at x = 256, y = 448 in every cell (cells are 512 px; x and y count from the cell's top left corner). Her soles rest on that line whenever she is on the ground, and her body stays centred on x = 256. Moves show as the pose changing, never as the body travelling across the cell.
+- Background: fully transparent (alpha) PNG. Never paint a checkerboard, paper, white or a scene behind her. If transparency is impossible, use one flat pure green #00FF00 background with no gradient, noise or shadow.
+- No grid lines, frames, borders, labels, numbers, captions, swatches, logos, signatures or watermarks. No text of any kind.
+- No other characters, no scenery, no ground, no wall.
+
+THE CHARACTER (match attached image A, the character reference, exactly; match the approved key-pose sheet H1 exactly when it is attached)
+- A young woman, a courier and climber: lean, athletic, long legs, quick and light on her feet. She never speaks in these sheets; her face is calm and set.
+- Size: 320 px tall from her boot soles to the top of her hood when standing upright, at this cell size. The same size in every cell.
+- Hood and jacket: a short, cropped, padded jacket in white (#ECE9F1, shadow #B8B2C6, deep shadow #7C7791) with a large pointed hood worn UP in every frame, puffy sleeves pushed up to the elbows with dark ribbed cuffs, a dark strap around the upper arm and a thin pink light strip (#FF4FD0) down the jacket front. The hood keeps its size and shape and only tilts with her head.
+- Face and hair: under the hood, in its shadow, a tan face (#CB927B, shadow #9A6556) in profile and short dark violet hair (#2B243A) showing at the cheek.
+- Scarf: a thick crimson scarf (#B3245C, light #DB4580, shadow #771742) wound twice around her neck and over her collar, with one short knot stub (about 30 px) at the back of her neck. DRAW ONLY THE WRAP AND THE STUB. Image A shows a long tail flying out behind her: leave that tail out of every frame. The game draws and animates the long tail itself.
+- Bodysuit: a fitted suit in very dark plum (#2C2632, highlight #473E4F, shadow #18151C) from the neck to the ankles, with a few thin seam lines and a strap around the thigh.
+- Gloves: dark fingerless gloves with a hard back plate and one small pink light (#FF4FD0) on each.
+- Belt: a dark belt with one boxy grey pouch on the near hip, a small pink light on it.
+- Boots: chunky grey boots (#8F8B98, shadow #57525F) with two wide straps and thick soles; a pink light strip (#FF4FD0, core #FFB6EE) along each sole. The boots are big: they make her feet easy to read.
+- IN THIS SHEET SHE HOLDS HER ARC PISTOL in her near hand: a compact, blocky sidearm about 70 px long and 40 px tall at this size, drawn the same in every frame. A short squared barrel with a white top shell (#ECE9F1, shadow #B8B2C6) over a dark gunmetal frame and grip (#2C2632, highlight #57525F), and one pink light strip (#FF4FD0, core #FFB6EE) along the side of the barrel, always lit. No scope, no long barrel, no magazine sticking out. When it is not in use it clips to the back of her belt under the jacket hem, so no other sheet shows it.
+- Never: the hood down, a long scarf tail, a cape or coat, armour plates, a sword, a rifle or any second gun, a mask or visor, bare legs, green anywhere on her.
+
+THE MOTION STANDARD: VERY FLUID (this matters most: stiff sheets are rejected)
+- These frames play in order. The number in brackets before each frame is how many ticks it shows for; a tick is one fiftieth of a second.
+- Every frame is a new drawing: no two frames on the sheet are copies, even in a held pose. In a hold something still moves: the breath, the jacket hem, the hands.
+- Each frame sits between its neighbours: no part of her jumps more than about a quarter of her height from one frame to the next.
+- Ease in and out: frames bunch up where a motion starts and stops and spread out in its fast middle.
+- Overlap and follow-through: the hood, the jacket hem and the hands lag a frame behind the body and overshoot when it stops.
+- Weight: she is light and quick. Squash on landings, stretch on take-offs and in the dash, keeping her volume the same.
+- Arcs: the hood, hands and boots travel on curves, never in straight lines.
+- Silhouette: every pose reads if filled solid black. The pointed hood and the big boots make it.
+- Loops: the last frame leads back into the first without a hitch, as if the sheet went round forever.
+
+TASK: her pistol on the ground, strict side view facing right. Both boots on the ground line. In frames 1, 3, 4 and 5 the pistol is level and its muzzle tip is at about x = 423, y = 246 (chest height, at arm's length): the game starts its bolt there. No muzzle flash, bolt, glow, smoke or shell: the game adds them.
+
+1. (2) Shot, firing: a side-on duellist's stance, feet about 150 px apart, knees soft, the near arm locked straight out with the pistol level, the far hand tucked at her chest, the head low behind the sights, the hood level.
+2. (3) Shot, kick: the pistol kicked up about 20 degrees, the elbow giving a little, the near shoulder rocked back, the hood nodding back, the jacket hem swinging forward.
+3. (4) Shot, settled (this one holds): the pistol level again at full reach, the body still, looking down the barrel: it leads into the idle.
+4. (4) Charge: braced for the big one. Both hands on the pistol, held out level, the knees bent deeper, the back foot dug in, the body leaning forward into the gun, the head down behind it.
+5. (4) Charge: the same pose with the strain showing: the pistol 6 px higher, the shoulders up, the hood edge and jacket hem fluttering back: it leads back into frame 4.
+6. (3) Blast, firing: both arms locked straight, the pistol level, and the whole body driven back by it: the torso leaning back about 15 degrees, the front heel planted with the toes lifting, the hood thrown back. The biggest silhouette of the sheet.
+7. (4) Blast, kick: both arms thrown up to 45 degrees with the pistol pointing up and forward, the back arched, sliding backward on both soles, the back knee bent deep, the hem flying forward.
+8. (5) Blast, recover: the near arm dropping the pistol back toward level, the far hand letting go, the body straightening: it leads into the idle.
+
+ATTACHED: the approved H1; image A, the character reference.</pre></details>
+</article>
+<article class="card" id="H14">
+  <header><span class="id">H14</span><h3>Run and gun (loop)</h3><span class="save">Save as <code>hero_gun_run.png</code></span></header>
+  <p>The run with the pistol held out: she fires and charges without slowing. The game swaps between this and the plain run on the same frame, so the legs must match H3 frame for frame.</p>
+  <dl><dt>Canvas</dt><dd>2048×1024 px, 4 columns × 2 rows of 512-px cells (8 cells)</dd><dt>Attach</dt><dd>Your approved H1, Your approved H3 (the run), A</dd><dt>In the game</dt><dd>gunRun: 8 drawings, 24 ticks, loop</dd></dl>
+  <button class="copy" data-for="p-H14">Copy prompt</button>
+  <details><summary>Read the prompt</summary><pre id="p-H14">STYLE AND TECHNICAL RULES (they apply to everything in this request)
+These images become the sprites of the hero of a 2D side-view platformer, so the technical rules matter as much as the look.
+
+Look
+- Clean flat cel style with bold, simple shapes, matching the attached character reference (A). Three tones per material at most: a base colour, one shadow, one small highlight. No gradients, no airbrush, no texture, no fine detail.
+- The game shrinks every cell 8 times, so she ends up about 40 pixels tall: every shape must still read at that size. Keep the hood, the scarf wrap, the gloves and the boots big and clear.
+- A dark outline (#0E0B12) of one even weight, about 8 px at this canvas size, unbroken around the whole figure.
+- Strict orthographic side view, like a 2D platformer: no perspective, no camera tilt, no floor plane, no three-quarter view.
+- Even, neutral light. No cast shadow, no ground shadow, no rim light, no glow, no bloom, no motion blur, no speed lines: the game adds all light and effects. Her pink lights are flat pink shapes with no halo.
+
+Canvas
+- Exact canvas: 2048×1024 px, 4 columns × 2 rows of 512-px cells.
+- One drawing per cell, read left to right, top to bottom. Each drawing stays inside its own cell with clear space around it.
+- Place: the point between her feet when standing is at x = 256, y = 448 in every cell (cells are 512 px; x and y count from the cell's top left corner). Her soles rest on that line whenever she is on the ground, and her body stays centred on x = 256. Moves show as the pose changing, never as the body travelling across the cell.
+- Background: fully transparent (alpha) PNG. Never paint a checkerboard, paper, white or a scene behind her. If transparency is impossible, use one flat pure green #00FF00 background with no gradient, noise or shadow.
+- No grid lines, frames, borders, labels, numbers, captions, swatches, logos, signatures or watermarks. No text of any kind.
+- No other characters, no scenery, no ground, no wall.
+
+THE CHARACTER (match attached image A, the character reference, exactly; match the approved key-pose sheet H1 exactly when it is attached)
+- A young woman, a courier and climber: lean, athletic, long legs, quick and light on her feet. She never speaks in these sheets; her face is calm and set.
+- Size: 320 px tall from her boot soles to the top of her hood when standing upright, at this cell size. The same size in every cell.
+- Hood and jacket: a short, cropped, padded jacket in white (#ECE9F1, shadow #B8B2C6, deep shadow #7C7791) with a large pointed hood worn UP in every frame, puffy sleeves pushed up to the elbows with dark ribbed cuffs, a dark strap around the upper arm and a thin pink light strip (#FF4FD0) down the jacket front. The hood keeps its size and shape and only tilts with her head.
+- Face and hair: under the hood, in its shadow, a tan face (#CB927B, shadow #9A6556) in profile and short dark violet hair (#2B243A) showing at the cheek.
+- Scarf: a thick crimson scarf (#B3245C, light #DB4580, shadow #771742) wound twice around her neck and over her collar, with one short knot stub (about 30 px) at the back of her neck. DRAW ONLY THE WRAP AND THE STUB. Image A shows a long tail flying out behind her: leave that tail out of every frame. The game draws and animates the long tail itself.
+- Bodysuit: a fitted suit in very dark plum (#2C2632, highlight #473E4F, shadow #18151C) from the neck to the ankles, with a few thin seam lines and a strap around the thigh.
+- Gloves: dark fingerless gloves with a hard back plate and one small pink light (#FF4FD0) on each.
+- Belt: a dark belt with one boxy grey pouch on the near hip, a small pink light on it.
+- Boots: chunky grey boots (#8F8B98, shadow #57525F) with two wide straps and thick soles; a pink light strip (#FF4FD0, core #FFB6EE) along each sole. The boots are big: they make her feet easy to read.
+- IN THIS SHEET SHE HOLDS HER ARC PISTOL in her near hand: a compact, blocky sidearm about 70 px long and 40 px tall at this size, drawn the same in every frame. A short squared barrel with a white top shell (#ECE9F1, shadow #B8B2C6) over a dark gunmetal frame and grip (#2C2632, highlight #57525F), and one pink light strip (#FF4FD0, core #FFB6EE) along the side of the barrel, always lit. No scope, no long barrel, no magazine sticking out. When it is not in use it clips to the back of her belt under the jacket hem, so no other sheet shows it.
+- Never: the hood down, a long scarf tail, a cape or coat, armour plates, a sword, a rifle or any second gun, a mask or visor, bare legs, green anywhere on her.
+
+THE MOTION STANDARD: VERY FLUID (this matters most: stiff sheets are rejected)
+- These frames play in order. The number in brackets before each frame is how many ticks it shows for; a tick is one fiftieth of a second.
+- Every frame is a new drawing: no two frames on the sheet are copies, even in a held pose. In a hold something still moves: the breath, the jacket hem, the hands.
+- Each frame sits between its neighbours: no part of her jumps more than about a quarter of her height from one frame to the next.
+- Ease in and out: frames bunch up where a motion starts and stops and spread out in its fast middle.
+- Overlap and follow-through: the hood, the jacket hem and the hands lag a frame behind the body and overshoot when it stops.
+- Weight: she is light and quick. Squash on landings, stretch on take-offs and in the dash, keeping her volume the same.
+- Arcs: the hood, hands and boots travel on curves, never in straight lines.
+- Silhouette: every pose reads if filled solid black. The pointed hood and the big boots make it.
+- Loops: the last frame leads back into the first without a hitch, as if the sheet went round forever.
+
+TASK: her run from the attached sheet H3, redrawn with the pistol out, strict side view facing right. COPY THE LEGS, HIPS AND STRIDE OF H3 EXACTLY, frame for frame: the same foot in front, the same reach, the same two flight frames. Change only the body above the belt: the torso leans forward a little less (about 25 degrees), the near arm is locked straight out ahead with the pistol level at chest height, the far arm pumps as in H3, the head is up, looking down the barrel. The pistol stays almost still while she runs: it rises and falls no more than 8 px across the loop. No muzzle flash or bolts.
+
+1. (3) As H3 frame 1 below the belt; pistol level at full reach.
+2. (3) As H3 frame 2 below the belt; pistol 4 px lower.
+3. (3) As H3 frame 3 below the belt; pistol level.
+4. (3) As H3 frame 4 below the belt (flight); pistol 4 px higher.
+5. (3) As H3 frame 5 below the belt; pistol level.
+6. (3) As H3 frame 6 below the belt; pistol 4 px lower.
+7. (3) As H3 frame 7 below the belt; pistol level.
+8. (3) As H3 frame 8 below the belt (flight); pistol 4 px higher: it leads back into frame 1.
+
+ATTACHED: the approved H1; the approved H3 (the run); image A, the character reference.</pre></details>
+</article>
+<article class="card" id="H15">
+  <header><span class="id">H15</span><h3>Shooting in the air and off a wall</h3><span class="save">Save as <code>hero_gun_air.png</code></span></header>
+  <p>Frames 1–3: a shot in the air (the last holds). 4–5: the blast in the air (the last holds). 6–8: a shot from the wall slide, fired away from the wall (the last holds). The game flips the sheet for walls on her left.</p>
+  <dl><dt>Canvas</dt><dd>2048×1024 px, 4 columns × 2 rows of 512-px cells (8 cells)</dd><dt>Attach</dt><dd>Your approved H1, Your approved H7 (the wall), A</dd><dt>In the game</dt><dd>airShoot: 3 drawings, 9 ticks · airBlast: 2 drawings, 12 ticks · wallShoot: 3 drawings, 9 ticks</dd></dl>
+  <button class="copy" data-for="p-H15">Copy prompt</button>
+  <details><summary>Read the prompt</summary><pre id="p-H15">STYLE AND TECHNICAL RULES (they apply to everything in this request)
+These images become the sprites of the hero of a 2D side-view platformer, so the technical rules matter as much as the look.
+
+Look
+- Clean flat cel style with bold, simple shapes, matching the attached character reference (A). Three tones per material at most: a base colour, one shadow, one small highlight. No gradients, no airbrush, no texture, no fine detail.
+- The game shrinks every cell 8 times, so she ends up about 40 pixels tall: every shape must still read at that size. Keep the hood, the scarf wrap, the gloves and the boots big and clear.
+- A dark outline (#0E0B12) of one even weight, about 8 px at this canvas size, unbroken around the whole figure.
+- Strict orthographic side view, like a 2D platformer: no perspective, no camera tilt, no floor plane, no three-quarter view.
+- Even, neutral light. No cast shadow, no ground shadow, no rim light, no glow, no bloom, no motion blur, no speed lines: the game adds all light and effects. Her pink lights are flat pink shapes with no halo.
+
+Canvas
+- Exact canvas: 2048×1024 px, 4 columns × 2 rows of 512-px cells.
+- One drawing per cell, read left to right, top to bottom. Each drawing stays inside its own cell with clear space around it.
+- Place: the point between her feet when standing is at x = 256, y = 448 in every cell (cells are 512 px; x and y count from the cell's top left corner). Her soles rest on that line whenever she is on the ground, and her body stays centred on x = 256. Moves show as the pose changing, never as the body travelling across the cell.
+- Background: fully transparent (alpha) PNG. Never paint a checkerboard, paper, white or a scene behind her. If transparency is impossible, use one flat pure green #00FF00 background with no gradient, noise or shadow.
+- No grid lines, frames, borders, labels, numbers, captions, swatches, logos, signatures or watermarks. No text of any kind.
+- No other characters, no scenery, no ground, no wall.
+
+THE CHARACTER (match attached image A, the character reference, exactly; match the approved key-pose sheet H1 exactly when it is attached)
+- A young woman, a courier and climber: lean, athletic, long legs, quick and light on her feet. She never speaks in these sheets; her face is calm and set.
+- Size: 320 px tall from her boot soles to the top of her hood when standing upright, at this cell size. The same size in every cell.
+- Hood and jacket: a short, cropped, padded jacket in white (#ECE9F1, shadow #B8B2C6, deep shadow #7C7791) with a large pointed hood worn UP in every frame, puffy sleeves pushed up to the elbows with dark ribbed cuffs, a dark strap around the upper arm and a thin pink light strip (#FF4FD0) down the jacket front. The hood keeps its size and shape and only tilts with her head.
+- Face and hair: under the hood, in its shadow, a tan face (#CB927B, shadow #9A6556) in profile and short dark violet hair (#2B243A) showing at the cheek.
+- Scarf: a thick crimson scarf (#B3245C, light #DB4580, shadow #771742) wound twice around her neck and over her collar, with one short knot stub (about 30 px) at the back of her neck. DRAW ONLY THE WRAP AND THE STUB. Image A shows a long tail flying out behind her: leave that tail out of every frame. The game draws and animates the long tail itself.
+- Bodysuit: a fitted suit in very dark plum (#2C2632, highlight #473E4F, shadow #18151C) from the neck to the ankles, with a few thin seam lines and a strap around the thigh.
+- Gloves: dark fingerless gloves with a hard back plate and one small pink light (#FF4FD0) on each.
+- Belt: a dark belt with one boxy grey pouch on the near hip, a small pink light on it.
+- Boots: chunky grey boots (#8F8B98, shadow #57525F) with two wide straps and thick soles; a pink light strip (#FF4FD0, core #FFB6EE) along each sole. The boots are big: they make her feet easy to read.
+- IN THIS SHEET SHE HOLDS HER ARC PISTOL in her near hand: a compact, blocky sidearm about 70 px long and 40 px tall at this size, drawn the same in every frame. A short squared barrel with a white top shell (#ECE9F1, shadow #B8B2C6) over a dark gunmetal frame and grip (#2C2632, highlight #57525F), and one pink light strip (#FF4FD0, core #FFB6EE) along the side of the barrel, always lit. No scope, no long barrel, no magazine sticking out. When it is not in use it clips to the back of her belt under the jacket hem, so no other sheet shows it.
+- Never: the hood down, a long scarf tail, a cape or coat, armour plates, a sword, a rifle or any second gun, a mask or visor, bare legs, green anywhere on her.
+
+THE MOTION STANDARD: VERY FLUID (this matters most: stiff sheets are rejected)
+- These frames play in order. The number in brackets before each frame is how many ticks it shows for; a tick is one fiftieth of a second.
+- Every frame is a new drawing: no two frames on the sheet are copies, even in a held pose. In a hold something still moves: the breath, the jacket hem, the hands.
+- Each frame sits between its neighbours: no part of her jumps more than about a quarter of her height from one frame to the next.
+- Ease in and out: frames bunch up where a motion starts and stops and spread out in its fast middle.
+- Overlap and follow-through: the hood, the jacket hem and the hands lag a frame behind the body and overshoot when it stops.
+- Weight: she is light and quick. Squash on landings, stretch on take-offs and in the dash, keeping her volume the same.
+- Arcs: the hood, hands and boots travel on curves, never in straight lines.
+- Silhouette: every pose reads if filled solid black. The pointed hood and the big boots make it.
+- Loops: the last frame leads back into the first without a hitch, as if the sheet went round forever.
+
+TASK: her pistol off the ground, strict side view. Frames 1–5: in the air, facing right, her hips at about y = 290. Frames 6–8: sliding down a wall that is a vertical line at x = 304, just right of her body, as in the attached sheet H7: do NOT draw the wall, but her far hand and both boot soles touch exactly that line; her body faces the wall and she fires to the LEFT, away from it. No muzzle flash, bolt, glow or smoke: the game adds them.
+
+1. (2) Air shot, firing: the knees loosely tucked, one higher than the other, the near arm locked straight out with the pistol level at chest height, the far arm thrown back for balance, the head behind the sights.
+2. (3) Air shot, kick: the pistol kicked up about 20 degrees, the shoulders rocked back, the legs swinging a little forward under her.
+3. (4) Air shot, settled (this one holds): the pistol level again, the legs starting to unfold downward.
+4. (4) Air blast, firing: both hands on the pistol, both arms locked straight and level, the body folding back around the shot: the back rounded, both legs thrown forward under the gun, the hood thrown back.
+5. (8) Air blast, kick (this one holds): the arms thrown up to 45 degrees, the body leaning well back, the legs trailing out in front, the jacket hem and hood blown back.
+6. (2) Wall shot, firing: on the wall as in H7's slide: both soles and the far hand on the wall line, knees bent, hips held away from it. Her chest is turned out toward the viewer and her head is turned to the LEFT; the near arm is locked straight out to the LEFT with the pistol level at chest height.
+7. (3) Wall shot, kick: the same hold on the wall; the pistol kicked up about 20 degrees, the near shoulder rocking back toward the wall, the hood nodding.
+8. (4) Wall shot, settled (this one holds): the pistol level again, pointing left, her eyes down the barrel: it leads back into the wall slide.
+
+ATTACHED: the approved H1; the approved H7 (the wall); image A, the character reference.</pre></details>
 </article>
 
 <h2 id="checks">Check every result</h2>

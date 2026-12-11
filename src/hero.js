@@ -4,6 +4,7 @@
 // rounded off. `events` lists what happened this step, for the animation, the dust and the camera.
 import { MOVE as M, ABIL } from './config.js';
 import { MOVES, SLIDE, ATTACK_BUFFER, CHAIN_KEEP } from './moves.js';
+import { GUN } from './gun.js';
 
 export class Hero {
   constructor(room, x, y) {
@@ -24,6 +25,10 @@ export class Hero {
     this.doubled = false; this.doubling = false; this.ds = 0;
     this.atk = null; this.atkBuffer = 0; this.downT = 0; this.chain = null; this.chainT = 0; this.swings = 0;   // atk: { m, t, id, hit }
     this.sliding = 0; this.ht = M.HT;
+    // the gun: shots left, the wait before it refills, ticks until it can fire again, ticks the firing pose is held,
+    // ticks the button has been held since the last shot, and what was fired this step (the scene takes these)
+    this.cell = GUN.cell; this.regenT = 0; this.regenC = 0; this.gunCd = 0; this.gunPose = 0; this.gunKind = 'shot'; this.gunDir = 1;
+    this.shootBuffer = 0; this.charge = 0; this.recoilT = 0; this.recoilDir = 0; this.shots = [];
     this.landed = 0;                             // steps since landing (drives the squash)
     this.falling = 0;                            // steps spent falling, for the hard landing
     this.events = [];
@@ -48,7 +53,23 @@ export class Hero {
   // The scene calls this when the box above met something.
   landedHit(m) {
     if (this.atk) this.atk.hit = true;
+    if (this.cell < GUN.cell) { this.cell = Math.min(GUN.cell, this.cell + GUN.meleeGain); this.events.push('cellUp'); }
     if (m.bounce) { this.vy = m.bounce; this.atk = null; this.airDashed = false; this.doubled = false; this.falling = 0; this.events.push('pogo'); }
+  }
+
+  // Where the bolt leaves the gun, in tiles. Off a wall she fires away from it.
+  muzzle() {
+    const dir = this.wall ? -this.wall : this.facing;
+    return { x: this.x + dir * 0.95, y: this.y + (this.sliding > 0 ? 0.4 : this.onGround ? 1.15 : 1.05), dir };
+  }
+
+  fire(kind) {
+    const g = GUN[kind], mz = this.muzzle();
+    if (this.atk) { this.atk = null; this.chainT = CHAIN_KEEP; }
+    this.cell -= g.cost; this.regenT = GUN.regenWait; this.regenC = 0; this.gunCd = g.cd; this.gunPose = g.pose; this.gunKind = kind; this.gunDir = mz.dir;
+    this.shots.push({ kind, x: mz.x, y: mz.y, dir: mz.dir });
+    if (g.recoil && !this.wall) { this.recoilT = g.recoilSteps; this.recoilDir = -mz.dir; }
+    this.events.push(kind);
   }
 
   startAttack(name) {
@@ -85,6 +106,28 @@ export class Hero {
     if (a1 && inp.down && a1.t <= 2 && !a1.hit && (a1.m.name === 'jab1' || a1.m.name === 'airKick')) { if (ev.length && ev[ev.length - 1].startsWith('swing:')) ev.pop(); this.startAttack(this.onGround ? 'riser' : 'dive'); }
     if (this.atkBuffer > 0) this.atkBuffer--;
 
+    // the gun. A tap fires; holding on after it gathers the blast, which goes when the button is let go.
+    if (inp.shootPressed) this.shootBuffer = GUN.buffer + 1;
+    if (this.gunCd > 0) this.gunCd--;
+    if (this.gunPose > 0) this.gunPose--;
+    const a2 = this.atk, canGun = this.dashing === 0 && (!a2 || a2.hit || a2.t > a2.m.startup + a2.m.active);
+    if (this.shootBuffer > 0 && canGun && this.gunCd === 0) {
+      this.shootBuffer = 0;
+      if (this.cell >= GUN.shot.cost) { this.fire('shot'); this.charge = 1; }
+      else { this.gunCd = GUN.shot.cd; this.regenT = Math.min(this.regenT, 20); ev.push('dry'); }
+    }
+    if (this.shootBuffer > 0) this.shootBuffer--;
+    if (this.charge > 0) {
+      if (!canGun || this.cell < GUN.blast.cost) this.charge = 0;
+      else if (inp.shootHeld) {
+        this.charge++; this.regenT = GUN.regenWait;
+        if (this.charge === GUN.chargeFrom) ev.push('chargeStart');
+        if (this.charge === GUN.blast.hold) ev.push('charged');
+      } else { if (this.charge >= GUN.blast.hold) this.fire('blast'); this.charge = 0; }
+    }
+    if (this.regenT > 0) this.regenT--;
+    else if (this.cell < GUN.cell && ++this.regenC >= GUN.regenEvery) { this.cell++; this.regenC = 0; ev.push('cellUp'); }
+
     // slide: down + dash on the ground. Lower while it lasts; it runs on until there is room to stand.
     if (ABIL >= 1 && dn && this.dashBuffer > 0 && this.onGround && this.sliding === 0 && this.dashing === 0 && this.dashCd <= 0 && (!this.atk || open)) {
       this.sliding = SLIDE.steps; this.slideId = ++this.swings; this.facing = inp.dir || this.facing; this.dashBuffer = 0; this.dashCd = M.DASH_CD;
@@ -119,6 +162,8 @@ export class Hero {
         else { this.vx = this.kickDir * (M.RUN + (M.KICK - M.RUN) * k); this.kick--; }
       } else this.vx = inp.dir * M.RUN;
       if (inp.dir && this.kick === 0 && !this.atk) this.facing = inp.dir;
+      // the blast shoves her back, slower than she runs
+      if (this.recoilT > 0) { if (!this.wall) this.vx = this.recoilDir * GUN.blast.recoil * this.recoilT / GUN.blast.recoilSteps; this.recoilT--; }
 
       // an attack on the ground roots her but for its own step forward; the dive drives her down
       const a = this.atk;

@@ -493,6 +493,139 @@
      "count": 3
     }
    ]
+  },
+  {
+   "id": "H13",
+   "file": "hero_gun",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "lean": 0,
+   "anims": [
+    {
+     "name": "shoot",
+     "loop": false,
+     "ticks": [
+      2,
+      3,
+      4
+     ],
+     "first": 0,
+     "count": 3
+    },
+    {
+     "name": "charge",
+     "loop": true,
+     "ticks": [
+      4,
+      4
+     ],
+     "first": 3,
+     "count": 2
+    },
+    {
+     "name": "blast",
+     "loop": false,
+     "ticks": [
+      3,
+      4,
+      5
+     ],
+     "first": 5,
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "H14",
+   "file": "hero_gun_run",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "lean": 0,
+   "pin": 36,
+   "lift": {
+    "4": 14,
+    "8": 14
+   },
+   "anims": [
+    {
+     "name": "gunRun",
+     "loop": true,
+     "ticks": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+     ],
+     "first": 0,
+     "count": 8
+    }
+   ]
+  },
+  {
+   "id": "H15",
+   "file": "hero_gun_air",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [],
+   "lean": 0,
+   "anims": [
+    {
+     "name": "airShoot",
+     "loop": false,
+     "ticks": [
+      2,
+      3,
+      4
+     ],
+     "first": 0,
+     "count": 3
+    },
+    {
+     "name": "airBlast",
+     "loop": false,
+     "ticks": [
+      4,
+      8
+     ],
+     "first": 3,
+     "count": 2
+    },
+    {
+     "name": "wallShoot",
+     "loop": false,
+     "ticks": [
+      2,
+      3,
+      4
+     ],
+     "first": 5,
+     "count": 3
+    }
+   ]
   }
  ]
 }

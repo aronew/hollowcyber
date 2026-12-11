@@ -135,7 +135,7 @@ def cells_of(sheet, k):
     for n in range(sheet['cols'] * sheet['rows']):
         cell = a[(n // sheet['cols']) * CELL:(n // sheet['cols'] + 1) * CELL, (n % sheet['cols']) * CELL:(n % sheet['cols'] + 1) * CELL]
         an, i = name[n]
-        if an in ('wallCatch', 'wallSlide') or (an == 'kick' and i == 0): c, dx = place(cell, k, 'wall')
+        if an in ('wallCatch', 'wallSlide', 'wallShoot') or (an == 'kick' and i == 0): c, dx = place(cell, k, 'wall')
         elif an == 'kick': c, _ = place(cell, k, 'hips', dx)
         else: c, _ = place(cell, k, 'ground' if n + 1 in sheet['grounded'] else 'air', lean=sheet.get('lean', 0))
         if sheet.get('pin') is not None:
