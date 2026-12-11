@@ -120,7 +120,7 @@ export class HeroView {
       else if (e === 'dry') { const z = h.muzzle(); fx.dry(z.x * TILE, (this.scene.room.h - z.y) * TILE, z.dir); this.dryT = 14; }
       else if (e === 'cellUp') this.cellT = 8;
       else if (e === 'grapCatch') { const a = h.grap.a; fx.grapCatch(a.x * TILE, (this.scene.room.h - a.y) * TILE); }
-      else if (e === 'grapHang') fx.ring(X, Y - 2.2 * TILE, 8, 60, { w: 5, col: 'rose', life: 10 });
+      else if (e === 'grapHang') fx.ring(X, Y - 2.1 * TILE, 8, 60, { w: 5, col: 'rose', life: 10 });
       else if (e === 'fling') { shot = this.anims.fling ? 'fling' : 'double'; fx.airJump(X, Y); fx.lineBurst(X, mid, 6, { ang: Math.atan2(-h.vy, h.vx) + Math.PI, spread: 0.25, d0: 16 }); this.ghost(); }
     }
     h.events.length = 0;
@@ -234,7 +234,8 @@ export class HeroView {
     // the grapple's line: from her raised hand to the anchor, a pink line with a white core; it shoots out over the throw
     const rope = this.rope; rope.clear();
     if (h.grap) {
-      const gp = h.grap, hx = sx + h.facing * 0.2 * TILE, hy = sy - (gp.phase === 'hang' ? 2.1 : 1.6) * TILE, ax = gp.a.x * TILE, ay = (this.scene.room.h - gp.a.y) * TILE;
+      // (hx, hy): her raised fist, as drawn
+      const gp = h.grap, hang = gp.phase === 'hang', hx = sx + h.facing * (hang ? 0.07 : 0.38) * TILE, hy = sy - (hang ? 2.0 : 1.72) * TILE, ax = gp.a.x * TILE, ay = (this.scene.room.h - gp.a.y) * TILE;
       const k = gp.phase === 'throw' ? Math.min(1, (gp.t + a) / GRAPPLE.throw) : 1, ex = hx + (ax - hx) * k, ey = hy + (ay - hy) * k, w = Math.max(1, Math.round(U));
       const n = Math.max(2, Math.ceil(Math.hypot(ex - hx, ey - hy) / (2 * w)));
       for (let i = 0; i <= n; i++) {                      // drawn as squares so it stays on the pixel grid

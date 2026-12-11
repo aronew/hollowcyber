@@ -12,7 +12,7 @@
 // itself made one of the abilities that locks are built on.
 import { TILE } from './config.js';
 
-export const GRAPPLE = { range: 8.5, min: 1.5, throw: 3, v0: 16, v1: 30, accel: 1.4, hang: 2.2, flingUp: 11, flingMax: 15, buffer: 6, cd: 8 };
+export const GRAPPLE = { range: 8.5, min: 1.5, throw: 3, v0: 16, v1: 30, accel: 1.4, hang: 2.1, flingUp: 11, flingMax: 15, buffer: 6, cd: 8 };
 
 // For the look test only: anchors hung in open air above the floor near where she starts, one every nine tiles or so.
 export function demoAnchors(room, spawn) {
