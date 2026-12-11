@@ -23,7 +23,7 @@ export class Hero {
     this.wall = 0; this.wallStick = 0; this.wallCoyote = 0; this.wallSide = 0;   // wall: -1 left, 1 right, 0 none
     this.kick = 0; this.kickDir = 0;
     this.doubled = false; this.doubling = false; this.ds = 0;
-    this.atk = null; this.atkBuffer = 0; this.downT = 0; this.chain = null; this.chainT = 0; this.swings = 0;   // atk: { m, t, id, hit }
+    this.atk = null; this.atkBuffer = 0; this.atkW = 'fist'; this.downT = 0; this.chain = null; this.chainT = 0; this.swings = 0;   // atk: { m, t, id, hit }
     this.sliding = 0; this.ht = M.HT;
     // the gun: shots left, the wait before it refills, ticks until it can fire again, ticks the firing pose is held,
     // ticks the button has been held since the last shot, and what was fired this step (the scene takes these)
@@ -53,7 +53,7 @@ export class Hero {
   // The scene calls this when the box above met something.
   landedHit(m) {
     if (this.atk) this.atk.hit = true;
-    if (this.cell < GUN.cell) { this.cell = Math.min(GUN.cell, this.cell + GUN.meleeGain); this.events.push('cellUp'); }
+    if (m.w !== 'sword' && this.cell < GUN.cell) { this.cell = Math.min(GUN.cell, this.cell + GUN.meleeGain); this.events.push('cellUp'); }
     if (m.bounce) { this.vy = m.bounce; this.atk = null; this.airDashed = false; this.doubled = false; this.falling = 0; this.events.push('pogo'); }
   }
 
@@ -88,7 +88,8 @@ export class Hero {
     this.px = this.x; this.py = this.y;
     if (inp.jumpPressed) this.buffer = M.BUFFER + 1;
     if (inp.dashPressed) this.dashBuffer = M.DASH_BUFFER + 1;
-    if (inp.attackPressed) this.atkBuffer = ATTACK_BUFFER + 1;
+    if (inp.attackPressed) { this.atkBuffer = ATTACK_BUFFER + 1; this.atkW = 'fist'; }
+    if (inp.swordPressed) { this.atkBuffer = ATTACK_BUFFER + 1; this.atkW = 'sword'; }
     // down counts for a few steps after it is let go, so down + attack need not land on the same step
     if (inp.down) this.downT = 5; else if (this.downT > 0) this.downT--;
     const dn = this.downT > 0;
@@ -98,11 +99,17 @@ export class Hero {
     const a0 = this.atk, open = !a0 || a0.hit || a0.t > a0.m.startup + a0.m.active;
     if (a0 && !open) { inp = { ...inp, dir: a0.m.air ? inp.dir : 0, jumpPressed: false, dashPressed: false }; this.buffer = Math.min(this.buffer, 1); this.dashBuffer = Math.min(this.dashBuffer, 1); }
     else if (a0 && (this.buffer > 0 || this.dashBuffer > 0) && !(a0.m.name === 'dive')) { this.atk = null; this.chainT = CHAIN_KEEP; }
+    const sword = this.atkW === 'sword';
+    if (this.atkBuffer > 0 && this.dashing > 0 && sword && !this.atk) this.startAttack('dashSlash');
     if (this.atkBuffer > 0 && this.dashing === 0 && this.sliding === 0 && !this.wall) {
-      const a = this.atk, next = a && a.t > a.m.startup + a.m.active + 1 ? this.chain : null;
-      if (!a || next) {
+      // a further press of the same weapon goes on down its string; the other weapon can cut in on any move but a finisher
+      const a = this.atk, past = a && a.t > a.m.startup + a.m.active + 1, same = a && (a.m.w === 'sword') === sword;
+      const next = past && same ? this.chain : null, cut = past && !same && a.m.next;
+      if (!a || next || cut) {
         if (inp.dir) this.facing = inp.dir;
-        this.startAttack(!this.onGround ? (dn ? 'dive' : 'airKick') : dn ? 'riser' : next || (this.chainT > 0 && this.chain) || 'jab1');
+        const kept = this.chainT > 0 && this.chain && (MOVES[this.chain].w === 'sword') === sword && this.chain;
+        if (sword) this.startAttack(!this.onGround ? 'airSlash' : next || kept || 'slash1');
+        else this.startAttack(!this.onGround ? (dn ? 'dive' : 'airKick') : dn ? 'riser' : next || kept || 'jab1');
       }
     }
     // attack a moment before down: a jab or air kick still in its wind-up turns into the riser or the dive
@@ -149,6 +156,7 @@ export class Hero {
 
     if (this.dashing > 0) {
       this.vx = this.dashDir * M.DASH; this.vy = 0; this.dashing--;
+      if (this.atk && ++this.atk.t >= this.atk.m.startup + this.atk.m.active + this.atk.m.recovery) this.atk = null;
       if (this.dashing === 0) ev.push(this.onGround ? 'dashEnd' : 'dashEndAir');
     } else if (this.sliding > 0) {
       const k = this.sliding / SLIDE.steps;
@@ -267,7 +275,7 @@ export class Hero {
       if (!slid) {
         if (this.vy < 0) {
           ny = Math.floor(ny) + 1; this.onGround = true;
-          if (!wasOnGround) { this.landed = 0; if (!(this.atk && this.atk.m.name === 'dive')) ev.push(this.falling >= M.HARD_FALL ? 'hardLand' : 'land'); if (this.atk && this.atk.m.name === 'airKick') this.atk = null; }
+          if (!wasOnGround) { this.landed = 0; if (!(this.atk && this.atk.m.name === 'dive')) ev.push(this.falling >= M.HARD_FALL ? 'hardLand' : 'land'); if (this.atk && (this.atk.m.name === 'airKick' || this.atk.m.name === 'airSlash')) this.atk = null; }
         } else { ny = Math.ceil(ny + this.ht) - 1 - this.ht; this.jumping = false; this.doubling = false; }
         if (!this.free(this.x, ny)) ny = this.y;
         this.vy = 0;

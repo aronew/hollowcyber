@@ -100,13 +100,16 @@ Fists and feet, no weapon yet. Attack is C or J; down is S or the down arrow. Th
 | H13 `hero_gun` | shoot, charge, blast |
 | H14 `hero_gun_run` | gunRun |
 | H15 `hero_gun_air` | airShoot, airBlast, wallShoot |
+| H16 `hero_sword` | slash1, slash2 (not painted yet) |
+| H17 `hero_sword_finish` | slash3 (not painted yet) |
+| H18 `hero_sword_air` | airSlash, dashSlash (not painted yet) |
 
 A finished sheet goes in `art/hero/sol/` under its card's file name; `python3 -I tools/hero/prep.py` cuts it, resizes
 her to her standing height (measured on the idle sheet), sets each frame down in its cell, shrinks it 8 times, snaps
 it to her colours (`art/hero/palette.json`) and writes `public/hero/`. The game shows each animation from its sheet as soon
 as the sheet is there, and the stand-in figure until then. Sheets H2 to H15 are all in.
 
-Not drawn yet: getting hurt, resting at a bench, the sword, the later abilities.
+Not drawn yet: the three sword sheets, getting hurt, resting at a bench, the later abilities.
 
 ## The gun
 
@@ -126,3 +129,22 @@ so the rooms the kit proved passable or locked stay that way. She aims level onl
 The bolt starts at the tip of the barrel as it is drawn in each pose (`muzzle()` in `src/hero.js`): shoulder height
 standing, a little lower running and in the air. Standing shots pass over anything under about 1.3 tiles tall; the
 slide shot is the low one.
+
+## The sword
+
+An arc blade: a hilt that throws a blade of her pink light. Sword is E or I. The numbers are `SWORD` in `src/moves.js`.
+
+| | startup / active / recovery (ticks) | |
+|---|---|---|
+| cut | 3 / 3 / 7 | flat, chest height, 2.6 tiles of reach |
+| backhand | 3 / 3 / 7 | rising, covers above her head |
+| finisher | 5 / 4 / 12 | a leaping overhead cut that carries her 1.1 tiles; the hardest hit she has |
+| air spin | 2 / 7 / 6 | sword in the air: one full turn, cutting 1.7 tiles to both sides |
+| dash cut | 1 / 10 / 6 | sword during a dash: the dash cuts through what it passes |
+
+Fists are fast and refill the gun; the sword is slower, reaches about twice as far and hits about twice as hard,
+and does not refill the gun. A sword press cuts in on a jab or cross (not on a finisher), and a punch can cut in on
+the first two sword cuts the same way. The dash cut leaves the dash exactly as it was (same speed, same 5.2 tiles),
+so it adds no reach.
+
+Until H16 to H18 are painted, her punches and kicks stand in under the blade's arcs.

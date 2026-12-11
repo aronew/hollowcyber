@@ -23,6 +23,7 @@ const STANDIN = {
   jab1: ['dashEnd', 0], jab2: ['runStop', 0], kick3: ['runStop', 0], riser: ['rise', 1], airKick: ['dashEndAir', 0],
   dive: ['fall', 0], diveLand: ['hardLand', 0], slide: ['hardLand', 0],
   shoot: ['jab1', 2], charge: ['jab1', 2], blast: ['jab1', 2],
+  slash1: ['jab1', 1], slash2: ['jab2', 1], slash3: ['kick3', 3], airSlash: ['airKick', 1], dashSlash: ['dash', 0],
 };
 // The gun's pictures and what she is doing underneath: where a gun sheet is missing, the plain one plays instead.
 const SYNC = new Set(['run', 'gunRun']);   // the same stride: one takes over from the other on the same frame
@@ -144,6 +145,7 @@ export class HeroView {
       fx.trailPoint(this.streak, X, mid, 13); fx.dashShed(X, mid, h.dashDir);
     }
     if (h.sliding > 0) { fx.slide(X, Y, h.facing); if (this.tick % 3 === 0) this.ghost(); }
+    if (h.atk && h.atk.m.name === 'dashSlash' && h.dashing > 0) fx.dashCut(X, mid, h.dashDir);
     if (h.atk && h.atk.m.name === 'dive' && !h.onGround && h.atk.t > h.atk.m.startup) { fx.diveShed(X, Y, h.facing); if (this.tick % 2 === 0) this.ghost(); }
     if (h.wall && h.vy < -2 && this.tick % 3 === 0) fx.wallSlide(X + h.wall * M.HW * TILE, Y - 1.0 * TILE, -h.wall);
     if (base === 'run' && this.tick % 12 === 0) fx.step(X - h.facing * 0.2 * TILE, Y, h.facing);

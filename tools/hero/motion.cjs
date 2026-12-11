@@ -42,6 +42,10 @@ const CHARACTER = [
 const PISTOL = '- IN THIS SHEET SHE HOLDS HER ARC PISTOL in her near hand: a compact, blocky sidearm about 70 px long and 40 px tall at this size, drawn the same in every frame. A short squared barrel with a white top shell (#ECE9F1, shadow #B8B2C6) over a dark gunmetal frame and grip (#2C2632, highlight #57525F), and one pink light strip (#FF4FD0, core #FFB6EE) along the side of the barrel, always lit. No scope, no long barrel, no magazine sticking out. When it is not in use it clips to the back of her belt under the jacket hem, so no other sheet shows it.';
 const GUN_CHARACTER = CHARACTER.map(l => l.startsWith('- She carries nothing') ? PISTOL : l.startsWith('- Never:') ? l.replace('a sword,', 'a sword, a rifle or any second gun,') : l);
 
+// The sword sheets: the same lines again, with the arc blade.
+const BLADE = '- IN THIS SHEET SHE HOLDS HER ARC BLADE: a short dark gunmetal hilt (#2C2632, highlight #57525F) about 50 px long with a small squared guard and one pink light on it, and a blade of solid light about 200 px long and 22 px wide, single-edged with a slight curve and a slanted tip. The blade is a FLAT shape in two colours: a pale core (#FFB6EE) with a pink edge (#FF4FD0), inside the same dark outline as everything else. No glow, no halo, no smear, no trail: the game adds those. The blade is the same length in every frame. When it is not in use the hilt clips to the back of her belt under the jacket hem with the blade off, so no other sheet shows it. She has no pistol in this sheet.';
+const SWORD_CHARACTER = CHARACTER.map(l => l.startsWith('- She carries nothing') ? BLADE : l.startsWith('- Never:') ? l.replace('a sword,', 'a second blade, a metal sword, a gun,') : l);
+
 const frames = (task, list) => ({ task, list });
 const anim = (name, loop, ticks, extra = {}) => ({ name, loop, ticks, ...extra });
 
@@ -281,6 +285,51 @@ const SHEETS = [
       'Wall shot, firing: on the wall as in H7\'s slide: both soles and the far hand on the wall line, knees bent, hips held away from it. Her chest is turned out toward the viewer and her head is turned to the LEFT; the near arm is locked straight out to the LEFT with the pistol level at chest height.',
       'Wall shot, kick: the same hold on the wall; the pistol kicked up about 20 degrees, the near shoulder rocking back toward the wall, the hood nodding.',
       'Wall shot, settled (this one holds): the pistol level again, pointing left, her eyes down the barrel: it leads back into the wall slide.',
+    ]),
+  },
+  {
+    id: 'H16', group: 'sword', file: 'hero_sword', title: 'The first two cuts', size: EIGHT, attach: ['Your approved H1', 'A'], character: SWORD_CHARACTER,
+    about: 'The first two cuts of her sword string. Frames 1–4: a flat cut from behind her to in front. 5–8: a rising backhand. Each is 13 ticks and lands on tick 4.',
+    anims: [anim('slash1', false, [3, 3, 3, 4]), anim('slash2', false, [3, 3, 3, 4])], grounded: 'all', feet: 0,
+    ...frames('TASK: two sword cuts, strict side view facing right. She cuts with her whole body: the hips and shoulders turn through every cut, the blade arrives last. One hand (the near one) on the hilt for the first cut, both for the second. Both boots stay on the ground line. In the contact frames the blade is at full reach in front of her, its tip about 230 px ahead of her chest. No trails, arcs or flashes: the game adds them.', [
+      'Cut 1, drawing: a low stance turned away from the target, the near hand at her far hip gripping the hilt, the blade lit and pointing back and down behind her, the far hand out in front for balance, the hood turned to look ahead.',
+      'Cut 1, contact: the blade whipped round flat at chest height and now pointing straight ahead at full reach, the near arm straight, the shoulders turned fully through, the front foot stepped in, the back heel up. The clearest silhouette of the four.',
+      'Cut 1, through: the blade carried on past the target, pointing ahead and down, the body over the front knee, the far arm swung back, the jacket hem and hood swinging round after the turn.',
+      'Cut 1, turning over: the wrist rolling the blade over so it points down beside her front leg, both hands coming onto the hilt, the hips already winding for the next cut.',
+      'Cut 2, loading: both hands low at her near hip, the blade pointing down and back, the knees bent deep, the body coiled low.',
+      'Cut 2, contact: both arms driving up and forward, the blade rising through chest height and pointing ahead and up at 45 degrees, the legs pushing straight, the front heel lifting.',
+      'Cut 2, through: the blade high above and ahead of her head, the arms nearly straight, the body stretched tall, up on the balls of both feet, the hem lifting.',
+      'Cut 2, settling: the blade drawn back above her far shoulder with both hands, the elbows bent, the weight dropping onto the back leg: it leads into the finishing cut or the idle.',
+    ]),
+  },
+  {
+    id: 'H17', group: 'sword', file: 'hero_sword_finish', title: 'The finishing cut', size: EIGHT, attach: ['Your approved H1', 'A'], character: SWORD_CHARACTER,
+    about: 'The third cut: a leaping overhead cut that carries her more than a tile forward and lands on tick 6. One animation of 8 drawings, 21 ticks.',
+    anims: [anim('slash3', false, [2, 3, 2, 2, 3, 3, 3, 3])], grounded: [1, 4, 5, 6, 7, 8], feet: 0,
+    ...frames('TASK: her finishing sword cut, strict side view facing right. A short leap forward with the blade coming over the top in both hands and down to the ground in front of her. The game moves her forward: draw every frame in the middle of its cell. No trails, arcs, flashes or ground cracks: the game adds them.', [
+      'Winding up: both hands on the hilt above her far shoulder, the blade pointing up and back, the knees bent, the weight on the back foot, the hood up, eyes on the target.',
+      'Leaping: both boots just off the ground (about 30 px), the knees tucked, the arms lifting the blade straight up overhead, the body arched back like a drawn bow.',
+      'The top: still off the ground, the blade vertical above her head at full stretch, the chest open, the legs trailing.',
+      'Contact: the front boot slamming down flat, the arms driving the blade over and down so it points ahead and slightly up, at head height, the body folding forward, the back leg still in the air behind her.',
+      'Through: the blade driven down until its tip touches the ground line far in front of her, both arms straight, a deep lunge on the front knee, the back knee almost on the ground, the hood thrown forward. The biggest silhouette of the sheet.',
+      'Held: the same deep lunge, the blade tip still on the ground, her head lifting to look ahead, the hem and hood settling.',
+      'Rising: drawing the blade back toward her with one hand, the back foot stepping up under her, the body coming up.',
+      'Standing: nearly upright, the blade lowered beside her near leg pointing down and forward: it leads into the idle.',
+    ]),
+  },
+  {
+    id: 'H18', group: 'sword', file: 'hero_sword_air', title: 'The air spin cut and the dash cut', size: EIGHT, attach: ['Your approved H1', 'A'], character: SWORD_CHARACTER,
+    about: 'Frames 1–4: one full turn in the air with the blade out, cutting all round her. 5–8: the dash cut: she fires this during a dash and flies on with the blade leading; frames 5–6 play while she flies, 7–8 as she comes out of it.',
+    anims: [anim('airSlash', false, [2, 4, 4, 5]), anim('dashSlash', false, [2, 4, 5, 6])],
+    ...frames('TASK: her two flying sword moves, strict side view facing right. In every frame she is in the air with her hips at about y = 290. No trails, arcs, speed lines or flashes: the game adds them.', [
+      'Spin cut, starting: the knees tucked, the body twisting, both hands on the hilt at her far hip, the blade pointing back behind her.',
+      'Spin cut, front: the blade swung round to point straight ahead at full reach, level, the arms straight, the legs tucked tight under her, her chest toward the viewer.',
+      'Spin cut, back: half a turn on: we see her BACK, the hood from behind, the blade pointing straight out behind her (to the left), level, the legs still tucked.',
+      'Spin cut, coming round: facing right again, the blade low in front of her pointing ahead and down, the legs unfolding: it leads into the fall.',
+      'Dash cut, drawing: her dash pose: the body laid out nearly flat, head first, the legs straight out behind; the near hand at her far hip on the hilt, the blade just lit and pointing back along her body.',
+      'Dash cut, cutting: the same flat flying body, the near arm now thrown straight out ahead with the blade level and pointing forward, leading her like a lance, the far arm swept back along her side.',
+      'Dash cut, through: the blade swept on past, pointing down and back beside her, the body starting to rise, the knees coming forward under her.',
+      'Dash cut, out: nearly upright in the air, the knees bent, the blade held low and back: it leads into the fall or the run.',
     ]),
   },
 ];

@@ -182,11 +182,49 @@ export class Glow {
         this.arc(X(10), cy + 10 * u, 84, A(-0.9), A(1.0), { w: 26, col: 'neon', life: 12, follow, sy: 0.7 });
         this.sparkBurst(X(60), cy + 10 * u, A(0), 0.6, 5, 4, 10, {});
         break;
+      // the sword: long crescents with a white-hot core, wider and slower to fade than a fist's
+      case 'slash1':
+        this.arc(X(14), cy - 6 * u, 132, A(-2.1), A(0.75), { w: 34, col: 'neon', life: 13, follow, sy: 0.5, rot: f * -0.12, core: 0.55 });
+        this.arc(X(14), cy - 6 * u, 118, A(-1.9), A(0.6), { w: 16, col: 'purple', life: 17, follow, sy: 0.5, rot: f * -0.12, core: 0, grow: 18 });
+        this.sparkBurst(X(110), cy, A(0.2), 0.7, 7, 6, 16, {}); this.light(X(80), cy, 170, 'neon', 10, 0.3);
+        break;
+      case 'slash2':
+        this.arc(X(10), cy, 138, A(1.3), A(-1.5), { w: 36, col: 'pink', life: 13, follow, sy: 0.85, rot: f * 0.1, core: 0.55 });
+        this.arc(X(10), cy, 122, A(1.1), A(-1.35), { w: 16, col: 'purple', life: 17, follow, sy: 0.85, core: 0, grow: 20 });
+        this.sparkBurst(X(70), cy - 70 * u, A(-0.9), 0.7, 8, 6, 16, {}); this.light(X(70), cy - 30 * u, 180, 'neon', 10, 0.3);
+        for (let i = 0; i < 3; i++) this.puff(X(rand(20, 60)), p.y - 3 * u, f * rand(0.5, 2.5), rand(-1.4, -0.2), rand(8, 14));
+        break;
+      case 'slash3':
+        this.arc(X(20), cy - 10 * u, 168, A(-2.5), A(1.35), { w: 56, col: 'neon', life: 18, follow, core: 0.6 });
+        this.arc(X(20), cy - 10 * u, 146, A(-2.3), A(1.2), { w: 26, col: 'purple', life: 24, follow, core: 0, grow: 30 });
+        this.arc(X(20), cy - 10 * u, 186, A(-1.6), A(1.1), { w: 10, col: 'white', life: 10, follow, core: 0 });
+        this.sparkBurst(X(150), p.y - 6 * u, A(-0.5), 0.9, 18, 6, 22, { cols: ['white', 'rose', 'neon', 'yellow'] });
+        this.lineBurst(X(120), p.y - 10 * u, 6, { ang: A(0), spread: 0.25, d0: 18, scale: 0.8 });
+        this.emberBurst(X(130), p.y - 30 * u, 10, 5); this.ring(X(150), p.y, 10, 120, { sy: 0.22, w: 8, col: 'white', life: 14 });
+        this.light(X(110), cy, 240, 'neon', 16, 0.4); this.shake(0.22, Math.PI / 2);
+        for (let i = 0; i < 7; i++) this.puff(X(rand(60, 170)), p.y - 3 * u, f * rand(-1, 4), rand(-1.6, -0.2), rand(10, 18));
+        break;
+      case 'airSlash':
+        this.arc(p.x, cy + 8 * u, 150, A(-2.6), A(-2.6) + (f > 0 ? 1 : -1) * 6.1, { w: 40, col: 'neon', life: 16, follow, sy: 0.8, core: 0.55 });
+        this.arc(p.x, cy + 8 * u, 130, A(-2.4), A(-2.4) + (f > 0 ? 1 : -1) * 5.9, { w: 18, col: 'purple', life: 21, follow, sy: 0.8, core: 0, grow: 22 });
+        this.ring(p.x, cy + 8 * u, 30, 160, { w: 5, col: 'rose', life: 12, sy: 0.8 }); this.light(p.x, cy, 220, 'neon', 12, 0.3);
+        break;
+      case 'dashSlash':
+        this.glint(X(40), cy, 110, { rot: 0 }); this.ring(p.x, cy, 10, 90, { sx: 0.3, w: 7, col: 'white', life: 10 });
+        this.lineBurst(p.x, cy, 6, { ang: A(Math.PI), spread: 0.12, d0: 20 }); this.light(X(40), cy, 200, 'neon', 12, 0.4);
+        break;
       case 'dive':
         this.ring(p.x, cy, 14, 70, { w: 5, col: 'white', life: 9 });
         this.glint(p.x, cy, 40);
         break;
     }
+  }
+  // The dash cut, once a step while it flies: a blade-wide streak ahead of her and sparks shed behind. (x, y) her middle.
+  dashCut(x, y, f) {
+    const fwd = f > 0 ? 0 : Math.PI;
+    this.line(x + f * 20 * u, y + rand(-6, 6) * u, fwd, 0, 70, 150, { w: rand(5, 9), col: pick(['white', 'rose', 'neon']), life: 7 });
+    if (Math.random() < 0.35) this.arc(x + f * 30 * u, y, 96, fwd - 1.2, fwd + 1.2, { w: 20, col: 'neon', life: 6, sy: 0.6, core: 0.5 });
+    this.spark(x, y + rand(-20, 20) * u, fwd + Math.PI + rand(-0.4, 0.4), rand(5, 12), { col: pick(HERO), grav: 0.05, life: rand(8, 14) });
   }
   diveShed(x, y, f) {
     this.line(x - f * 10 * u, y - 60 * u, f > 0 ? Math.PI * 1.36 : Math.PI * 1.64, 10, 60, 80, { w: 4, col: pick(['white', 'rose', 'neon']), life: 8 });
