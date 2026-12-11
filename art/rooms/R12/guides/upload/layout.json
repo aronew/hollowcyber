@@ -162,6 +162,19 @@
    ],
    "scene": true
   },
+  "room": {
+   "kind": "room",
+   "rect": [
+    -1,
+    -2,
+    86,
+    27
+   ],
+   "size": [
+    4176,
+    1392
+   ]
+  },
   "props": {
    "kind": "props",
    "size": [

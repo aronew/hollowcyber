@@ -7,6 +7,7 @@ Reads art/rooms/<room>/guides (from export-guides.cjs) and writes art/rooms/<roo
   keyart.png    one composed screen, for agreeing the look
   far.png       sky and far towers (opaque)
   mid.png, near.png   nearer city bands on flat sky colour (cut out again after painting)
+  room.png            the whole room as one scene, for painting it in one go
   terrain_<n>.png     the structure in pieces (guides/terrain_windows.json), each the whole scene seen through its
                       window: city, street wall, props and structure. Only the structure is cut out of the painting.
                       --continue puts the structure of neighbours that are already painted into the overlaps.
@@ -98,6 +99,14 @@ for i, w in enumerate(windows):
     assert piece.width % 16 == 0 and piece.height % 16 == 0 and max(piece.size) <= 4096, piece.size
     piece.save(U / f'terrain_{i}.png')
     layout['pieces'][f'terrain_{i}'] = {'kind': 'terrain', 'rect': r, 'keep': keep, 'ppt': ppt, 'scale': K, 'size': list(piece.size), 'scene': scene is not None}
+
+# The whole room on one sheet, 48 px per tile (so both sides divide by 16). Painting the room in one go gives one
+# picture with no joins; the window sheets above give more pixels per tile where a room is too big for that.
+rs = meta.get('roomSheet')
+if rs and (G / rs['file']).exists():
+    r = rs['rect']; im = Image.open(G / rs['file']).convert('RGB')
+    im.resize(((r[2] - r[0]) * 48, (r[3] - r[1]) * 48), Image.LANCZOS).save(U / 'room.png')
+    layout['pieces']['room'] = {'kind': 'room', 'rect': r, 'size': [(r[2] - r[0]) * 48, (r[3] - r[1]) * 48]}
 
 # prop sheet: simple shelf packing, 16:9
 # light-emitting or tiling shapes stay drawn in code; columns and ladders are painted with the structure they hold up

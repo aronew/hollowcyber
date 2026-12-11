@@ -3,7 +3,7 @@
 //   node tools/paint/export-guides.cjs [http://localhost:5173] [R12]
 // Writes art/rooms/<room>/guides/: one PNG per layer canvas at its native size, one PNG per prop kind (props/, and fg/
 // for foreground kinds) at 64 px per tile, a composed screen (keyart.png), one composed frame per terrain window
-// (scene_<n>.png) and meta.json describing where every picture sits in the room.
+// (scene_<n>.png), the whole room in one frame (room.png) and meta.json describing where every picture sits in the room.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
@@ -75,7 +75,19 @@ const PROP_PPT = 64;
   }
   meta.scenes = windows.map((w, i) => ({ file: `scene_${i}.png`, rect: w.rect, ppt: meta.tile }));
 
+  // The whole room in one frame (room.png), for painting it in one go: the room with a tile of margin, grown at the
+  // top and bottom until it is no wider than 3:1. An image model handed a wider picture adds to it to get there.
+  const R = [-1, -1, meta.roomSize[0] + 1, meta.roomSize[1] + 1], wide = () => (R[2] - R[0]) / (R[3] - R[1]) > 3;
+  while (wide()) { R[3]++; if (wide()) R[1]--; }
+  await page.setViewportSize({ width: (R[2] - R[0]) * meta.tile, height: (R[3] - R[1]) * meta.tile });
+  await page.goto(`${base}/?guide=1&view=${R[2] - R[0]}x${R[3] - R[1]}&cam=${(R[0] + R[2]) / 2},${(R[1] + R[3]) / 2}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__hc && window.__hc.scene, null, { timeout: 30000 });
+  await page.evaluate(() => window.__hc.scene.setSwitch('front', false));
+  await page.waitForTimeout(800);
+  save('room.png', await page.evaluate(() => new Promise(done => window.__game.renderer.snapshot(img => done(img.src)))));
+  meta.roomSheet = { file: 'room.png', rect: R, ppt: meta.tile };
+
   fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify(meta, null, 1));
-  console.log(`wrote ${layers.length} layers, ${props.length} props, keyart.png, ${windows.length} terrain frames and meta.json to ${path.relative(process.cwd(), out)}`);
+  console.log(`wrote ${layers.length} layers, ${props.length} props, keyart.png, ${windows.length} terrain frames, room.png and meta.json to ${path.relative(process.cwd(), out)}`);
   await browser.close();
 })();

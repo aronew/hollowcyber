@@ -2,17 +2,20 @@
 
 R12 is a street in the Trunkways under the Trunk 4 viaduct, between an apartment building with a shop arcade and a
 transit station (`design/locations.md`). Its structure was first painted as bare concrete slabs; it is now named
-buildings, and **the four terrain sheets are waiting to be painted again.**
+buildings, painted in one go.
 
 What is in `paint/`:
 
+- `room.webp`: the whole room in one painting, by hand-off with GPT-6.2 Sol over the whole-room placeholder picture.
+  It is the scene of the whole-paintings look, and the structure of the layers look is cut from it. It is 2000
+  pixels wide, 23 to a tile: enough for the pixel look (21 to a tile), a little soft in the smooth one (32).
+  `room.json` (from `tools/paint/fit.py`) records where it sits: the model added a tile of picture above and below.
 - `far`, `mid`, `near`, `props` and `fg`: made with Higgsfield, model `gpt_image_2_6` (GPT Image 2.6), quality high,
   by handing the model the matching flat-colour guide as the first reference image and a finished painting as the
   second (style) reference. 3.25 credits each at the 4k size tier and 2 credits for the 2k prop sheet. Still to be
-  repainted in the look of the key frame.
-- `earlier/`: the key frame and the four terrain scenes of the slab version, painted by hand-off with GPT-6.2 Sol.
-  `earlier/keyart.webp` set the look every piece should match and is still the style reference. The tools do not
-  read this folder.
+  repainted in the look of the room painting. Only the foreground pieces of `fg` show in the whole-paintings look.
+- `earlier/`: the key frame and the four terrain scenes of the slab version, also by hand-off with GPT-6.2 Sol.
+  The tools do not read this folder.
 
 To paint a piece: send its sheet from `guides/upload/` with the prompt below, save the result as `paint/<piece>.png`
 (or `.webp`) and run `tools/paint/apply.py`. After a change to the room's look, regenerate the sheets first
@@ -23,7 +26,7 @@ The terrain sheets are whole scenes: the city, street wall, signs, props and str
 from. They are still pictures from fixed eyes, so that they join: everything out of doors is seen from one point in
 the middle of the street, and the inside of each building from in front of that building, in all four sheets. Each
 sheet is a piece of the same picture of the room.
-`apply.py` uses a terrain painting twice. For the whole-paintings look (the game's default once all four exist) it
+`apply.py` uses a terrain painting twice. For the whole-paintings look, when there is no whole-room painting, it
 lays the four together into one picture of the room; `terrain_windows.json` says which lies on top, where a building's
 painting stops (`clip`, at the building's own corner) and how wide an edge fades into the painting beneath. For the
 layers look it cuts the structure out of the painting along the collision grid, together with the air that has a
@@ -36,13 +39,14 @@ scenes were painted that way with GPT-6.2 Sol, and the key frame is the look eve
 
 1. The key frame comes first: one screen of the room with every layer in place. `paint/earlier/keyart.webp` is the
    one in use; `guides/upload/keyart.png` is the sheet for a new one.
-2. Paint `terrain_0` to `terrain_3`, then `far`, `mid`, `near`, `props` and `fg`, from their sheets with the prompts
-   below, each with the key frame attached as the second image. Keep the sheet's shape (width to height); any
+2. Paint `room` (or `terrain_0` to `terrain_3`), then `far`, `mid`, `near`, `props` and `fg`, from their sheets with
+   the prompts below, each with the key frame attached as the second image. Keep the sheet's shape (width to height); any
    resolution will do, because `apply.py` scales a painting to its sheet. Shapes must stay exactly where they are on
    the sheet, above all the edges of the structure in the terrain sheets: the game cuts along them.
 3. Save each result in `paint/` under its sheet's name (`keyart.png`, `far.png`, `terrain_0.png`, ...). A `.png` wins
    over an older `.webp` of the same name.
-4. Run `python3 tools/paint/apply.py` to cut everything into game layers.
+4. Run `python3 tools/paint/fit.py` if `room` was painted, then `python3 tools/paint/apply.py` to cut everything
+   into game layers.
 
 If the joins between terrain pieces show, paint `terrain_0` first, run `python3 tools/paint/compose.py --continue`,
 and paint the others from the rebuilt sheets: each then carries the painted structure of its finished neighbours in
@@ -107,6 +111,26 @@ Repaint the buildings as a finished painting. Keep every building, door, shutter
 
 Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, rain-soaked. Old city-block fronts in dark wet concrete, brick and corrugated metal, deep blue-grey with teal undertones, stained and streaked, with drainpipes, cable runs, conduit and air-conditioner boxes. Ground floors are the richest part: ribbed steel roller shutters with grime and faded paint, heavy metal doors, shop windows glowing warm amber (a few cold cyan) with dark mullions and shapes of shelves inside, fabric awnings dark red or dark blue, wet and sagging. Upper windows mostly dark, a few lit warm amber or cold cyan. Parapets and ledges catch a thin wet highlight. Small red warning lights on top of the masts. Each sign is a dark panel with a glowing neon frame and the same word as in the layout, in neon capital letters of the same colour as in the layout (electric blue, red or amber); the tall blade signs read top to bottom. No pavement, no road, no falling rain streaks, no people, no vehicles, no foreground objects, no UI, no watermark, no black outlines.
 ```
+
+## room
+
+The whole room on one sheet (x -1 to 86, y -2 to 27), exactly 3:1. Painted, it is the room's scene. The prompt used
+for `paint/room.webp` is not recorded here; this one describes the same sheet.
+
+- Guide: `guides/upload/room.png`; style reference: `paint/earlier/keyart.webp`
+- Size asked for: 3:1, as large as the model gives. After painting run `tools/paint/fit.py`, then `apply.py`.
+
+```text
+Image 1 is a flat-colour blockout of a whole level of a 2D side-scrolling cyberpunk game, seen exactly side-on. It is one street at night with the buildings at each end of it. In the middle a raised concrete street deck runs along the bottom, with a railing on its edge and a gap where a shaft drops away; on it stand lamp posts, a guard booth, striped barriers with red beacons, a six-wheeled armoured vehicle, crates and a box truck, with a row of lit shop fronts, neon signs and the towers of the city behind. Over the street a sealed steel railway viaduct, with a plate reading TRUNK 4, stands on four riveted columns; a long red LED sign hangs under it. On the left is a tan concrete apartment building, cut open like a doll's house: a shop front at street level, a shop arcade one floor up and a narrow lightwell with a ladder climbing to the top. On the right is a transit station in green steel cladding with a plate reading CONCOURSE, a grey brick building with stepped roofs below it, and between them the station's stair hall with a long escalator, advertising panels and a sign reading UPPER RELAY.
+
+Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the buildings and the floors exact: every wall edge, floor edge, ledge and opening must stay precisely where it is, because the player walks on these edges. Keep every window, door, shutter, sign, pipe and column where it is. Do not add to the picture at any side and do not change its shape. The stepped stripes beside a wall or a floor are its top, its underside or its side seen going back in depth: paint them as that surface, not as stairs.
+
+Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything out of doors soaked, very dark overall with deep blue-black shadows and teal undertones. Sodium-amber lamps are the main light, with warm pools and long reflections on the wet deck; red light from the LED sign; electric-blue neon on the signs. Weathered concrete, wet brick, rain-streaked riveted steel. The insides of the buildings are dry and lit warm. The city behind sits further back and softer, fading into rain haze. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
+```
+
+The four sheets below are the same picture in pieces, at more pixels to a tile. Paint them instead of (or as well as)
+the whole room when a part needs more detail: a terrain painting of its own wins over the whole-room one for the
+layers look, and with no whole-room painting the four are laid together into the scene.
 
 ## terrain_0
 
