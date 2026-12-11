@@ -1,37 +1,43 @@
 # R12 paintings: what was asked for
 
-The paintings in `paint/` come from two rounds.
+R12 is a street in the Trunkways under the Trunk 4 viaduct, between an apartment building with a shop arcade and a
+transit station (`design/locations.md`). Its structure was first painted as bare concrete slabs; it is now named
+buildings, and **the four terrain sheets are waiting to be painted again.**
 
-- `keyart` and `terrain_0` to `terrain_3` were painted by hand-off with GPT-6.2 Sol, from the full-scene sheets in
-  `guides/upload/` (see "Painting by hand-off"). They set the look every other piece should match.
-- `far`, `mid`, `near`, `props` and `fg` are older: made with Higgsfield, model `gpt_image_2_6` (GPT Image 2.6),
-  quality high, by handing the model the matching flat-colour guide as the first reference image and a finished
-  painting as the second (style) reference. That round was ten paintings, 3.25 credits each at the 4k size tier and 2
-  credits each for the two 16:9 2k pieces (key art and prop sheet); the near layer was painted twice (rooftops first,
-  then the street wall kept here), so eleven generations in all. Its key art and terrain have since been replaced.
-  These five are still to be repainted in the new look. The whole-paintings look uses only the foreground pieces of
-`fg` from this round; the layers look uses all five.
+What is in `paint/`:
 
-To repaint a piece: regenerate its guide (`tools/paint/export-guides.cjs`, then `tools/paint/compose.py`), send the
-guide and the prompt below, save the result as `paint/<piece>.png` (or `.webp`) and run `tools/paint/apply.py`.
+- `far`, `mid`, `near`, `props` and `fg`: made with Higgsfield, model `gpt_image_2_6` (GPT Image 2.6), quality high,
+  by handing the model the matching flat-colour guide as the first reference image and a finished painting as the
+  second (style) reference. 3.25 credits each at the 4k size tier and 2 credits for the 2k prop sheet. Still to be
+  repainted in the look of the key frame.
+- `earlier/`: the key frame and the four terrain scenes of the slab version, painted by hand-off with GPT-6.2 Sol.
+  `earlier/keyart.webp` set the look every piece should match and is still the style reference. The tools do not
+  read this folder.
 
-The terrain sheets are whole scenes. Each `terrain_<n>.png` used to be the bare structure on flat navy, which gave an
-image model nothing to build depth from. It is now the full scene seen through that window: city, street wall, signs,
-props and structure together, like the key frame. `apply.py` uses a terrain painting twice. For the whole-paintings
-look (the game's default) it lays the four paintings together, whole, into one picture of the room; where two
-overlap, `guides/terrain_windows.json` says which lies on top and how wide its edge fades into the other. For the
-layers look it cuts only the structure out of the painting, along the collision grid, and the rest is not used. The
-terrain prompts below were written for these sheets. The prompts actually used for the terrain paintings in `paint/`
-are not recorded here.
+To paint a piece: send its sheet from `guides/upload/` with the prompt below, save the result as `paint/<piece>.png`
+(or `.webp`) and run `tools/paint/apply.py`. After a change to the room's look, regenerate the sheets first
+(`tools/paint/export-guides.cjs`, then `tools/paint/compose.py`).
+
+The terrain sheets are whole scenes: the city, street wall, signs, props and structure seen through one window of
+`guides/terrain_windows.json`, because a structure alone on flat colour gives an image model nothing to build depth
+from. They are still pictures from fixed eyes, so that they join: everything out of doors is seen from one point in
+the middle of the street, and the inside of each building from in front of that building, in all four sheets. Each
+sheet is a piece of the same picture of the room.
+`apply.py` uses a terrain painting twice. For the whole-paintings look (the game's default once all four exist) it
+lays the four together into one picture of the room; `terrain_windows.json` says which lies on top, where a building's
+painting stops (`clip`, at the building's own corner) and how wide an edge fades into the painting beneath. For the
+layers look it cuts the structure out of the painting along the collision grid, together with the air that has a
+building's back wall behind it.
 
 ## Painting by hand-off
 
-The paintings can also be made outside this repository, from the same sheets. The key frame and the four terrain
+The paintings can also be made outside this repository, from the same sheets. The earlier key frame and terrain
 scenes were painted that way with GPT-6.2 Sol, and the key frame is the look every other piece should match.
 
-1. Paint `guides/upload/keyart.png` first: one screen of the room with every layer in place.
-2. Paint `far`, `mid`, `near`, `terrain_0` to `terrain_3`, `props` and `fg` from their sheets with the prompts below,
-   each with the finished key frame attached as the second image. Keep the sheet's shape (width to height); any
+1. The key frame comes first: one screen of the room with every layer in place. `paint/earlier/keyart.webp` is the
+   one in use; `guides/upload/keyart.png` is the sheet for a new one.
+2. Paint `terrain_0` to `terrain_3`, then `far`, `mid`, `near`, `props` and `fg`, from their sheets with the prompts
+   below, each with the key frame attached as the second image. Keep the sheet's shape (width to height); any
    resolution will do, because `apply.py` scales a painting to its sheet. Shapes must stay exactly where they are on
    the sheet, above all the edges of the structure in the terrain sheets: the game cuts along them.
 3. Save each result in `paint/` under its sheet's name (`keyart.png`, `far.png`, `terrain_0.png`, ...). A `.png` wins
@@ -104,62 +110,62 @@ Look: match the style, palette and mood of image 2 (the finished look of the gam
 
 ## terrain_0
 
-The street (x 20 to 62, y -1 to 17): the hall from the road up, with no deck in the frame.
+The street (x 21 to 64, y -1 to 17): from the deck up to just under the viaduct.
 
-- Guide: `guides/upload/terrain_0.png`; style reference: the key art
-- Size asked for: 2688x1152
+- Guide: `guides/upload/terrain_0.png`; style reference: `paint/earlier/keyart.webp`
+- Size asked for: 2752x1152
 
 ```text
-Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. It is a street at night. The large pale grey slabs with panel lines are the solid structure the player stands on: the road slab along the bottom with a gap in it where a shaft drops away, a thick pier coming down in the top left corner with a ledge below it on the left edge, and stepped blocks rising on the right edge. Behind the road stand lamp posts, a guard booth, two striped barriers with red beacons, a six-wheeled armoured vehicle, crates and a box truck; behind those a row of building fronts with lit shop windows, shutters and neon signs; behind those the towers of the city. A long red LED sign hangs across the upper right on two thin rods that run up out of the frame.
+Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. It is a street at night under an elevated railway. The street is a raised concrete deck along the bottom, with a railing and a cable trunk on its edge and a gap in it where a shaft drops away. Four riveted steel columns stand on the street and run up out of the top of the frame: they hold up the railway viaduct overhead. On the left edge is the corner of an apartment building in tan concrete with a shop arcade one floor up. On the right edge is a loading dock with a yellow-and-black hazard edge and, above it, the open stair hall of a transit station clad in green steel, with an escalator. Behind the street stand lamp posts, a guard booth, two striped barriers with red beacons, a six-wheeled armoured vehicle, crates and a box truck; behind those a row of building fronts with lit shop windows, shutters and neon signs; behind those the towers of the city. A long red LED sign hangs across the upper right on two thin rods that run up out of the frame.
 
-Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the solid structure exact: every edge of the large pale grey slabs must stay precisely where it is, with nothing added that crosses or hides an edge, because the game cuts the structure out of this picture along those edges. The stepped stripes beside a slab are its top, its underside or its side wall seen going back in depth: paint them as that surface, not as stairs.
+Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the buildings and the floors exact: every wall edge, floor edge, ledge and opening must stay precisely where it is, with nothing added that crosses or hides an edge, because the player walks on these edges and the game cuts along them. Keep every window, door, shutter, sign, pipe and column where it is. The stepped stripes beside a wall or a floor are its top, its underside or its side seen going back in depth: paint them as that surface, not as stairs.
 
-Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything soaked, very dark overall with deep blue-black shadows and teal undertones. The structure is wet poured concrete in large cast panels with riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces; the top edge of every floor is a wet steel kerb catching light, and undersides are dark with girders. Sodium-amber street lamps are the main light, pooling warm on the road and the kerb; red light from the LED sign; electric-blue neon on the signs. The city behind sits further back and softer than the structure, so the picture has clear depth: structure in front, street and building fronts behind it, towers fading into rain haze behind those. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
+Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything out of doors soaked, very dark overall with deep blue-black shadows and teal undertones. The street deck is wet poured concrete with a steel kerb catching the light; the columns are riveted painted steel, rain-streaked, with hazard stripes at the foot. Sodium-amber street lamps are the main light, pooling warm on the road and the kerb; red light from the LED sign; electric-blue neon on the signs. The city behind sits further back and softer than the street, so the picture has clear depth: columns and deck in front, the street and building fronts behind, towers fading into rain haze behind those. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
 ```
 
 ## terrain_1
 
-Under the deck (x 20 to 62, y 8 to 26). The game uses the part above y = 17: the deck itself.
+The viaduct (x 21 to 64, y 8 to 26). The game uses the part above y = 17.
 
-- Guide: `guides/upload/terrain_1.png`; style reference: the key art
-- Size asked for: 2688x1152
+- Guide: `guides/upload/terrain_1.png`; style reference: `paint/earlier/keyart.webp`
+- Size asked for: 2752x1152
 
 ```text
-Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. It looks up from a street at the underside of a heavy deck that spans it. The large pale grey mass across the top is the solid structure: the deck, lower on the left with four small amber light fittings under it and stepped up higher on the right, with a thick pier coming down at each end. A long red LED sign hangs from the high part on two thin rods. In the open space under the deck are the upper floors of the building fronts across the street, with neon signs, and the towers of the city behind them.
+Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. It looks up from a street at a sealed railway viaduct that spans it: a long riveted steel box girder across the top of the picture, lower on the left with a row of louvres and four small amber lights under it, and stepped up higher on the right. A band of small windows runs along it, a few of them lit, and a plate on it reads TRUNK 4. Four steel columns with flared heads hold it up. On the left edge is the corner of a tan concrete apartment building; on the right edge a transit station in green steel cladding. A long red LED sign hangs from the high part on two thin rods. In the open space under the viaduct are the upper floors of the building fronts across the street, with neon signs, and the towers of the city behind them.
 
-Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the solid structure exact: every edge of the large pale grey slabs must stay precisely where it is, with nothing added that crosses or hides an edge, because the game cuts the structure out of this picture along those edges. The stepped stripes beside a slab are its top, its underside or its side wall seen going back in depth: paint them as that surface, not as stairs.
+Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the buildings and the floors exact: every wall edge, floor edge, ledge and opening must stay precisely where it is, with nothing added that crosses or hides an edge, because the player walks on these edges and the game cuts along them. Keep every window, door, shutter, sign, pipe and column where it is. The stepped stripes beside a wall or a floor are its top, its underside or its side seen going back in depth: paint them as that surface, not as stairs.
 
-Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything soaked, very dark overall with deep blue-black shadows and teal undertones. The structure is wet poured concrete in large cast panels with riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces; the top edge of every floor is a wet steel kerb catching light, and undersides are dark with girders. The underside of the deck is lit from below by the warm amber street light and by its own small amber fittings, the face of the deck above only by cold blue ambient light, darker toward the top. The city behind sits further back and softer than the structure, so the picture has clear depth: structure in front, street and building fronts behind it, towers fading into rain haze behind those. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
+Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything out of doors soaked, very dark overall with deep blue-black shadows and teal undertones. The viaduct is heavy riveted steel plate, painted long ago and now rust-streaked, with water running off its lower edge; its underside is dark, with girders, lit from below by the warm amber street light and by its own small amber fittings. Its face is lit only by cold blue ambient light, darker toward the top. The city behind sits further back and softer, fading into rain haze. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
 ```
 
 ## terrain_2
 
-Left part of the room (x -1 to 24, y -1 to 26). The game uses the part left of x = 20.
+The left building (x -1 to 24, y -1 to 26). The game uses the part left of x = 22.
 
-- Guide: `guides/upload/terrain_2.png`; style reference: the key art
+- Guide: `guides/upload/terrain_2.png`; style reference: `paint/earlier/keyart.webp`
 - Size asked for: 1600x1728
 
 ```text
-Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. The large pale grey areas with panel lines are solid structure: thick walls with a tall vertical shaft cut through the middle, small ledges inside the shaft, a platform with a lamp post below the shaft, steps down on both sides of it, and a low chamber in the bottom left. Through the shaft and the openings you see the building fronts across the street with lit windows and neon signs, and the towers of the city behind them. The right edge of the picture is where the street begins.
+Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. It is the front of an apartment building, cut open like a doll's house where the player can go inside. The tan areas are its solid outer wall: rows of windows with sills and air-conditioning units, storey lines, a drainpipe and, at street level, a shop front with a red awning, a door, two roller shutters and a blue neon sign reading RELAY. One floor up a shop arcade runs through the building: an indoor passage with a darker purple-grey back wall, stepped floors, roller shutters, a lit shop window, two vending machines and strip lights under its ceiling. Above the arcade a narrow lightwell climbs to the top of the picture: a shaft open to the sky with a dark brown back wall, small windows, pipes, sagging cables and a caged ladder, and small ledges sticking out from its sides. A lamp post stands on the arcade floor under the lightwell. Along the bottom is the street deck with its railing. On the right edge the street begins: the end of a steel viaduct at the top, a ladder down to the street, and the city behind.
 
-Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the solid structure exact: every edge of the large pale grey slabs must stay precisely where it is, with nothing added that crosses or hides an edge, because the game cuts the structure out of this picture along those edges. The stepped stripes beside a slab are its top, its underside or its side wall seen going back in depth: paint them as that surface, not as stairs.
+Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the buildings and the floors exact: every wall edge, floor edge, ledge and opening must stay precisely where it is, with nothing added that crosses or hides an edge, because the player walks on these edges and the game cuts along them. Keep every window, door, shutter, sign, pipe and column where it is. The stepped stripes beside a wall or a floor are its top, its underside or its side seen going back in depth: paint them as that surface, not as stairs.
 
-Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything soaked, very dark overall with deep blue-black shadows and teal undertones. The structure is wet poured concrete in large cast panels with riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces; the top edge of every floor is a wet steel kerb catching light, and undersides are dark with girders. Cold blue ambient light falls down the shaft from above; the lamp post on the platform gives a warm amber pool; a few small warm amber lights along the kerbs. The city behind sits further back and softer than the structure, so the picture has clear depth: structure in front, street and building fronts behind it, towers fading into rain haze behind those. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
+Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything out of doors soaked, very dark overall with deep blue-black shadows and teal undertones. The building is weathered concrete and render, stained under every sill, with rust runs below the air-conditioning units. Most windows are dark; the few lit ones glow warm amber. The arcade is dry and indoors: worn tile, steel shutters, warm light from the shop window and the vending machines, strip lights overhead. Rain falls down the lightwell, whose walls are wet and grimy, with cold blue light from above and a warm amber pool under the lamp post. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
 ```
 
 ## terrain_3
 
-Right part of the room (x 58 to 86, y -1 to 26). The game uses the part right of x = 62.
+The right building (x 61 to 86, y -1 to 26). The game uses the part right of x = 63.
 
-- Guide: `guides/upload/terrain_3.png`; style reference: the key art
-- Size asked for: 1792x1728
+- Guide: `guides/upload/terrain_3.png`; style reference: `paint/earlier/keyart.webp`
+- Size asked for: 1600x1728
 
 ```text
-Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. The large pale grey areas with panel lines are solid structure: a heavy mass above with a stepped underside, a staircase of ledges climbing up to the right with a lamp post on one of them, thick walls below, and a narrow shaft dropping away at the bottom. Through the openings you see building fronts with lit windows and the towers of the city behind them. The left edge of the picture is where the street ends: the end of a long red LED sign, a blue neon sign and lit shop fronts.
+Image 1 is a flat-colour blockout of one part of a level in a 2D side-scrolling cyberpunk game, seen exactly side-on. It is a transit station and the building beside it, cut open where the player can go inside. Upper left, the green steel-clad mass is the station block: bands of small windows, a louvre and a plate reading CONCOURSE; its underside steps up to the right. Lower right is a grey-blue brick building with rows of windows and, at street level, a roller shutter, a door and a lit shop window; its roof steps up to the right in terraces. Between the two is the station's stair hall: an indoor space with a dark green tiled back wall, a long escalator running up to the right, three lit advertising panels, strip lights under the ceiling and a blue sign reading UPPER RELAY. At the bottom left is a loading dock with a yellow-and-black edge, and beside it a narrow shaft dropping away, with a ladder and a red sign reading EXCHANGE. A lamp post stands on the lowest terrace. The left edge of the picture is where the street ends: a steel column, the end of the viaduct at the top, and the city behind.
 
-Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the solid structure exact: every edge of the large pale grey slabs must stay precisely where it is, with nothing added that crosses or hides an edge, because the game cuts the structure out of this picture along those edges. The stepped stripes beside a slab are its top, its underside or its side wall seen going back in depth: paint them as that surface, not as stairs.
+Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the buildings and the floors exact: every wall edge, floor edge, ledge and opening must stay precisely where it is, with nothing added that crosses or hides an edge, because the player walks on these edges and the game cuts along them. Keep every window, door, shutter, sign, pipe and column where it is. The stepped stripes beside a wall or a floor are its top, its underside or its side seen going back in depth: paint them as that surface, not as stairs.
 
-Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything soaked, very dark overall with deep blue-black shadows and teal undertones. The structure is wet poured concrete in large cast panels with riveted steel edge beams, recessed vents and maintenance hatches, cable trays and pipes, drain stains, rust streaks and water running down the faces; the top edge of every floor is a wet steel kerb catching light, and undersides are dark with girders. The lamp post on the ledge gives a warm amber pool; cold blue ambient light elsewhere; a few small warm amber lights along the kerbs. Below street level the openings show only dark ground. The city behind sits further back and softer than the structure, so the picture has clear depth: structure in front, street and building fronts behind it, towers fading into rain haze behind those. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
+Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, heavy rain, everything out of doors soaked, very dark overall with deep blue-black shadows and teal undertones. The station block is ribbed steel cladding, dull green, rain-streaked; the building below it is dark wet brick with stone sills. Most windows are dark; the few lit ones glow warm amber or cold white. The stair hall is dry and indoors: glazed tile, a steel escalator, coloured light from the advertising panels, strip lights overhead, a warm amber pool under the lamp post. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
 ```
 
 ## props

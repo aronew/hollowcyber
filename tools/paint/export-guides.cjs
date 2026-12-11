@@ -52,10 +52,15 @@ const PROP_PPT = 64;
     camera: { x: window.__hc.scene.cx, y: window.__hc.scene.cy },
     roomSize: [window.__hc.room.w, window.__hc.room.h],
     solid: Array.from({ length: window.__hc.room.h + 6 }, (_, j) => Array.from({ length: window.__hc.room.w + 6 }, (_, i) => window.__hc.room.solid(i - 3, window.__hc.room.h + 2 - j) ? '#' : '.').join('')),
+    // air with a building's back wall behind it (the look file's `interiors`): part of the structure's painting too
+    inside: Array.from({ length: window.__hc.room.h + 6 }, (_, j) => Array.from({ length: window.__hc.room.w + 6 }, (_, i) => window.__hc.inside(i - 3, window.__hc.room.h + 2 - j) ? '#' : '.').join('')),
   })));
   // One composed frame per terrain window (guides/terrain_windows.json, the same list compose.py cuts by): the whole
   // scene seen through that window at 32 px per tile with the camera on its centre, so the structure sits exactly
   // where its sheet has it. The foreground stack is off; nothing else is drawn in front of the structure.
+  // These are still pictures from fixed eyes, not game frames (RoomScene.place): the room's eye for everything out of
+  // doors and each building's own for its insides, whichever window is shown. So every window is a piece of one
+  // picture of the room, and the paintings made over them join.
   const wf = path.join(out, 'terrain_windows.json');
   const windows = fs.existsSync(wf) ? JSON.parse(fs.readFileSync(wf, 'utf8')) : [{ rect: [20, -1, 62, 17] }];
   for (const f of fs.readdirSync(out)) if (/^scene_\d+\.png$/.test(f)) fs.unlinkSync(path.join(out, f));

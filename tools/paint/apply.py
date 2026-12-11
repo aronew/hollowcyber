@@ -6,7 +6,8 @@
 Reads art/rooms/<room>/paint/<piece>.png or .webp (same names as guides/upload) and writes public/paint/<room>/:
   far.webp                 opaque, carries the sky
   mid.webp, near.webp      cut out with the guide's own silhouette
-  terrain_<n>.webp         cut out with the collision grid, so the painted edge is the edge you stand on
+  terrain_<n>.webp         cut out with the collision grid, so the painted edge is the edge you stand on, plus the
+                           air that has a building's back wall behind it
   props/<id>.webp          one sprite per prop, cut from the sheet
   scene_<n>.webp           the terrain paintings used whole: laid together into one picture of the room (see `scene`)
 and manifest.json, which the game reads to swap placeholders for paintings. Pieces without a painting are skipped.
@@ -21,7 +22,9 @@ ROOT = Path(__file__).resolve().parents[2]
 A = ROOT / 'art' / 'rooms' / room; G = A / 'guides'; U = G / 'upload'; P = A / 'paint'
 OUT = ROOT / 'public' / 'paint' / room; (OUT / 'props').mkdir(parents=True, exist_ok=True)
 layout = json.loads((U / 'layout.json').read_text())
+meta = json.loads((G / 'meta.json').read_text())
 manifest = {'room': room, 'bands': {}, 'terrain': [], 'props': {}, 'scene': []}
+for f in OUT.glob('terrain_*.webp'): f.unlink()            # a piece whose painting has gone leaves nothing behind
 
 def save(im, name, q=90):
     im.save(OUT / name, 'WEBP', quality=q, method=6); return name
@@ -46,10 +49,17 @@ for name, piece in layout['pieces'].items():
         w, h = piece['size']; x0, y0, x1, y1 = piece['rect']; ppt = piece['ppt']; k = piece['scale']; q = ppt * k
         kx0, ky0, kx1, ky1 = keep = piece.get('keep', piece['rect'])
         full = Image.open(U / 'terrain_full_rgba.png')
-        faces = [v['rect'] for kk, v in json.loads((G / 'meta.json').read_text())['layers'].items() if kk.startswith('terrain_face_')]
+        faces = [v['rect'] for kk, v in meta['layers'].items() if kk.startswith('terrain_face_')]
         fx0 = min(r[0] for r in faces); fy1 = faces[0][3]
         box = ((kx0 - fx0) * ppt, (fy1 - ky1) * ppt, (kx1 - fx0) * ppt, (fy1 - ky0) * ppt)
         alpha = full.crop(box).getchannel('A').resize(((kx1 - kx0) * q, (ky1 - ky0) * q), Image.NEAREST)
+        inside = meta.get('inside')                         # air with a back wall behind it is painted too: keep it
+        if inside:
+            top = meta['roomSize'][1] + 2                   # the y of the grid's first row; its first column is x = -3
+            cells = Image.new('L', (kx1 - kx0, ky1 - ky0), 0)
+            cells.putdata([255 if 0 <= top - y < len(inside) and 0 <= x + 3 < len(inside[0]) and inside[top - y][x + 3] == '#' else 0
+                           for y in range(ky1 - 1, ky0 - 1, -1) for x in range(kx0, kx1)])
+            alpha = ImageChops.lighter(alpha, cells.resize(alpha.size, Image.NEAREST))
         out = paint.convert('RGB').resize((w, h), Image.LANCZOS).crop(((kx0 - x0) * q, (y1 - ky1) * q, (kx1 - x0) * q, (y1 - ky0) * q)).convert('RGBA')
         out.putalpha(alpha)
         manifest['terrain'].append({'file': save(out, f'{name}.webp', 92), 'rect': keep})
@@ -74,7 +84,9 @@ for name, piece in layout['pieces'].items():
 # Each painting was drawn from its own window's centre, so what stands behind the structure does not line up from
 # one painting to the next. guides/terrain_windows.json says how they overlap: "scene": {"layer": n} puts a painting
 # over those with a lower n, and "feather": {"left"|"right"|"top"|"bottom": tiles} fades that edge into the painting
-# beneath. Edges on the room's outer boundary never fade. The picture is saved in pieces no wider than SCENE_TILES.
+# beneath. Edges on the room's outer boundary never fade. "clip": [x0, y0, x1, y1] (tiles, fractions allowed) uses
+# only that part of the painting, and its edges are the ones that fade: a building's painting stops at the building's
+# own corner. The picture is saved in pieces no wider than SCENE_TILES.
 SCENE_PPT, SCENE_TILES = 48, 29
 def scene():
     import numpy as np
@@ -84,12 +96,16 @@ def scene():
     for i, w in enumerate(json.loads(wf.read_text())):
         src = next((P / f'terrain_{i}{ext}' for ext in ('.png', '.webp') if (P / f'terrain_{i}{ext}').exists()), None)
         if src is None: print(f'scene: terrain_{i} is not painted, no scene written'); return
-        wins.append((w.get('scene', {}).get('layer', i), w['rect'], w.get('scene', {}).get('feather', {}), src))
+        sc = w.get('scene', {})
+        wins.append((sc.get('layer', i), w['rect'], sc.get('feather', {}), src, sc.get('clip')))
     X0 = min(w[1][0] for w in wins); Y0 = min(w[1][1] for w in wins); X1 = max(w[1][2] for w in wins); Y1 = max(w[1][3] for w in wins)
     q = SCENE_PPT; room = Image.new('RGB', ((X1 - X0) * q, (Y1 - Y0) * q))
-    for layer, (x0, y0, x1, y1), feather, src in sorted(wins, key=lambda w: w[0]):
-        w, h = (x1 - x0) * q, (y1 - y0) * q
-        im = Image.open(src).convert('RGB').resize((w, h), Image.LANCZOS)
+    for layer, (rx0, ry0, rx1, ry1), feather, src, clip in sorted(wins, key=lambda w: w[0]):
+        im = Image.open(src).convert('RGB').resize(((rx1 - rx0) * q, (ry1 - ry0) * q), Image.LANCZOS)
+        x0, y0, x1, y1 = (rx0, ry0, rx1, ry1) if not clip else (max(rx0, clip[0]), max(ry0, clip[1]), min(rx1, clip[2]), min(ry1, clip[3]))
+        x0, y0, x1, y1 = (round(v * q) / q for v in (x0, y0, x1, y1))      # whole pixels
+        im = im.crop((round((x0 - rx0) * q), round((ry1 - y1) * q), round((x1 - rx0) * q), round((ry1 - y0) * q)))
+        w, h = im.size
         a = np.ones((h, w), np.float32)
         ramp = lambda n, f: np.clip((np.arange(n, dtype=np.float32) + 0.5) / max(1e-6, f * q), 0, 1)
         if x0 > X0 and feather.get('left'): a *= ramp(w, feather['left'])[None, :]
@@ -97,7 +113,7 @@ def scene():
         if y1 < Y1 and feather.get('top'): a *= ramp(h, feather['top'])[:, None]
         if y0 > Y0 and feather.get('bottom'): a *= ramp(h, feather['bottom'])[::-1, None]
         a = a * a * (3 - 2 * a)                             # ease in and out
-        room.paste(im, ((x0 - X0) * q, (Y1 - y1) * q), Image.fromarray((a * 255).round().astype(np.uint8), 'L'))
+        room.paste(im, (round((x0 - X0) * q), round((Y1 - y1) * q)), Image.fromarray((a * 255).round().astype(np.uint8), 'L'))
     manifest['scene'] = []
     for n, tx in enumerate(range(X0, X1, SCENE_TILES)):
         tx1 = min(X1, tx + SCENE_TILES)

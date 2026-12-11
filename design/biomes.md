@@ -4,6 +4,7 @@ Twelve biomes and a one-room intro, in five tiers. Each tier after the first is 
 found at the deepest dead end of the tier before it.
 
 The machine-readable version is `design/biomes.json`. `tools/gen-world.js` reads it to build `world/world.json`.
+`design/locations.md` describes each biome as a place: what it is, what is in it, what its rooms are built from.
 
 **Where the numbers come from.** Room sizes, enemy density, enemy HP and the share of unlit rooms are the measured
 values for the matching biome role in the interconnected-metroidvania-kit (the "kit role" column).

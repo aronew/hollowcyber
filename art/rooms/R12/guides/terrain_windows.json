@@ -1,6 +1,6 @@
 [
- {"rect": [20, -1, 62, 17], "scene": {"layer": 3, "feather": {"left": 1.5, "right": 1, "top": 2}}},
- {"rect": [20, 8, 62, 26], "keep": [20, 17, 62, 26], "scene": {"layer": 2, "feather": {"left": 1.5, "right": 1}}},
- {"rect": [-1, -1, 24, 26], "keep": [-1, -1, 20, 26], "scene": {"layer": 0}},
- {"rect": [58, -1, 86, 26], "keep": [62, -1, 86, 26], "scene": {"layer": 1}}
+ {"rect": [21, -1, 64, 17], "keep": [22, -1, 63, 17], "scene": {"layer": 1, "feather": {"top": 2}}},
+ {"rect": [21, 8, 64, 26], "keep": [22, 17, 63, 26], "scene": {"layer": 0}},
+ {"rect": [-1, -1, 24, 26], "keep": [-1, -1, 22, 26], "scene": {"layer": 2, "clip": [-1, -1, 22.125, 26], "feather": {"right": 0.25}}},
+ {"rect": [61, -1, 86, 26], "keep": [63, -1, 86, 26], "scene": {"layer": 3, "clip": [63, -1, 86, 26], "feather": {"left": 1}}}
 ]

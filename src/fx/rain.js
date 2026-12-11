@@ -14,24 +14,27 @@ export class RainSheet {
       s.v = speed * TILE * k * (0.85 + Math.random() * 0.3);
       this.drops.push(s);
     }
-    this.group = this.drops;
+    this.group = this.drops; this.on = true;
   }
-  setVisible(v) { for (const d of this.drops) d.setVisible(v); }
-  update(dt, dsx, dsy) {
+  setVisible(v) { this.on = v; for (const d of this.drops) d.setVisible(v); }
+  // `dry(x, y)` says whether a point on the screen is under a roof; a drop there is not drawn.
+  update(dt, dsx, dsy, dry) {
     const k = this.k, m = 40, sw = W + m * 2, sh = H + m * 2, sl = Math.tan(this.slant);
     for (const d of this.drops) {
       let x = d.x - d.v * sl * dt - dsx * k, y = d.y + d.v * dt - dsy * k;
       if (y > H + m) { y -= sh; x = Math.random() * sw - m; } else if (y < -m) y += sh;
       if (x < -m) x += sw; else if (x > W + m) x -= sw;
       d.setPosition(x, y);
+      if (dry && this.on) d.setVisible(!dry(x, y) && !dry(x, y - d.displayHeight));
     }
   }
 }
 
 // Little rings where drops land on walkable floors near the camera.
 export class Splashes {
-  constructor(scene, room, depth, n = 70) {
-    this.room = room; this.runs = room.floorRuns(); this.pool = []; this.rate = 150; this.acc = 0; this.on = true;
+  constructor(scene, room, depth, n = 70, roofed = null) {
+    this.room = room; this.pool = []; this.rate = 150; this.acc = 0; this.on = true;
+    this.runs = room.floorRuns(); this.roofed = roofed;       // roofed(x, y) in tiles: no splashes on floors indoors
     for (let i = 0; i < n; i++) this.pool.push(scene.add.image(0, 0, 'splash').setOrigin(0.5, 1).setDepth(depth).setVisible(false).setTint(0xc8d8ee));
     for (const s of this.pool) s.life = 0;
   }
@@ -53,6 +56,7 @@ export class Splashes {
       let pick = Math.random() * total, r = vis[0];
       for (const v of vis) { const w = Math.min(v.x1, cx + halfW) - Math.max(v.x0, cx - halfW); if (pick < w) { r = v; break; } pick -= w; }
       const x = Phaser.Math.FloatBetween(Math.max(r.x0, cx - halfW), Math.min(r.x1, cx + halfW));
+      if (this.roofed && this.roofed(x, r.y + 0.5)) continue;
       s.setPosition(x * TILE, (this.room.h - r.y) * TILE).setVisible(true); s.life = 0.22;
     }
   }

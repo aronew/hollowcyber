@@ -104,6 +104,19 @@ export const PROPS = {
     for (let y = 0.16; y < h - 0.16; y += 0.125) g.fillRect(0.15, y, w - 0.3, 0.03);
   },
   hanger(g, w, h, c) { box(g, 0, 0, w, h, c.steel); box(g, 0, 0, w * 0.3, h, c.steelLit); },
+  column(g, w, h, c) {                                                  // a riveted steel column with a haunched head
+    const cx = w / 2, sw = 0.9;
+    box(g, cx - 0.8, 0, 1.6, 0.45, c.body2); box(g, cx - 0.8, 0.45, 1.6, 0.06, c.rim);
+    box(g, cx - sw / 2, 0.45, sw, h - 0.45, c.body); box(g, cx - sw / 2, 0.45, 0.1, h - 0.45, c.rim); box(g, cx + sw / 2 - 0.14, 0.45, 0.14, h - 0.45, c.body2);
+    box(g, cx - 0.05, 1.2, 0.1, h - 3, c.body2);
+    for (let y = 2.6; y < h - 2; y += 2.4) { box(g, cx - sw / 2 - 0.05, y, sw + 0.1, 0.16, c.body2); box(g, cx - sw / 2 - 0.05, y + 0.16, sw + 0.1, 0.03, c.rim); }
+    poly(g, [[cx - sw / 2, h - 1.7], [0, h - 0.35], [0, h], [w, h], [w, h - 0.35], [cx + sw / 2, h - 1.7]], c.body);
+    box(g, 0, h - 0.14, w, 0.14, c.body2); poly(g, [[cx - sw / 2, h - 1.7], [0, h - 0.35], [0, h - 0.28], [cx - sw / 2 + 0.1, h - 1.6]], c.rim);
+    g.save(); g.beginPath(); g.rect(cx - sw / 2, 0.6, sw, 0.5); g.clip();
+    for (let x = cx - sw; x < cx + sw; x += 0.36) poly(g, [[x, 0.6], [x + 0.18, 0.6], [x + 0.42, 1.1], [x + 0.24, 1.1]], c.amberDim);
+    g.restore();
+  },
+  ladder(g, w, h, c) { box(g, 0, 0, 0.08, h, c.steelLit); box(g, w - 0.08, 0, 0.08, h, c.steel); for (let y = 0.22; y < h; y += 0.36) box(g, 0, y, w, 0.05, c.steel); },
   fixture(g, w, h, c) { box(g, 0, h * 0.4, w, h * 0.6, c.steel); box(g, w * 0.1, 0, w * 0.8, h * 0.4, c.amber); },
   fence(g, w, h, c) {
     for (let x = 0; x <= w - 0.1; x += 2) box(g, x, 0, 0.1, h, c.steel);

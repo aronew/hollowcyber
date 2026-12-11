@@ -1,30 +1,32 @@
 // The play plane. Two sets of textures are made from the tile grid:
-//  - "face": the front face of the structure at z = 0, cut exactly along the collision.
+//  - "face": the front face of the structure at z = 0, cut exactly along the collision. What a block's face shows
+//    comes from the room's `parts` (look/structure.js); a block no part owns is a bare slab.
 //  - "band": the same silhouette with only its edges coloured by which way they face. Copies of it are stacked
 //    behind the face at growing depth, so floors get a top you can see, ceilings an underside and walls a side.
 import { TILE } from '../config.js';
 import { layer, addTexture, box } from './draw.js';
 import { rng } from '../rng.js';
+import { drawParts, partIndex } from './structure.js';
 
 const MARGIN = 3, CHUNK = 32;
 
-export function buildTerrain(scene, room, pal) {
+export function buildTerrain(scene, room, pal, parts = []) {
   const chunks = [];
   const y0 = -MARGIN, y1 = room.h + MARGIN;
   for (let x0 = -MARGIN; x0 < room.w + MARGIN; x0 += CHUNK) {
     const x1 = Math.min(room.w + MARGIN, x0 + CHUNK), rect = [x0, y0, x1, y1];
     const face = layer(`terrain_face_${x0}`, rect, TILE), band = layer(`terrain_band_${x0}`, rect, TILE);
-    drawFace(face.g, room, pal, rect);
+    drawFace(face.g, room, pal, rect, parts);
     drawBand(band.g, room, pal, rect);
-    chunks.push({ x0, y1, face: addTexture(scene, face), band: addTexture(scene, band) });
+    chunks.push({ x0, x1, y1, face: addTexture(scene, face), band: addTexture(scene, band) });
   }
   return chunks;
 }
 
-function drawFace(g, room, pal, [x0, y0, x1, y1]) {
+function drawFace(g, room, pal, [x0, y0, x1, y1], parts) {
   const S = (x, y) => room.solid(x, y), px = 1 / TILE;
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-    if (!S(x, y)) continue;
+    if (!S(x, y) || partIndex(parts, x, y) >= 0) continue;
     box(g, x, y, 1, 1, pal.face);
     const r = rng((x * 7349 + y * 9151) ^ 0x51ed);
     if (((x % 4) + 4) % 4 === 0) box(g, x, y, px * 1.5, 1, pal.seam);
@@ -34,6 +36,7 @@ function drawFace(g, room, pal, [x0, y0, x1, y1]) {
       for (let k = 0; k < 3; k++) box(g, x + 0.24, y + 0.3 + k * 0.16, 0.52, 0.05, pal.seam);
     }
   }
+  drawParts(g, room, parts, pal, [x0, y0, x1, y1], px);
   // edges second, so they sit on top of the seams
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     if (!S(x, y)) continue;

@@ -100,7 +100,8 @@ for i, w in enumerate(windows):
     layout['pieces'][f'terrain_{i}'] = {'kind': 'terrain', 'rect': r, 'keep': keep, 'ppt': ppt, 'scale': K, 'size': list(piece.size), 'scene': scene is not None}
 
 # prop sheet: simple shelf packing, 16:9
-SKIP = ('ticker', 'neonSign', 'fixture', 'beacon', 'hanger', 'fence')   # light-emitting or tiling shapes stay drawn in code
+# light-emitting or tiling shapes stay drawn in code; columns and ladders are painted with the structure they hold up
+SKIP = ('ticker', 'neonSign', 'fixture', 'beacon', 'hanger', 'fence', 'column', 'ladder')
 props = sorted(((k, v) for k, v in meta['props'].items() if v['kind'] not in SKIP), key=lambda kv: -kv[1]['h'])
 P = 64; SHEET_W = 20 * P; pad = P // 2; x = pad; y = pad; row_h = 0; places = {}
 for k, v in props:

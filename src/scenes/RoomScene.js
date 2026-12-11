@@ -6,6 +6,7 @@ import { makeInput } from '../input.js';
 import { palette, num, biomeIds, biomeInfo } from '../look/palette.js';
 import { layer, addTexture, lightTextures, PROPS, propColours, box, poly, disc, registry } from '../look/draw.js';
 import { buildTerrain } from '../look/terrain.js';
+import { buildInteriors, insideCells, roofedCells } from '../look/structure.js';
 import { buildBackdrop, buildSky, STREET_Z } from '../look/backdrop.js';
 import { RainSheet, Splashes } from '../fx/rain.js';
 import { Mirror, surfaces, roadOf } from '../fx/mirror.js';
@@ -56,6 +57,20 @@ export class RoomScene extends Phaser.Scene {
     this.usePaint = !!paint; this.pairs = [];
     this.groups = { rain: [], wet: [], glow: [], depth: [], front: [], city: [], grid: [], veil: [], actor: [] };
     this.floorLights = []; this.fades = []; this.fgReport = [];
+    // Still pictures (paint guides) are drawn from fixed eyes, not from the camera: see `place`. The room has one eye
+    // for everything out of doors. A building has its own, at the same height, for its depth and its insides, and
+    // owns the strip of the picture it stands in (`eyes` in the look file); what lies between belongs to the room's.
+    this.eye = look.eye || [room.w / 2, VIEW_TH / 2];
+    this.strips = null;
+    if (SHOT_CAM) {
+      const own = [...(look.eyes || [])].sort((a, b) => a.x[0] - b.x[0]); let at = -1e6; this.strips = [];
+      for (const e of own) { if (e.x[0] > at) this.strips.push({ x0: at, x1: e.x[0], ex: this.eye[0] }); this.strips.push({ x0: e.x[0], x1: e.x[1], ex: e.eye }); at = e.x[1]; }
+      this.strips.push({ x0: at, x1: 1e6, ex: this.eye[0] });
+    }
+    const stripAt = x => this.strips.find(s => x >= s.x0 && x < s.x1) || this.strips[this.strips.length - 1];
+    this.eyeAt = x => this.strips ? stripAt(x).ex : null;
+    // the part of a picture `tiles` wide, laid from tile x0 at depth factor k, that falls in a strip: [first, last) in tiles
+    const inStrip = (s, x0, tiles, k) => [Math.max(x0, s.ex + (s.x0 - s.ex) / k), Math.min(x0 + tiles, s.ex + (s.x1 - s.ex) / k)];
     lightTextures(this);
     // the street: the ground level with the most floor. The buildings behind stand on it and the road runs to the camera.
     const street = roomStreet(room), ground = street ? street.y : 0, road = this.road = GUIDE || SCENE ? null : street;
@@ -67,7 +82,7 @@ export class RoomScene extends Phaser.Scene {
 
     // sky, then the city bands with a veil of haze over each
     const sky = this.add.image(0, 0, buildSky(this, pal, W, H)).setOrigin(0).setScrollFactor(0).setDisplaySize(W, H).setDepth(0);
-    buildBackdrop(this, room, pal, ground).forEach((b, i) => {
+    buildBackdrop(this, room, pal, ground, SHOT_CAM && this.eye).forEach((b, i) => {
       const d = 10 + i * 10;
       const band = this.place(this.add.image(0, 0, b.key).setOrigin(0, 0).setDepth(d), b.rect[0], b.rect[3], b.z);
       const pk = 'paint_band_' + b.id;
@@ -86,12 +101,29 @@ export class RoomScene extends Phaser.Scene {
       this.groups.city.push(veil); this.groups.veil.push(veil);
     });
 
+    // back walls of the rooms cut into buildings, at the far end of the structure's depth
+    const wallZ = SLICES * SLICE_STEP, mid = r => (r[0] + r[2]) / 2;
+    const wallLight = (x, y, color, r, a, it) => this.addLight({ x, y, z: wallZ, color, r, a, eye: this.eyeAt(mid(it.rect)) }, 49.5);
+    for (const w of buildInteriors(this, pal, look.interiors, wallZ, wallLight)) {
+      const q = TILE * f(wallZ), s = this.strips && stripAt(mid(w.rect));
+      const im = this.place(this.add.image(0, 0, w.key).setOrigin(0, 0).setDepth(49), w.full[0], w.full[3], wallZ, s && s.ex);
+      // In the game a wall ends where its building ends. In a still picture it is seen from its building's eye and
+      // fills that building's strip of the picture, which takes a little more wall than the building is wide (`over`).
+      const [a, b] = s ? inStrip(s, w.full[0], w.full[2] - w.full[0], f(wallZ)) : [w.rect[0], w.rect[2]], [lo, hi] = s ? [w.full[1], w.full[3]] : [w.rect[1], w.rect[3]];
+      im.setCrop((a - w.full[0]) * q, (w.full[3] - hi) * q, (b - a) * q, (hi - lo) * q);
+    }
+
     // the structure: stacked depth slices, then the collision-exact face
-    for (const c of buildTerrain(this, room, pal)) {
+    for (const c of buildTerrain(this, room, pal, look.parts)) {
       for (let k = SLICES; k >= 1; k--) {
         const z = k * SLICE_STEP, t = k / SLICES, g = Math.round(150 + 105 * t);
-        const img = this.add.image(0, 0, c.band).setOrigin(0, 0).setScale(f(z)).setDepth(56 - k).setTint(g << 16 | g << 8 | Math.min(255, g + 8));
-        this.groups.depth.push(this.place(img, c.x0, c.y1, z));
+        const slice = () => this.add.image(0, 0, c.band).setOrigin(0, 0).setScale(f(z)).setDepth(56 - k).setTint(g << 16 | g << 8 | Math.min(255, g + 8));
+        if (!this.strips) { this.groups.depth.push(this.place(slice(), c.x0, c.y1, z)); continue; }
+        for (const s of this.strips) {                                 // a still picture: each strip from its own eye
+          const [a, b] = inStrip(s, c.x0, c.x1 - c.x0, f(z)); if (b <= a) continue;
+          const img = this.place(slice(), c.x0, c.y1, z, s.ex);
+          this.groups.depth.push(img.setCrop(Math.floor((a - c.x0) * TILE), 0, Math.ceil((b - a) * TILE) + 1, img.height));
+        }
       }
       this.add.image(c.x0 * TILE, (room.h - c.y1) * TILE, c.face).setOrigin(0, 0).setDepth(100);
     }
@@ -141,7 +173,9 @@ export class RoomScene extends Phaser.Scene {
       new RainSheet(this, { count: 260, z: 1.5, depth: SCENE ? 104 : 90, alpha: 0.42 }),
       new RainSheet(this, { count: 60, z: -5, depth: 185, alpha: 0.34, len: 1.5 }),
     ];
-    this.splashes = new Splashes(this, room, 112);
+    const roofed = look.interiors ? (x, y) => !room.solid(Math.floor(x), Math.floor(y)) && roofedCells(look.interiors, x, y) : null;
+    this.splashes = new Splashes(this, room, 112, 70, roofed);
+    this.dryAt = roofed && ((sx, sy) => roofed((this.cameras.main.scrollX + sx) / TILE, room.h - (this.cameras.main.scrollY + sy) / TILE));
     this.groups.rain.push(this.rain[0], this.rain[1], this.splashes);
     this.groups.front.push(this.rain[2]);
 
@@ -192,19 +226,26 @@ export class RoomScene extends Phaser.Scene {
     }
     if (PIXEL) for (const key of this.textures.getTextureKeys()) if (key.startsWith('paint_') && !key.includes('@')) this.textures.remove(key);
     if (this.fgReport.length) console.info('foreground pieces grown past the frame edge:', this.fgReport.join(', '));
-    window.__hc = { scene: this, hero: this.hero, registry, room, pal, PROPS, propColours, layer };
+    window.__hc = { scene: this, hero: this.hero, registry, room, pal, PROPS, propColours, layer, inside: (x, y) => !room.solid(x, y) && insideCells(look.interiors, x, y) };
   }
 
   // Put an object at a real position in space. Scale is handled by the caller (textures are drawn at their depth's
-  // pixel density, or scaled by f).
-  place(obj, x, y, z) {
+  // pixel density, or scaled by f). In the game the camera does the perspective. A paint guide through a window is a
+  // still picture, so the object is pinned where a fixed eye sees it: the room's eye, or the eye at `eyeX` (a
+  // building's own, for its depth, its insides and what stands in them). Every eye is at the room's eye height, so
+  // the whole picture has one horizon, and any window onto it is a piece of the same picture.
+  place(obj, x, y, z, eyeX = null) {
     const k = f(z), wx = x * TILE, wy = (this.room.h - y) * TILE;
+    if (this.strips) {
+      const px = (eyeX ?? this.eye[0]) * TILE, py = (this.room.h - this.eye[1]) * TILE;
+      return obj.setScrollFactor(1).setPosition(px + (wx - px) * k, py + (wy - py) * k);
+    }
     return obj.setScrollFactor(k).setPosition(W / 2 + (wx - W / 2) * k, H / 2 + (wy - H / 2) * k);
   }
 
   addLight(l, depth) {
     const k = f(l.z), col = this.pal[l.color] || l.color;
-    const g = this.place(this.add.image(0, 0, 'glow').setBlendMode(ADD).setDepth(depth).setTint(num(col)).setAlpha(l.a ?? 0.8), l.x, l.y, l.z);
+    const g = this.place(this.add.image(0, 0, 'glow').setBlendMode(ADD).setDepth(depth).setTint(num(col)).setAlpha(l.a ?? 0.8), l.x, l.y, l.z, l.eye);
     const s = l.r * 2 * TILE * k / 128;
     g.setScale(s * (l.sx || 1), s);
     if (l.blink) this.tweens.add({ targets: g, alpha: 0.05, duration: l.blink, delay: l.phase || 0, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [2] });
@@ -220,7 +261,7 @@ export class RoomScene extends Phaser.Scene {
     const dw = p.w * TILE * k, dh = p.h * TILE * k, iw = Math.max(2, Math.round(dw)), ih = Math.max(2, Math.round(dh));
     // `exact` pictures were made at the size they are shown, so they are not resampled again
     const put = (key, exact, y = p.y) => {
-      const im = this.place(this.add.image(0, 0, key).setOrigin(0, 1).setDepth(front ? 170 - p.z : 80 - p.z), p.x, y, p.z);
+      const im = this.place(this.add.image(0, 0, key).setOrigin(0, 1).setDepth(front ? 170 - p.z : 80 - p.z), p.x, y, p.z, p.inside ? this.eyeAt(p.x) : null);
       return exact ? im : im.setDisplaySize(dw, dh);
     };
     if (front) {
@@ -243,16 +284,16 @@ export class RoomScene extends Phaser.Scene {
     if (painted) this.pair([img], [PIXEL ? put(this.pixelTex(pk, iw, ih), true) : put(pk)]);
     if (!p.light) return;
     const l = p.light, lx = p.x + l.dx, ly = p.y + l.dy, col = num(this.pal[l.color]);
-    this.addLight({ x: lx, y: ly, z: p.z, color: l.color, r: l.r, a: l.a, sx: l.sx, blink: l.blink, phase: l.phase }, 82);
+    this.addLight({ x: lx, y: ly, z: p.z, color: l.color, r: l.r, a: l.a, sx: l.sx, blink: l.blink, phase: l.phase, eye: p.inside ? this.eyeAt(p.x) : null }, 82);
     if (l.cone) {
-      const c = this.place(this.add.image(0, 0, 'cone').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(82).setTint(col).setAlpha(l.cone[2] ?? 0.26), lx, ly, p.z);
+      const c = this.place(this.add.image(0, 0, 'cone').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(82).setTint(col).setAlpha(l.cone[2] ?? 0.26), lx, ly, p.z, p.inside ? this.eyeAt(p.x) : null);
       c.setDisplaySize(l.cone[0] * TILE * k, l.cone[1] * TILE * k); this.groups.glow.push(c);
     }
     if (l.floor !== undefined) {                                      // light lying on the wet road under it
       this.floorLights.push({ x: lx, y: l.floor, z: p.z, color: col, a: l.a, w: (l.sx || 1) * 1.3, blink: l.blink, phase: l.phase });
-      const pool = this.place(this.add.image(0, 0, 'glow').setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.7), lx, l.floor, p.z);
+      const pool = this.place(this.add.image(0, 0, 'glow').setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.7), lx, l.floor, p.z, p.inside ? this.eyeAt(p.x) : null);
       pool.setDisplaySize(l.r * (l.sx || 1) * 1.7 * TILE * k, 0.7 * TILE * k);
-      const streak = this.place(this.add.image(0, 0, 'streak').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.75), lx, l.floor, p.z);
+      const streak = this.place(this.add.image(0, 0, 'streak').setOrigin(0.5, 0).setBlendMode(ADD).setDepth(60).setTint(col).setAlpha((l.a ?? 0.8) * 0.75), lx, l.floor, p.z, p.inside ? this.eyeAt(p.x) : null);
       streak.setDisplaySize((l.sx || 1) * 1.1 * TILE * k, 3.4 * TILE);
       this.groups.glow.push(pool, streak);
       if (l.blink) this.tweens.add({ targets: [pool, streak], alpha: 0.02, duration: l.blink, delay: l.phase || 0, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [2] });
@@ -305,7 +346,7 @@ export class RoomScene extends Phaser.Scene {
     const cam = this.cameras.main, sx = this.cx * TILE - W / 2, sy = (this.room.h - this.cy) * TILE - H / 2;
     const dsx = sx - cam.scrollX, dsy = sy - cam.scrollY;
     cam.setScroll(sx, sy);
-    for (const r of this.rain || []) r.update(dt, dt ? dsx : 0, dt ? dsy : 0);
+    for (const r of this.rain || []) r.update(dt, dt ? dsx : 0, dt ? dsy : 0, this.dryAt);
     if (this.street) this.street.update(sx, sy);
     if (this.mirror) this.mirror.update(sx, sy, this.cy, dt);
     for (const fd of this.fades || []) {                              // pieces that belong to one camera height

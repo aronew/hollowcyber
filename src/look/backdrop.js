@@ -5,9 +5,11 @@ import { layer, addTexture, box, poly, text, hazeAt } from './draw.js';
 import { mix } from './palette.js';
 import { rng } from '../rng.js';
 
-// The part of the world a camera roaming this room can ever see at depth z.
-export function visibleRect(room, z, pad = 1) {
+// The part of the world a camera roaming this room can ever see at depth z. With `eye` it is the part seen in a still
+// picture of the whole room from that one point (a paint guide).
+export function visibleRect(room, z, pad = 1, eye = null) {
   const k = f(z), hx = VIEW_TW / 2, hy = VIEW_TH / 2;
+  if (eye) return [eye[0] + (-2 - eye[0]) / k - pad, eye[1] + (-2 - eye[1]) / k - pad, eye[0] + (room.w + 2 - eye[0]) / k + pad, eye[1] + (room.h + 2 - eye[1]) / k + pad];
   return [hx - hx / k - pad, hy - APRON - hy / k - pad, room.w - hx + hx / k + pad, room.h - hy + hy / k + pad];
 }
 
@@ -21,10 +23,10 @@ export const BANDS = [
 ];
 
 // `ground` is the height of the street the buildings stand on.
-export function buildBackdrop(scene, room, pal, ground = 0) {
+export function buildBackdrop(scene, room, pal, ground = 0, eye = null) {
   const out = [];
   for (const b of BANDS) {
-    const rect = visibleRect(room, b.z).map((v, i) => i < 2 ? Math.floor(v) : Math.ceil(v));
+    const rect = visibleRect(room, b.z, 1, eye).map((v, i) => i < 2 ? Math.floor(v) : Math.ceil(v));
     if (b.id === 'near') rect[1] = Math.max(rect[1], ground - 1);     // nothing to paint under the street
     const L = layer(`band_${b.id}`, rect, TILE * f(b.z));
     const lights = [];

@@ -7,6 +7,7 @@ grid for every room, and a one-room look test:
 |---|---|
 | `design/biomes.md` | the biome plan: 12 biomes and an intro room in 5 ability tiers, and the look of each |
 | `design/biomes.json` | the same plan as data, plus the chosen world seed |
+| `design/locations.md` | each location as a place: what it is, what is in it, what its rooms are built from, its look |
 | `design/overlay.json` | hand-made changes laid over the generated world: trunk lines, secret locks, hand-finished and pinned rooms |
 | `world/world.json` | the generated world: 188 rooms, their gates, locks, docks and abilities |
 | `world/map.svg` | the world map, drawn from `world.json` |
@@ -24,13 +25,24 @@ grid for every room, and a one-room look test:
 
 ![Room R12 in the look test](docs/look-R12.png)
 
-One room of the Trunkways, to judge the look before any more of the game is built. It can put the room's paintings
-on screen in two ways, and the L key swaps between them:
+One room of the Trunkways, to judge the look before any more of the game is built: R12, a street under the Trunk 4
+viaduct, between an apartment building with a shop arcade and a transit station.
 
-- **Whole paintings** (the default). The four terrain paintings are whole scenes, so they are laid together into one
-  picture of the room and that picture is the scene. The hero, the rain and the foreground stack are drawn over it.
-  Nothing behind the hero slides on its own, because it is all one picture; only the foreground still moves at its
-  own speed.
+Every solid block in the room is a named thing. The collision grid only says solid or air, so the room's look file
+says what each block is (`parts`: a building front, the street deck, the viaduct, a dock) and what stands behind the
+air cut into a building (`interiors`: its back wall, with its own doors, signs and lights). Sky shows only over the
+street. No rain falls under a roof. `design/locations.md` gives the same answers for every location.
+
+**The structure is not painted yet.** It was first painted as bare concrete slabs, which read as a cave and not a
+place; those paintings are set aside in `art/rooms/R12/paint/earlier/`. Until the four new terrain sheets are
+painted, the game shows the buildings as dark placeholder shapes in front of the painted city.
+
+The game can put a room's paintings on screen in two ways, and the L key swaps between them:
+
+- **Whole paintings** (the default when all the terrain paintings exist). The terrain paintings are whole scenes, so
+  they are laid together into one picture of the room and that picture is the scene. The hero, the rain and the
+  foreground stack are drawn over it. Nothing behind the hero slides on its own, because it is all one picture; only
+  the foreground still moves at its own speed.
 - **Layers** (`#layers`). The city bands, the structure and the props are separate pictures at their own depths:
   collision from the room's tile grid, depth by parallax, rain, a wet road that mirrors the scene, light glow, and a
   stack of foreground layers that runs from full colour beside the hero to a black silhouette nearest the camera.
@@ -70,7 +82,7 @@ whole paintings and the layers.
 | `?apron=<0-6>` | layers look: how many tiles of road the camera shows below the room (default 3) |
 | `?tile=<16-64>` | pixels per tile in the render buffer |
 | `?guide=1` | flat clay colours with no weather or light: the picture a painter works over |
-| `?guide=1&view=42x18&cam=41,8` | the guide through a bigger window (tiles) with the camera held on one point: how the terrain sheets are drawn |
+| `?guide=1&view=43x18&cam=42.5,8` | the guide as a still picture: a window of that many tiles centred on `cam`, with everything drawn where a fixed eye sees it and not where the camera does. The room has one eye for everything out of doors and each building has its own for its insides (`eye` and `eyes` in the look file), so any window is a piece of the same picture. How the terrain sheets are drawn |
 
 The look, the scene and the biome can also follow `#`, as in `#painted`, `#layers`, `#galleria` or, joined in that
 order, `#painted-layers-galleria`; that is what the P, L and B keys write, and it wins over `?px=`, `?scene=` and
@@ -80,21 +92,24 @@ order, `#painted-layers-galleria`; that is what the P, L and B keys write, and i
 
 ![Shapes, paintings, pixel look](docs/look-stages.jpg)
 
-1. **Shapes.** `src/rooms/<room>.look.js` places simple shapes at set depths over the room's collision grid.
+1. **Shapes.** `src/rooms/<room>.look.js` says what each solid block is (`parts`), what is behind the air inside a
+   building (`interiors`), and places simple shapes at set depths over the room's collision grid.
 2. **Guides.** With the game running, `node tools/paint/export-guides.cjs` saves every layer and prop as flat colours,
    and `python3 tools/paint/compose.py` packs them into the pictures a painter or an image model works over. The
    structure's sheets (`terrain_<n>.png`) are whole scenes: the game draws the city, street, props and structure
    through each window of `guides/terrain_windows.json`, because a structure alone on flat colour gives a painter
-   no depth to work from.
+   no depth to work from. They are still pictures from fixed eyes, so every sheet is a piece of one picture of the
+   room and the paintings join.
 3. **Paintings.** Each guide is repainted with every shape kept where it is. `art/rooms/R12/prompts.md` lists the
-   prompt, guide, style reference and size for each of R12's ten paintings, and how to paint them by hand-off.
+   prompt, guide, style reference and size for each of R12's paintings, and how to paint them by hand-off.
 4. **Layers.** `python3 tools/paint/apply.py` cuts the paintings back into layers with the guides' own outlines, so
    the painted edge of the ground is the edge the hero stands on, and takes one 72-colour palette from all of them.
-   From a terrain painting it keeps only the structure, cut along the collision grid. It also lays the terrain
-   paintings together, whole, into one picture of the room (`scene_<n>.webp`) for the whole-paintings look. Each
-   painting was drawn from the middle of its own window, so the city behind the structure does not line up from one
-   painting to the next; `guides/terrain_windows.json` says which painting lies on top where two overlap and how
-   wide an edge fades into the one beneath (`"scene": {"layer": 3, "feather": {"left": 1.5, "top": 2}}`).
+   From a terrain painting it keeps the structure, cut along the collision grid, and the air that has a building's
+   back wall behind it. It also lays the terrain paintings together, whole, into one picture of the room
+   (`scene_<n>.webp`) for the whole-paintings look. `guides/terrain_windows.json` says which painting lies on top
+   where two overlap, where a painting stops and how wide an edge fades into the one beneath
+   (`"scene": {"layer": 2, "clip": [-1, -1, 22.125, 26], "feather": {"right": 0.25}}`: a building's painting ends at
+   the building's own corner).
    `python3 tools/paint/apply.py --preview room.png` saves that picture in one file to look the joins over.
 5. **Pixels.** At load the game redraws each layer at its exact size on the 640x360 screen and snaps it to that
    palette, so every layer sits on one pixel grid whatever its depth.

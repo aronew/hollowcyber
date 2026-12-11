@@ -24,6 +24,8 @@ export const VIEW_TW = GW / TILE, VIEW_TH = GH / TILE;                 // the ga
 const pair = (s, sep) => { const v = (s || '').split(sep).map(Number); return v.length === 2 && v.every(Number.isFinite) ? v : null; };
 const SHOT_VIEW = GUIDE ? pair(q.get('view'), 'x') : null;
 export const SHOT_CAM = GUIDE ? pair(q.get('cam'), ',') : null;
+// Such a picture is still, so each thing in it is drawn where a fixed eye sees it, not where the camera does
+// (RoomScene.place): any window onto the room is then a piece of one picture, and the paintings made over them join.
 export const W = SHOT_VIEW ? Math.round(SHOT_VIEW[0] * TILE) : GW, H = SHOT_VIEW ? Math.round(SHOT_VIEW[1] * TILE) : GH;   // canvas, pixels
 // How far the camera may look below the room's bottom edge. Ground floors run toward the camera as wet road, and this
 // is what puts that road in the bottom of the frame.
