@@ -57,7 +57,7 @@ const sheets = M.SHEETS.filter(s => !s.reference).map(s => {
   const anims = s.anims.map(a => { const o = { ...a, first, count: a.ticks.length }; first += a.ticks.length; return o; });
   if (first !== cells || s.list.length !== cells) throw new Error(`${s.id}: ${first} ticks and ${s.list.length} frames for ${cells} cells`);
   const grounded = s.grounded === 'all' ? Array.from({ length: cells }, (_, i) => i + 1) : s.grounded || [];
-  return { id: s.id, file: s.file, cols: s.size.cols, rows: s.size.rows, grounded, anims };
+  return { id: s.id, file: s.file, cols: s.size.cols, rows: s.size.rows, grounded, lean: s.lean || 0, anims };
 });
 fs.mkdirSync(path.join(ROOT, 'art', 'hero'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'art', 'hero', 'motion.json'), JSON.stringify({ cell: M.CELL, ground: M.GROUND, centre: M.CENTRE, shrink: M.SHRINK, palette: M.PALETTE, sheets }, null, 1) + '\n');
@@ -88,6 +88,7 @@ const FIXES = [
   ['It is not fluid: frames jump', 'These frames jump. Keep every key pose, and redraw the frames between them so each one sits halfway between its neighbours: no part of her body moves more than about a quarter of her height from one frame to the next. Keep the canvas and the frame count.'],
   ['Some drawings are copies', 'Some frames are copies of others. Every frame must be a new drawing: in a held pose, change something small in each one (the breath, the jacket hem, the hands). Keep the poses and the canvas.'],
   ['She changes between frames', 'She must be identical in every cell: the same size, proportions, colours and details as the approved key-pose sheet H1. Only the pose changes. Redraw the frames that drift, keeping the poses.'],
+  ['The run is too upright or the strides are short', 'Lean the whole run further forward: the torso about 35 degrees from upright in every frame, the hood leading. Lengthen the strides: at each contact her boots are about 300 px apart, the front leg reaching far ahead and the back leg stretched far behind. Keep the frame count and the canvas.'],
   ['She drifts around the cells', 'Keep the poses, but put her soles back on the same ground line (y = 448) in every grounded frame and keep her body centred on x = 256. The game moves her; the drawing must not.'],
   ['Too much detail', 'Simplify: flat colour, three tones per material at most, bold shapes, a thick even outline. Remove small seams, stitches, scratches and texture. She is shrunk to 40 pixels tall in the game.'],
   ['Glow, shadows or effects are painted in', 'Remove every glow, halo, ground shadow, spark, trail, speed line and motion blur from the frames. Her pink lights are flat pink shapes. The game adds the light and the effects.'],

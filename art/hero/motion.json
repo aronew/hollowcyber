@@ -38,6 +38,7 @@
     7,
     8
    ],
+   "lean": 0,
    "anims": [
     {
      "name": "idle",
@@ -72,6 +73,7 @@
     7,
     8
    ],
+   "lean": 14,
    "anims": [
     {
      "name": "run",
@@ -106,6 +108,7 @@
     7,
     8
    ],
+   "lean": 0,
    "anims": [
     {
      "name": "runStart",
@@ -152,6 +155,7 @@
     11,
     12
    ],
+   "lean": 0,
    "anims": [
     {
      "name": "rise",
@@ -216,6 +220,7 @@
     5,
     6
    ],
+   "lean": 0,
    "anims": [
     {
      "name": "dash",
@@ -258,6 +263,7 @@
    "cols": 4,
    "rows": 2,
    "grounded": [],
+   "lean": 0,
    "anims": [
     {
      "name": "wallCatch",
@@ -299,6 +305,7 @@
    "cols": 4,
    "rows": 2,
    "grounded": [],
+   "lean": 0,
    "anims": [
     {
      "name": "double",

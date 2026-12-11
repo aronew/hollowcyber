@@ -78,13 +78,17 @@ def scale_of():
     return STAND / float(np.median(hs))
 
 
-def place(cell, k, how, dx=None):
+def place(cell, k, how, dx=None, lean=0):
     """The drawing resized by k and set down in a fresh cell. Returns the cell and how far it moved sideways."""
     b = box(cell); out = np.zeros_like(cell)
     if b is None: return out, 0
     crop = Image.fromarray(cell[b[1]:b[3], b[0]:b[2]])
     w, h = max(1, round(crop.width * k)), max(1, round(crop.height * k))
     crop = crop.resize((w, h), LANCZOS)
+    if lean:                                   # tip her forward (she faces right), then measure again
+        crop = crop.rotate(-lean, resample=Image.Resampling.BICUBIC, expand=True)
+        bb = Image.fromarray((np.array(crop)[..., 3] > 128).astype(np.uint8) * 255).getbbox()
+        ex = (crop.width - w) / 2; crop = crop.crop(bb); b = (b[0] + (bb[0] - ex) / k, b[1], b[2], b[3]); w, h = crop.size
     x = MOTION['centre'] + (b[0] - CELL / 2) * k
     if how == 'wall': dx = WALL - (x + w)
     x = round(x + (dx or 0))
@@ -133,7 +137,7 @@ def cells_of(sheet, k):
         an, i = name[n]
         if an in ('wallCatch', 'wallSlide') or (an == 'kick' and i == 0): c, dx = place(cell, k, 'wall')
         elif an == 'kick': c, _ = place(cell, k, 'hips', dx)
-        else: c, _ = place(cell, k, 'ground' if n + 1 in sheet['grounded'] else 'air')
+        else: c, _ = place(cell, k, 'ground' if n + 1 in sheet['grounded'] else 'air', lean=sheet.get('lean', 0))
         out.append(c)
     return out
 

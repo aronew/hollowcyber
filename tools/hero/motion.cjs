@@ -73,17 +73,19 @@ const SHEETS = [
   },
   {
     id: 'H3', group: 'ground', file: 'hero_run', title: 'Run (loop)', size: EIGHT, attach: ['Your approved H1', 'A'],
-    about: 'Two strides a loop, 8 drawings, 24 ticks. She covers 4 tiles a loop, so the strides are long and low.',
-    anims: [anim('run', true, [3, 3, 3, 3, 3, 3, 3, 3])], grounded: 'all',
-    ...frames('TASK: her run, a seamless loop of two strides, strict side view facing right. Fast and light: the torso leaning forward about 25 degrees and held there, long low strides, the arms pumping opposite the legs with loose fists, the hood tipped slightly down. Her head stays almost level: the bounce is in the hips. She runs on the spot in the middle of the cell.', [
-      'Contact: the near leg reaching far ahead, heel touching the ground line; the far leg stretched behind with only the toe down; the near arm back, the far arm forward.',
-      'Down: the weight landing on the near leg, the knee bent deep, the body at its lowest; the far leg folding up behind.',
-      'Passing: the far knee swinging forward under her, the near leg pushing straight; the arms crossing at her sides.',
-      'Up: pushing off the near toe, the far knee driving high and forward, the body at its highest, both boots close to leaving the ground.',
-      'Contact: the far leg reaching far ahead, heel touching the ground line; the near leg stretched behind; the arms swapped.',
-      'Down: the weight landing on the far leg, the body at its lowest; the near leg folding up behind.',
+    about: 'A sprint: leaning well forward, long reaching strides. Two strides a loop, 8 drawings, 24 ticks. She covers 4 tiles a loop.',
+    // lean: degrees prep.py tips the painted frames forward. The first run sheet was painted too upright; set this
+    // to 0 once a sheet painted from this card (which asks for the lean itself) replaces it.
+    anims: [anim('run', true, [3, 3, 3, 3, 3, 3, 3, 3])], grounded: 'all', lean: 14,
+    ...frames('TASK: her run, a seamless loop of two strides, strict side view facing right. A flat-out sprint. THE LEAN: her whole torso tips forward about 35 degrees from upright and stays there in every frame, the hood leading, her head ahead of her hips, her hips ahead of her back foot. THE STRIDE: long and low; at each contact her two boots are about 300 px apart (nearly her own height), the front leg reaching far out ahead and the back leg stretched far out behind, almost a split. Between contacts the back heel kicks up high behind her. The arms pump hard opposite the legs with loose fists, the back elbow high. Her head stays almost level: the bounce is in the hips. She runs on the spot in the middle of the cell.', [
+      'Contact: the near leg reaching far ahead, almost straight, heel touching the ground line; the far leg stretched far behind with only the toe down; the boots about 300 px apart; the near arm driven back, the far arm forward.',
+      'Down: the weight landing on the near leg, the knee bent deep, the body at its lowest and still leaning; the far heel kicking up high behind her.',
+      'Passing: the far knee swinging forward under her, the near leg pushing straight back; the arms crossing at her sides.',
+      'Push-off: driving off the near toe with the leg stretched long behind, the far knee punching high and forward, both boots off the ground, the body stretched along its lean.',
+      'Contact: the far leg reaching far ahead, heel touching the ground line; the near leg stretched far behind; the boots about 300 px apart; the arms swapped.',
+      'Down: the weight landing on the far leg, the body at its lowest; the near heel kicking up high behind her.',
       'Passing: the near knee swinging forward under her; the arms crossing.',
-      'Up: pushing off the far toe, the near knee driving high, leading back into frame 1.',
+      'Push-off: driving off the far toe, the near knee punching high, both boots off the ground: it leads back into frame 1.',
     ]),
   },
   {
