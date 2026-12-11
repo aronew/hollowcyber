@@ -5,6 +5,7 @@
 import { MOVE as M, ABIL } from './config.js';
 import { MOVES, SLIDE, ATTACK_BUFFER, CHAIN_KEEP } from './moves.js';
 import { GUN } from './gun.js';
+import { GRAPPLE as GR, clear } from './grapple.js';
 
 export class Hero {
   constructor(room, x, y) {
@@ -28,6 +29,8 @@ export class Hero {
     // the gun: shots left, the wait before it refills, ticks until it can fire again, ticks the firing pose is held,
     // ticks the button has been held since the last shot, and what was fired this step (the scene takes these)
     this.cell = GUN.cell; this.regenT = 0; this.regenC = 0; this.gunCd = 0; this.gunPose = 0; this.gunKind = 'shot'; this.gunDir = 1;
+    // the grapple: the anchors in this room (the scene sets them), the one in reach, and the hold on one
+    this.anchors = this.anchors || []; this.aim = null; this.grap = null; this.grapBuffer = 0; this.grapCd = 0;   // grap: { a, phase, t, v }
     this.shootBuffer = 0; this.charge = 0; this.recoilT = 0; this.recoilDir = 0; this.shots = [];
     this.landed = 0;                             // steps since landing (drives the squash)
     this.falling = 0;                            // steps spent falling, for the hard landing
@@ -55,6 +58,59 @@ export class Hero {
     if (this.atk) this.atk.hit = true;
     if (m.w !== 'sword' && this.cell < GUN.cell) { this.cell = Math.min(GUN.cell, this.cell + GUN.meleeGain); this.events.push('cellUp'); }
     if (m.bounce) { this.vy = m.bounce; this.atk = null; this.airDashed = false; this.doubled = false; this.falling = 0; this.events.push('pogo'); }
+  }
+
+  // The anchor a press would take: the nearest in range that she can see, leaning toward the way she faces and upward.
+  pickAnchor(dir) {
+    let best = null, bs = 1e9;
+    const hx = this.x, hy = this.y + 1.2, f = dir || this.facing;
+    for (const a of this.anchors) {
+      const dx = a.x - hx, dy = a.y - hy, d = Math.hypot(dx, dy);
+      if (d > GR.range || d < GR.min || dx * f < -1.5) continue;
+      const score = d - (dx * f > 0 ? 2 : 0) - (dy > 0 ? 1 : 0);
+      if (score < bs && clear(this.room, hx, hy, a.x, a.y)) { best = a; bs = score; }
+    }
+    return best;
+  }
+
+  // One step on the line. Returns false when she is off it again.
+  grapple(inp, ev) {
+    const g = this.grap, a = g.a, tx = a.x, ty = a.y - GR.hang;
+    g.t++;
+    this.jumping = false; this.doubling = false; this.kick = 0; this.wall = 0; this.falling = 0;
+    if (g.phase === 'throw') {
+      this.vx *= 0.6; this.vy = 0;
+      if (g.t >= GR.throw) { g.phase = 'reel'; g.t = 0; g.v = GR.v0; g.stuck = 0; ev.push('grapCatch'); }
+      return true;
+    }
+    if (g.phase === 'reel') {
+      const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy) || 1;
+      g.v = Math.min(GR.v1, g.v + GR.accel);
+      g.stuck = g.t > 1 && Math.hypot(this.x - g.lx, this.y - g.ly) < g.v * M.DT * 0.3 ? g.stuck + 1 : 0; g.lx = this.x; g.ly = this.y;
+      if (this.dashBuffer > 0 || g.stuck > 3) { this.vx = 0; this.vy = 0; ev.push('grapOff'); return false; }      // a dash lets go; so does a wall in the way
+      if (d <= g.v * M.DT || this.buffer > 0) {
+        const ux = dx / d, uy = dy / d;
+        if (inp.grappleHeld && this.buffer === 0) {                               // still holding: stop on it and hang
+          this.vx = dx / M.DT; this.vy = dy / M.DT; g.phase = 'hang'; g.t = 0; this.airDashed = false; this.doubled = false; ev.push('grapHang');
+          return true;
+        }
+        // let go (or jumped) on the way: thrown on past it
+        this.vy = Math.min(GR.flingMax, Math.max(GR.flingUp, uy * g.v * 0.6)) - M.G * M.DT;
+        if (Math.abs(ux) > 0.25) { this.kick = M.KICK_STEPS; this.kickDir = Math.sign(ux); this.facing = this.kickDir; }
+        this.vx = Math.abs(ux) > 0.25 ? Math.sign(ux) * M.KICK : 0;
+        this.airDashed = false; this.doubled = false; this.buffer = 0; this.onGround = false; this.coyote = 0; ev.push('fling');
+        return false;
+      }
+      this.vx = dx / d * g.v; this.vy = dy / d * g.v;
+      if (Math.abs(dx) > 0.3) this.facing = Math.sign(dx);
+      return true;
+    }
+    // hanging: a jump springs off it, letting go of the button drops her, a dash leaves sideways
+    this.vx = (tx - this.x) / M.DT * 0.5; this.vy = (ty - this.y) / M.DT * 0.5;
+    if (inp.dir) this.facing = inp.dir;
+    if (this.buffer > 0) { this.jumping = true; this.js = 0; this.buffer = 0; this.vx = 0; ev.push('jump'); ev.push('grapOff'); return false; }
+    if (!inp.grappleHeld || this.dashBuffer > 0) { this.vx = 0; this.vy = 0; ev.push('grapOff'); return false; }
+    return true;
   }
 
   // Where the bolt leaves the gun, in tiles. Off a wall she fires away from it.
@@ -100,8 +156,8 @@ export class Hero {
     if (a0 && !open) { inp = { ...inp, dir: a0.m.air ? inp.dir : 0, jumpPressed: false, dashPressed: false }; this.buffer = Math.min(this.buffer, 1); this.dashBuffer = Math.min(this.dashBuffer, 1); }
     else if (a0 && (this.buffer > 0 || this.dashBuffer > 0) && !(a0.m.name === 'dive')) { this.atk = null; this.chainT = CHAIN_KEEP; }
     const sword = this.atkW === 'sword';
-    if (this.atkBuffer > 0 && this.dashing > 0 && sword && !this.atk) this.startAttack('dashSlash');
-    if (this.atkBuffer > 0 && this.dashing === 0 && this.sliding === 0 && !this.wall) {
+    if (this.atkBuffer > 0 && this.dashing > 0 && sword && !this.atk && !this.grap) this.startAttack('dashSlash');
+    if (this.atkBuffer > 0 && !this.grap && this.dashing === 0 && this.sliding === 0 && !this.wall) {
       // a further press of the same weapon goes on down its string; the other weapon can cut in on any move but a finisher
       const a = this.atk, past = a && a.t > a.m.startup + a.m.active + 1, same = a && (a.m.w === 'sword') === sword;
       const next = past && same ? this.chain : null, cut = past && !same && a.m.next;
@@ -117,11 +173,22 @@ export class Hero {
     if (a1 && inp.down && a1.t <= 2 && !a1.hit && (a1.m.name === 'jab1' || a1.m.name === 'airKick')) { if (ev.length && ev[ev.length - 1].startsWith('swing:')) ev.pop(); this.startAttack(this.onGround ? 'riser' : 'dive'); }
     if (this.atkBuffer > 0) this.atkBuffer--;
 
+    // the grapple: a press takes the anchor in reach. Not in a dash or a slide; it breaks off a punch or a cut.
+    if (inp.grapplePressed) this.grapBuffer = GR.buffer + 1;
+    if (this.grapCd > 0) this.grapCd--;
+    this.aim = ABIL >= 1 && !this.grap ? this.pickAnchor(inp.dir) : null;
+    if (this.grapBuffer > 0 && this.aim && this.grapCd === 0 && this.dashing === 0 && this.sliding === 0) {
+      this.grap = { a: this.aim, phase: 'throw', t: 0, v: 0 }; this.grapBuffer = 0; this.atk = null; this.charge = 0; this.recoilT = 0;
+      this.facing = this.aim.x >= this.x ? 1 : -1; this.onGround = false; this.coyote = 0; this.aim = null; ev.push('grapThrow');
+    }
+    if (this.grapBuffer > 0) this.grapBuffer--;
+    if (this.grap) { this.atkBuffer = 0; this.shootBuffer = 0; inp = { ...inp, shootHeld: false }; }
+
     // the gun. A tap fires; holding on after it gathers the blast, which goes when the button is let go.
     if (inp.shootPressed) this.shootBuffer = GUN.buffer + 1;
     if (this.gunCd > 0) this.gunCd--;
     if (this.gunPose > 0) this.gunPose--;
-    const a2 = this.atk, canGun = this.dashing === 0 && (!a2 || a2.hit || a2.t > a2.m.startup + a2.m.active);
+    const a2 = this.atk, canGun = this.dashing === 0 && !this.grap && (!a2 || a2.hit || a2.t > a2.m.startup + a2.m.active);
     if (this.shootBuffer > 0 && canGun && this.gunCd === 0) {
       this.shootBuffer = 0;
       if (this.cell >= GUN.shot.cost) { this.fire('shot'); this.charge = 1; }
@@ -140,21 +207,23 @@ export class Hero {
     else if (this.cell < GUN.cell && ++this.regenC >= GUN.regenEvery) { this.cell++; this.regenC = 0; ev.push('cellUp'); }
 
     // slide: down + dash on the ground. Lower while it lasts; it runs on until there is room to stand.
-    if (ABIL >= 1 && dn && this.dashBuffer > 0 && this.onGround && this.sliding === 0 && this.dashing === 0 && this.dashCd <= 0 && (!this.atk || open)) {
+    if (ABIL >= 1 && dn && !this.grap && this.dashBuffer > 0 && this.onGround && this.sliding === 0 && this.dashing === 0 && this.dashCd <= 0 && (!this.atk || open)) {
       this.sliding = SLIDE.steps; this.slideId = ++this.swings; this.facing = inp.dir || this.facing; this.dashBuffer = 0; this.dashCd = M.DASH_CD;
       this.atk = null; this.ht = SLIDE.ht; ev.push('slide');
     }
     if (this.dashCd > 0) this.dashCd -= M.DT;
 
     // dash: off the ground, once in the air, away from a wall she is holding
-    if (ABIL >= 1 && this.dashBuffer > 0 && this.dashing === 0 && this.sliding === 0 && this.dashCd <= 0 && (this.onGround || !this.airDashed)) {
+    if (this.grap && !this.grapple(inp, ev)) { this.grap = null; this.grapCd = GR.cd; }
+    if (ABIL >= 1 && this.dashBuffer > 0 && !this.grap && this.dashing === 0 && this.sliding === 0 && this.dashCd <= 0 && (this.onGround || !this.airDashed)) {
       this.dashing = M.DASH_STEPS; this.dashDir = this.wall ? -this.wall : inp.dir || this.facing; this.facing = this.dashDir;
       if (!this.onGround) this.airDashed = true;
       this.jumping = false; this.doubling = false; this.kick = 0; this.wall = 0; this.dashCd = M.DASH_CD; this.dashBuffer = 0; this.atk = null;
       ev.push('dash');
     }
 
-    if (this.dashing > 0) {
+    if (this.grap) { /* the line has her: grapple() set her speed */ }
+    else if (this.dashing > 0) {
       this.vx = this.dashDir * M.DASH; this.vy = 0; this.dashing--;
       if (this.atk && ++this.atk.t >= this.atk.m.startup + this.atk.m.active + this.atk.m.recovery) this.atk = null;
       if (this.dashing === 0) ev.push(this.onGround ? 'dashEnd' : 'dashEndAir');

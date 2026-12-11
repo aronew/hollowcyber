@@ -29,13 +29,13 @@
 </style></head><body><main>
 <div class="eyebrow">Hollowcyber · prompt book</div>
 <h1>The hero's motion book</h1>
-<p class="lead">18 sheets for GPT Sol: one key-pose sheet, then 17 animation sheets with 140 drawings. Each animation is timed to what her controls already do in the game, so a finished sheet drops straight in.</p>
-<nav><a href="#direction">The direction</a><a href="#cards-table">The cards</a><a href="#workflow">How to use it</a><a href="#pack">Image to attach</a><a href="#g-keys">Key poses</a><a href="#g-ground">Idle and run</a><a href="#g-air">Jump, dash, wall and second jump</a><a href="#g-fight">Fists and feet</a><a href="#g-gun">The arc pistol</a><a href="#g-sword">The arc blade</a><a href="#checks">Check every result</a><a href="#fixes">If Sol falls short</a><a href="#after">What happens next</a></nav>
+<p class="lead">19 sheets for GPT Sol: one key-pose sheet, then 18 animation sheets with 148 drawings. Each animation is timed to what her controls already do in the game, so a finished sheet drops straight in.</p>
+<nav><a href="#direction">The direction</a><a href="#cards-table">The cards</a><a href="#workflow">How to use it</a><a href="#pack">Image to attach</a><a href="#g-keys">Key poses</a><a href="#g-ground">Idle and run</a><a href="#g-air">Jump, dash, wall and second jump</a><a href="#g-fight">Fists and feet</a><a href="#g-gun">The arc pistol</a><a href="#g-sword">The arc blade</a><a href="#g-grapple">A line of light</a><a href="#checks">Check every result</a><a href="#fixes">If Sol falls short</a><a href="#after">What happens next</a></nav>
 
 <h2 id="direction">The direction</h2>
 <ul>
   <li><strong>She answers at once.</strong> Run, jump, dash, wall kick and second jump all take effect on the tick the button goes down. The drawings never ask the game to wait: no crouch before a jump, no wind-up before a dash.</li>
-  <li><strong>The game draws the scarf's tail.</strong> The sheets show only the scarf wound round her neck. The long tail is drawn by the game and follows her real movement, so it streams in a run, snaps in a dash and settles when she stops. It also means Sol has one less thing to keep the same over 140 drawings.</li>
+  <li><strong>The game draws the scarf's tail.</strong> The sheets show only the scarf wound round her neck. The long tail is drawn by the game and follows her real movement, so it streams in a run, snaps in a dash and settles when she stops. It also means Sol has one less thing to keep the same over 148 drawings.</li>
   <li><strong>Simple, bold shapes.</strong> She is 40 pixels tall in the game, beside 22-pixel tiles. White hood, crimson scarf, dark suit, big grey boots with pink soles: those four things are what the eye follows.</li>
   <li><strong>No light or effects in the drawings.</strong> Dust, the dash's afterimages, the second jump's ring and all glow are the game's.</li>
 </ul>
@@ -61,6 +61,7 @@
 <tr><td><a href="#H16">H16</a></td><td>The first two cuts</td><td>8</td><td><code>hero_sword.png</code></td></tr>
 <tr><td><a href="#H17">H17</a></td><td>The finishing cut</td><td>8</td><td><code>hero_sword_finish.png</code></td></tr>
 <tr><td><a href="#H18">H18</a></td><td>The air spin cut and the dash cut</td><td>8</td><td><code>hero_sword_air.png</code></td></tr>
+<tr><td><a href="#H19">H19</a></td><td>The grapple</td><td>8</td><td><code>hero_grapple.png</code></td></tr>
 </table>
 
 <h2 id="workflow">How to use this book</h2>
@@ -1146,6 +1147,66 @@ TASK: her two flying sword moves, strict side view facing right. In every frame 
 6. (4) Dash cut, cutting: the same flat flying body, the near arm now thrown straight out ahead with the blade level and pointing forward, leading her like a lance, the far arm swept back along her side.
 7. (5) Dash cut, through: the blade swept on past, pointing down and back beside her, the body starting to rise, the knees coming forward under her.
 8. (6) Dash cut, out: nearly upright in the air, the knees bent, the blade held low and back: it leads into the fall or the run.
+
+ATTACHED: the approved H1; image A, the character reference.</pre></details>
+</article>
+<h2 id="g-grapple"><span class="eyebrow">The grapple</span><br>A line of light</h2><p class="lead">A press throws a line from her glove to the nearest anchor drone in reach and pulls her to it. Let go on the way and she is thrown on past it; keep holding and she hangs there until she jumps or lets go. It takes hold of anchors only, never walls. Until this sheet is painted the game shows her jump poses on the line.</p><article class="card" id="H19">
+  <header><span class="id">H19</span><h3>The grapple</h3><span class="save">Save as <code>hero_grapple.png</code></span></header>
+  <p>Frames 1–2: throwing the line. 3–4: being pulled along it (a loop). 5–6: hanging from the anchor (a loop). 7–8: thrown on past the anchor. The line comes from the back plate of her near glove; the game draws it.</p>
+  <dl><dt>Canvas</dt><dd>2048×1024 px, 4 columns × 2 rows of 512-px cells (8 cells)</dd><dt>Attach</dt><dd>Your approved H1, A</dd><dt>In the game</dt><dd>grapThrow: 2 drawings, 3 ticks · grapReel: 2 drawings, 6 ticks, loop · grapHang: 2 drawings, 16 ticks, loop · fling: 2 drawings, 7 ticks</dd></dl>
+  <button class="copy" data-for="p-H19">Copy prompt</button>
+  <details><summary>Read the prompt</summary><pre id="p-H19">STYLE AND TECHNICAL RULES (they apply to everything in this request)
+These images become the sprites of the hero of a 2D side-view platformer, so the technical rules matter as much as the look.
+
+Look
+- Clean flat cel style with bold, simple shapes, matching the attached character reference (A). Three tones per material at most: a base colour, one shadow, one small highlight. No gradients, no airbrush, no texture, no fine detail.
+- The game shrinks every cell 8 times, so she ends up about 40 pixels tall: every shape must still read at that size. Keep the hood, the scarf wrap, the gloves and the boots big and clear.
+- A dark outline (#0E0B12) of one even weight, about 8 px at this canvas size, unbroken around the whole figure.
+- Strict orthographic side view, like a 2D platformer: no perspective, no camera tilt, no floor plane, no three-quarter view.
+- Even, neutral light. No cast shadow, no ground shadow, no rim light, no glow, no bloom, no motion blur, no speed lines: the game adds all light and effects. Her pink lights are flat pink shapes with no halo.
+
+Canvas
+- Exact canvas: 2048×1024 px, 4 columns × 2 rows of 512-px cells.
+- One drawing per cell, read left to right, top to bottom. Each drawing stays inside its own cell with clear space around it.
+- Place: the point between her feet when standing is at x = 256, y = 448 in every cell (cells are 512 px; x and y count from the cell's top left corner). Her soles rest on that line whenever she is on the ground, and her body stays centred on x = 256. Moves show as the pose changing, never as the body travelling across the cell.
+- Background: fully transparent (alpha) PNG. Never paint a checkerboard, paper, white or a scene behind her. If transparency is impossible, use one flat pure green #00FF00 background with no gradient, noise or shadow.
+- No grid lines, frames, borders, labels, numbers, captions, swatches, logos, signatures or watermarks. No text of any kind.
+- No other characters, no scenery, no ground, no wall.
+
+THE CHARACTER (match attached image A, the character reference, exactly; match the approved key-pose sheet H1 exactly when it is attached)
+- A young woman, a courier and climber: lean, athletic, long legs, quick and light on her feet. She never speaks in these sheets; her face is calm and set.
+- Size: 320 px tall from her boot soles to the top of her hood when standing upright, at this cell size. The same size in every cell.
+- Hood and jacket: a short, cropped, padded jacket in white (#ECE9F1, shadow #B8B2C6, deep shadow #7C7791) with a large pointed hood worn UP in every frame, puffy sleeves pushed up to the elbows with dark ribbed cuffs, a dark strap around the upper arm and a thin pink light strip (#FF4FD0) down the jacket front. The hood keeps its size and shape and only tilts with her head.
+- Face and hair: under the hood, in its shadow, a tan face (#CB927B, shadow #9A6556) in profile and short dark violet hair (#2B243A) showing at the cheek.
+- Scarf: a thick crimson scarf (#B3245C, light #DB4580, shadow #771742) wound twice around her neck and over her collar, with one short knot stub (about 30 px) at the back of her neck. DRAW ONLY THE WRAP AND THE STUB. Image A shows a long tail flying out behind her: leave that tail out of every frame. The game draws and animates the long tail itself.
+- Bodysuit: a fitted suit in very dark plum (#2C2632, highlight #473E4F, shadow #18151C) from the neck to the ankles, with a few thin seam lines and a strap around the thigh.
+- Gloves: dark fingerless gloves with a hard back plate and one small pink light (#FF4FD0) on each.
+- Belt: a dark belt with one boxy grey pouch on the near hip, a small pink light on it.
+- Boots: chunky grey boots (#8F8B98, shadow #57525F) with two wide straps and thick soles; a pink light strip (#FF4FD0, core #FFB6EE) along each sole. The boots are big: they make her feet easy to read.
+- She carries nothing: no weapon, no bag on her back, no sheath. Both hands are empty.
+- Never: the hood down, a long scarf tail, a cape or coat, armour plates, a sword, a mask or visor, bare legs, green anywhere on her.
+
+THE MOTION STANDARD: VERY FLUID (this matters most: stiff sheets are rejected)
+- These frames play in order. The number in brackets before each frame is how many ticks it shows for; a tick is one fiftieth of a second.
+- Every frame is a new drawing: no two frames on the sheet are copies, even in a held pose. In a hold something still moves: the breath, the jacket hem, the hands.
+- Each frame sits between its neighbours: no part of her jumps more than about a quarter of her height from one frame to the next.
+- Ease in and out: frames bunch up where a motion starts and stops and spread out in its fast middle.
+- Overlap and follow-through: the hood, the jacket hem and the hands lag a frame behind the body and overshoot when it stops.
+- Weight: she is light and quick. Squash on landings, stretch on take-offs and in the dash, keeping her volume the same.
+- Arcs: the hood, hands and boots travel on curves, never in straight lines.
+- Silhouette: every pose reads if filled solid black. The pointed hood and the big boots make it.
+- Loops: the last frame leads back into the first without a hitch, as if the sheet went round forever.
+
+TASK: her grapple, strict side view facing right. She is in the air in every frame. DO NOT DRAW THE LINE, the anchor, or any glow: the game adds them. Her hands are empty; the light on the back of her near glove is lit. In frames 1–4 and 7–8 her hips are at about y = 290. In frames 5–6 she hangs at full stretch: her boot soles are on the ground line (y = 448) and her raised near fist is straight above her head at about x = 256, y = 62.
+
+1. (1) Throw: the near arm punched up and forward at 45 degrees, the fist closed and the glove's back plate toward the target, the far arm thrown back, the body twisted behind the throw, the knees loosely bent, the hood looking up along the arm.
+2. (2) Throw, caught: the same arm now pulled taut and straight, the shoulder yanked up toward it, the body starting to lift and stretch after it, the legs trailing.
+3. (3) Pulled: flying up and forward along a 45-degree line, the near arm straight out ahead along that line, the body stretched long behind it like a diver, the legs together and trailing, the far arm swept back, the hood and jacket hem blown back.
+4. (3) Pulled: the same line, the legs a little apart and the hem flapping the other way: it leads back into frame 3.
+5. (8) Hanging: straight down from her raised near fist at full stretch, the far arm loose at her side, the legs together with the knees slightly bent, swung a little forward (to the right), the hood tilted up to look at her hand.
+6. (8) Hanging: the same hold, the legs swung a little back (to the left), the far arm drifting out: it leads back into frame 5.
+7. (3) Thrown on, letting go: the near hand opening and sweeping down past her hip, the body tucking, the knees coming up, the hood forward: she is flung up and forward.
+8. (4) Thrown on, flying: a tight forward tuck opening out, the arms spread for balance, the legs starting to reach forward: it leads into the top of the jump.
 
 ATTACHED: the approved H1; image A, the character reference.</pre></details>
 </article>

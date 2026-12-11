@@ -6,7 +6,9 @@ import * as Phaser from 'phaser';
 import { TILE, MOVE as M } from './config.js';
 import { Glow } from './fx/glow.js';
 import { GUN } from './gun.js';
+import { GRAPPLE } from './grapple.js';
 
+const pick3 = () => ['white', 'rose', 'neon'][(Math.random() * 3) | 0];
 const U = TILE / 22;                       // sheets are drawn for 22-px tiles
 const SCARF = [0xb3245c, 0xdb4580, 0x771742], GHOST = 0xff4fd0;
 const KNOTS = 8, LINK = 3.2 * U;           // the scarf's tail: a string of knots this far apart
@@ -16,13 +18,14 @@ const KNOTS = 8, LINK = 3.2 * U;           // the scarf's tail: a string of knot
 const SHOTS = {
   runStart: ['run'], runStop: ['idle'], turn: ['run'], land: ['idle'], hardLand: ['idle'],
   dashEnd: ['idle', 'run'], dashEndAir: ['rise', 'apex', 'fall'], wallCatch: ['wallSlide'],
-  kick: ['rise', 'apex'], double: ['rise', 'apex', 'fall'], diveLand: ['idle', 'run', 'dive'],
+  kick: ['rise', 'apex'], double: ['rise', 'apex', 'fall'], fling: ['rise', 'apex', 'fall'], diveLand: ['idle', 'run', 'dive'],
 };
 // Until a move has its own drawings, one frame of something close stands in: [animation, frame].
 const STANDIN = {
   jab1: ['dashEnd', 0], jab2: ['runStop', 0], kick3: ['runStop', 0], riser: ['rise', 1], airKick: ['dashEndAir', 0],
   dive: ['fall', 0], diveLand: ['hardLand', 0], slide: ['hardLand', 0],
   shoot: ['jab1', 2], charge: ['jab1', 2], blast: ['jab1', 2],
+  grapThrow: ['rise', 0], grapReel: ['rise', 0], grapHang: ['rise', 0],
   slash1: ['jab1', 1], slash2: ['jab2', 1], slash3: ['kick3', 3], airSlash: ['airKick', 1], dashSlash: ['dash', 0],
 };
 // The gun's pictures and what she is doing underneath: where a gun sheet is missing, the plain one plays instead.
@@ -51,7 +54,8 @@ export class HeroView {
     this.streak = this.fx.newTrail({ maxAge: 13 });          // the ribbon a dash leaves
     this.boltTrails = new Map();                              // a ribbon for each bolt in flight
     this.hud = scene.add.graphics().setScrollFactor(0).setDepth(200);
-    this.objects = [this.sprite, this.tail, ...this.ghosts, ...this.fx.objects, this.hud];
+    this.rope = scene.add.graphics().setDepth(111);
+    this.objects = [this.sprite, this.tail, ...this.ghosts, ...this.fx.objects, this.hud, this.rope];
     this.reset();
   }
 
@@ -63,6 +67,7 @@ export class HeroView {
   }
 
   baseOf(h) {
+    if (h.grap) return h.grap.phase === 'throw' ? 'grapThrow' : h.grap.phase === 'reel' ? 'grapReel' : 'grapHang';
     if (h.sliding > 0) return 'slide';
     if (h.atk) return h.atk.m.name;
     if (h.dashing > 0) return 'dash';
@@ -114,6 +119,9 @@ export class HeroView {
       else if (e === 'charged') { const z = h.muzzle(); fx.charged(z.x * TILE, (this.scene.room.h - z.y) * TILE); }
       else if (e === 'dry') { const z = h.muzzle(); fx.dry(z.x * TILE, (this.scene.room.h - z.y) * TILE, z.dir); this.dryT = 14; }
       else if (e === 'cellUp') this.cellT = 8;
+      else if (e === 'grapCatch') { const a = h.grap.a; fx.grapCatch(a.x * TILE, (this.scene.room.h - a.y) * TILE); }
+      else if (e === 'grapHang') fx.ring(X, Y - 2.2 * TILE, 8, 60, { w: 5, col: 'rose', life: 10 });
+      else if (e === 'fling') { shot = this.anims.fling ? 'fling' : 'double'; fx.airJump(X, Y); fx.lineBurst(X, mid, 6, { ang: Math.atan2(-h.vy, h.vx) + Math.PI, spread: 0.25, d0: 16 }); this.ghost(); }
     }
     h.events.length = 0;
     if (base === 'run' && was === 'idle') shot = 'runStart';
@@ -145,6 +153,7 @@ export class HeroView {
       fx.trailPoint(this.streak, X, mid, 13); fx.dashShed(X, mid, h.dashDir);
     }
     if (h.sliding > 0) { fx.slide(X, Y, h.facing); if (this.tick % 3 === 0) this.ghost(); }
+    if (h.grap && h.grap.phase === 'reel') { if (this.tick % 2 === 0) this.ghost(); fx.line(X, mid, Math.atan2(h.vy, -h.vx), 10, 50, 70, { w: 4, col: pick3(), life: 7 }); }
     if (h.atk && h.atk.m.name === 'dashSlash' && h.dashing > 0) fx.dashCut(X, mid, h.dashDir);
     if (h.atk && h.atk.m.name === 'dive' && !h.onGround && h.atk.t > h.atk.m.startup) { fx.diveShed(X, Y, h.facing); if (this.tick % 2 === 0) this.ghost(); }
     if (h.wall && h.vy < -2 && this.tick % 3 === 0) fx.wallSlide(X + h.wall * M.HW * TILE, Y - 1.0 * TILE, -h.wall);
@@ -221,6 +230,19 @@ export class HeroView {
     }
 
     this.fx.update(this.scene.game.loop.delta / 16.667); this.fx.draw();
+
+    // the grapple's line: from her raised hand to the anchor, a pink line with a white core; it shoots out over the throw
+    const rope = this.rope; rope.clear();
+    if (h.grap) {
+      const gp = h.grap, hx = sx + h.facing * 0.2 * TILE, hy = sy - (gp.phase === 'hang' ? 2.1 : 1.6) * TILE, ax = gp.a.x * TILE, ay = (this.scene.room.h - gp.a.y) * TILE;
+      const k = gp.phase === 'throw' ? Math.min(1, (gp.t + a) / GRAPPLE.throw) : 1, ex = hx + (ax - hx) * k, ey = hy + (ay - hy) * k, w = Math.max(1, Math.round(U));
+      const n = Math.max(2, Math.ceil(Math.hypot(ex - hx, ey - hy) / (2 * w)));
+      for (let i = 0; i <= n; i++) {                      // drawn as squares so it stays on the pixel grid
+        const px = Math.round(hx + (ex - hx) * i / n), py = Math.round(hy + (ey - hy) * i / n);
+        rope.fillStyle(0xff4fd0, 1); rope.fillRect(px - w, py - w, w * 3, w * 3);
+      }
+      for (let i = 0; i <= n; i++) { const px = Math.round(hx + (ex - hx) * i / n), py = Math.round(hy + (ey - hy) * i / n); rope.fillStyle(0xffffff, 1); rope.fillRect(px, py, w, w); }
+    }
 
     // the gun's cell: a row of pips, top left. They dim as she fires, and all blink when she pulls on an empty one.
     const hud = this.hud, p = Math.max(2, Math.round(U * 2)); hud.clear();

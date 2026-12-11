@@ -332,6 +332,21 @@ const SHEETS = [
       'Dash cut, out: nearly upright in the air, the knees bent, the blade held low and back: it leads into the fall or the run.',
     ]),
   },
+  {
+    id: 'H19', group: 'grapple', file: 'hero_grapple', title: 'The grapple', size: EIGHT, attach: ['Your approved H1', 'A'],
+    about: 'Frames 1–2: throwing the line. 3–4: being pulled along it (a loop). 5–6: hanging from the anchor (a loop). 7–8: thrown on past the anchor. The line comes from the back plate of her near glove; the game draws it.',
+    anims: [anim('grapThrow', false, [1, 2]), anim('grapReel', true, [3, 3]), anim('grapHang', true, [8, 8]), anim('fling', false, [3, 4])],
+    ...frames('TASK: her grapple, strict side view facing right. She is in the air in every frame. DO NOT DRAW THE LINE, the anchor, or any glow: the game adds them. Her hands are empty; the light on the back of her near glove is lit. In frames 1–4 and 7–8 her hips are at about y = 290. In frames 5–6 she hangs at full stretch: her boot soles are on the ground line (y = 448) and her raised near fist is straight above her head at about x = 256, y = 62.', [
+      'Throw: the near arm punched up and forward at 45 degrees, the fist closed and the glove\'s back plate toward the target, the far arm thrown back, the body twisted behind the throw, the knees loosely bent, the hood looking up along the arm.',
+      'Throw, caught: the same arm now pulled taut and straight, the shoulder yanked up toward it, the body starting to lift and stretch after it, the legs trailing.',
+      'Pulled: flying up and forward along a 45-degree line, the near arm straight out ahead along that line, the body stretched long behind it like a diver, the legs together and trailing, the far arm swept back, the hood and jacket hem blown back.',
+      'Pulled: the same line, the legs a little apart and the hem flapping the other way: it leads back into frame 3.',
+      'Hanging: straight down from her raised near fist at full stretch, the far arm loose at her side, the legs together with the knees slightly bent, swung a little forward (to the right), the hood tilted up to look at her hand.',
+      'Hanging: the same hold, the legs swung a little back (to the left), the far arm drifting out: it leads back into frame 5.',
+      'Thrown on, letting go: the near hand opening and sweeping down past her hip, the body tucking, the knees coming up, the hood forward: she is flung up and forward.',
+      'Thrown on, flying: a tight forward tuck opening out, the arms spread for balance, the legs starting to reach forward: it leads into the top of the jump.',
+    ]),
+  },
 ];
 
 module.exports = { CELL, GROUND, CENTRE, SHRINK, WALL, PALETTE, CHARACTER, SHEETS };

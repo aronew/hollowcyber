@@ -5,6 +5,7 @@ import { Hero } from '../hero.js';
 import { HeroView, preloadHero } from '../heroView.js';
 import { Dummy } from '../dummy.js';
 import { Bolts } from '../gun.js';
+import { demoAnchors, AnchorView } from '../grapple.js';
 import { makeInput } from '../input.js';
 import { palette, num, biomeIds, biomeInfo } from '../look/palette.js';
 import { layer, addTexture, lightTextures, PROPS, propColours, box, poly, disc, registry } from '../look/draw.js';
@@ -190,6 +191,10 @@ export class RoomScene extends Phaser.Scene {
       }
     }
     for (const d of this.dummies) this.groups.actor.push(...d.objects);
+    // anchors for the grapple: the room's own if its look file lists any, else a few hung up for the look test
+    this.hero.anchors = (look.anchors || demoAnchors(room, look.spawn)).map(a => Array.isArray(a) ? { x: a[0], y: a[1] } : a);
+    this.anchorView = new AnchorView(this, this.hero.anchors);
+    this.groups.actor.push(...this.anchorView.objects);
 
     // weather. A room under a roof with the weather `beyond` keeps only the far sheet: rain seen through its openings.
     const beyond = look.weather === 'beyond';
@@ -430,6 +435,7 @@ export class RoomScene extends Phaser.Scene {
 
     this.heroView.draw(x, y, a, time);
     for (const d of this.dummies) d.draw();
+    this.anchorView.draw(time, h.aim, h.grap && h.grap.phase !== 'throw' ? h.grap.a : null);
   }
 
   // On-screen switches (also keys 1-8) so each part of the look can be judged on its own.

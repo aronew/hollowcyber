@@ -746,6 +746,56 @@
      "count": 4
     }
    ]
+  },
+  {
+   "id": "H19",
+   "file": "hero_grapple",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [],
+   "lean": 0,
+   "anims": [
+    {
+     "name": "grapThrow",
+     "loop": false,
+     "ticks": [
+      1,
+      2
+     ],
+     "first": 0,
+     "count": 2
+    },
+    {
+     "name": "grapReel",
+     "loop": true,
+     "ticks": [
+      3,
+      3
+     ],
+     "first": 2,
+     "count": 2
+    },
+    {
+     "name": "grapHang",
+     "loop": true,
+     "ticks": [
+      8,
+      8
+     ],
+     "first": 4,
+     "count": 2
+    },
+    {
+     "name": "fling",
+     "loop": false,
+     "ticks": [
+      3,
+      4
+     ],
+     "first": 6,
+     "count": 2
+    }
+   ]
   }
  ]
 }

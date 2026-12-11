@@ -103,13 +103,14 @@ Fists and feet, no weapon yet. Attack is C or J; down is S or the down arrow. Th
 | H16 `hero_sword` | slash1, slash2 (not painted yet) |
 | H17 `hero_sword_finish` | slash3 (not painted yet) |
 | H18 `hero_sword_air` | airSlash, dashSlash (not painted yet) |
+| H19 `hero_grapple` | grapThrow, grapReel, grapHang, fling (not painted yet) |
 
 A finished sheet goes in `art/hero/sol/` under its card's file name; `python3 -I tools/hero/prep.py` cuts it, resizes
 her to her standing height (measured on the idle sheet), sets each frame down in its cell, shrinks it 8 times, snaps
 it to her colours (`art/hero/palette.json`) and writes `public/hero/`. The game shows each animation from its sheet as soon
 as the sheet is there, and the stand-in figure until then. Sheets H2 to H15 are all in.
 
-Not drawn yet: the three sword sheets, getting hurt, resting at a bench, the later abilities.
+Not drawn yet: the three sword sheets, the grapple sheet, getting hurt, resting at a bench, the later abilities.
 
 ## The gun
 
@@ -148,3 +149,25 @@ the first two sword cuts the same way. The dash cut leaves the dash exactly as i
 so it adds no reach.
 
 Until H16 to H18 are painted, her punches and kicks stand in under the blade's arcs.
+
+## The grapple
+
+A line of light from her near glove to an anchor drone. Grapple is Q or U. The numbers are in `src/grapple.js`.
+
+| | |
+|---|---|
+| reach | the nearest anchor within 8.5 tiles that she can see, leaning toward the way she faces and upward. It is marked with brackets. |
+| throw | 3 ticks; she hangs still in the air for them. |
+| pull | straight at the anchor, from 16 up to 30 tiles a second. A wall in the way, or a dash, lets go. |
+| tap | button let go before she arrives (or jump pressed on the way): she is thrown on past the anchor, up at 11 to 15 tiles a second and sideways like a wall kick. |
+| hold | button still held as she arrives: she hangs 2.2 tiles under it. Jump springs off with a full jump; letting go drops her; dash leaves sideways. |
+| after | her second jump and her air dash come back either way. |
+
+It takes hold of anchors only, never of walls or ceilings. That is on purpose: the kit proves every room passable
+and every lock closed with run, jump, dash, wall and second jump, and its search does not know the grapple. So
+anchors are placed by hand (`anchors: [[x, y], ...]` in a room's look file), where they open a faster line or a
+secret, and never as the only way past a lock, unless the grapple is itself made an ability that locks are built on.
+A room with no anchors listed gets a few hung above the floor near the start, for the look test only
+(`demoAnchors`).
+
+Until H19 is painted, her jump poses stand in on the line.

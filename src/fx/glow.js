@@ -219,6 +219,11 @@ export class Glow {
         break;
     }
   }
+  // The grapple's line taking hold of an anchor at (x, y).
+  grapCatch(x, y) {
+    this.glint(x, y, 80); this.ring(x, y, 6, 70, { w: 6, col: 'white', life: 9 }); this.ring(x, y, 4, 44, { w: 4, col: 'neon', life: 13 });
+    this.sparkBurst(x, y, 0, Math.PI, 10, 4, 12, {}); this.light(x, y, 150, 'neon', 10, 0.45); this.shake(0.1);
+  }
   // The dash cut, once a step while it flies: a blade-wide streak ahead of her and sparks shed behind. (x, y) her middle.
   dashCut(x, y, f) {
     const fwd = f > 0 ? 0 : Math.PI;
