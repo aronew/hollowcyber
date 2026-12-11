@@ -4,9 +4,10 @@
 // yet is shown with the stand-in figure, so sheets can arrive in any order.
 import * as Phaser from 'phaser';
 import { TILE, MOVE as M } from './config.js';
+import { Glow } from './fx/glow.js';
 
 const U = TILE / 22;                       // sheets are drawn for 22-px tiles
-const SCARF = [0xb3245c, 0xdb4580, 0x771742], DUST = 0xc9c4d6, GHOST = 0xff4fd0;
+const SCARF = [0xb3245c, 0xdb4580, 0x771742], GHOST = 0xff4fd0;
 const KNOTS = 8, LINK = 3.2 * U;           // the scarf's tail: a string of knots this far apart
 
 // One-off animations, and the steady states they may play over. Outside those they are dropped at once, so the
@@ -34,17 +35,17 @@ export class HeroView {
     this.standIn = standIn;                // { a, b, j }: texture keys of the placeholder figure
     this.sprite = scene.add.image(0, 0, standIn.a).setDepth(110);
     this.tail = scene.add.graphics().setDepth(109);
-    this.dust = Array.from({ length: 36 }, () => scene.add.image(0, 0, 'px').setDepth(108).setVisible(false));
-    this.ghosts = Array.from({ length: 6 }, () => scene.add.image(0, 0, standIn.a).setDepth(107).setVisible(false));
-    this.parts = [];                       // live dust
-    this.objects = [this.sprite, this.tail, ...this.dust, ...this.ghosts];
+    this.ghosts = Array.from({ length: 8 }, () => scene.add.image(0, 0, standIn.a).setDepth(107).setBlendMode(Phaser.BlendModes.ADD).setVisible(false));
+    this.fx = new Glow(scene);
+    this.streak = this.fx.newTrail({ maxAge: 13 });          // the ribbon a dash leaves
+    this.objects = [this.sprite, this.tail, ...this.ghosts, ...this.fx.objects];
     this.reset();
   }
 
   reset() {
     this.base = 'idle'; this.cur = 'idle'; this.shot = null; this.i = 0; this.t = 0; this.tick = 0;
     this.knots = null; this.lastFacing = this.hero.facing;
-    for (const d of this.dust) d.setVisible(false); this.parts.length = 0;
+    this.fx.reset();
     for (const g of this.ghosts) g.setVisible(false);
   }
 
@@ -59,20 +60,21 @@ export class HeroView {
   step() {
     const h = this.hero, was = this.base, base = this.baseOf(h);
     let shot = null;
+    const fx = this.fx, X = h.x * TILE, Y = (this.scene.room.h - h.y) * TILE, mid = Y - 0.64 * TILE;     // her feet and her middle, pixels
     for (const e of h.events) {
-      if (e === 'dash') { this.puff(h.x - h.dashDir * 0.3, h.y + 0.1, 5, -h.dashDir * 3, 1.2); }
-      else if (e === 'jump') this.puff(h.x, h.y, 4, 0, 0.6, 2.4);
-      else if (e === 'land') { this.puff(h.x, h.y, 5, 0, 0.5, 3); shot = 'land'; }
-      else if (e === 'hardLand') { this.puff(h.x, h.y, 10, 0, 0.9, 4.5); shot = 'hardLand'; this.scene.cameras.main.shake(120, 0.0045); }
-      else if (e === 'kick') { this.puff(h.x - h.kickDir * M.HW, h.y + 0.4, 4, h.kickDir * 1.5, 1); shot = 'kick'; }
-      else if (e === 'double') { this.puff(h.x, h.y - 0.05, 7, 0, -0.6, 3.4); shot = 'double'; this.ghost(); }
+      if (e === 'dash') { fx.dashStart(X, Y, h.dashDir, h.onGround, mid); this.ghost(); }
+      else if (e === 'jump') fx.jumpDust(X, Y);
+      else if (e === 'land') { fx.landDust(X, Y, 8 + h.falling * 0.5); shot = 'land'; }
+      else if (e === 'hardLand') { fx.hardLand(X, Y); shot = 'hardLand'; }
+      else if (e === 'kick') { fx.wallKick(X - h.kickDir * M.HW * TILE, mid, h.kickDir); shot = 'kick'; }
+      else if (e === 'double') { fx.airJump(X, Y); shot = 'double'; this.ghost(); }
       else if (e === 'wall') shot = 'wallCatch';
-      else if (e === 'dashEnd' || e === 'dashEndAir') shot = e;
+      else if (e === 'dashEnd' || e === 'dashEndAir') { shot = e; fx.dashEnd(X, mid, h.facing); }
     }
     h.events.length = 0;
     if (base === 'run' && was === 'idle') shot = 'runStart';
-    if (base === 'idle' && was === 'run') shot = shot || 'runStop';
-    if (base === 'run' && was === 'run' && h.facing !== this.lastFacing) { shot = 'turn'; this.puff(h.x, h.y, 3, -h.facing * 2.5, 0.5); }
+    if (base === 'idle' && was === 'run') { shot = shot || 'runStop'; fx.skid(X, Y, this.lastFacing); }
+    if (base === 'run' && was === 'run' && h.facing !== this.lastFacing) { shot = 'turn'; fx.skid(X, Y, -h.facing); }
     this.lastFacing = h.facing; this.base = base;
     if (shot && this.anims[shot] && SHOTS[shot].includes(base)) { this.shot = shot; this.i = 0; this.t = 0; }
     if (this.shot && !SHOTS[this.shot].includes(base)) this.shot = null;
@@ -88,27 +90,19 @@ export class HeroView {
     }
 
     this.tick++;
-    if (h.dashing > 0 && this.tick % 3 === 0) this.ghost();
-    if (h.wall && h.vy < -2 && this.tick % 5 === 0) this.puff(h.x + h.wall * M.HW, h.y + 1.0, 1, 0, 0.8, 0.5);
-    if (base === 'run' && this.tick % 12 === 0) this.puff(h.x - h.facing * 0.2, h.y, 1, -h.facing * 1.2, 0.7, 0.6);
-    for (const p of this.parts) { p.x += p.vx * M.DT; p.y += p.vy * M.DT; p.vx *= 0.9; p.vy = p.vy * 0.9 + 0.02; p.life -= M.DT; }
-    this.parts = this.parts.filter(p => p.life > 0 || (p.img.setVisible(false), false));
-    this.swing();
-  }
-
-  puff(x, y, n, vx, vy, spread = 1.5) {
-    for (let k = 0; k < n; k++) {
-      const img = this.dust.find(d => !d.visible); if (!img) return;
-      const s = n === 1 ? 0 : (k / (n - 1) - 0.5) * 2;
-      img.setVisible(true).setTint(DUST);
-      this.parts.push({ img, x, y: y + 0.05, vx: vx + s * spread, vy: vy * (1 - Math.abs(s) * 0.5), life: 0.26 + Math.random() * 0.12, size: (2 + Math.random() * 2) * U });
+    if (h.dashing > 0) {
+      if (this.tick % 2 === 0) this.ghost();
+      fx.trailPoint(this.streak, X, mid, 13); fx.dashShed(X, mid, h.dashDir);
     }
+    if (h.wall && h.vy < -2 && this.tick % 3 === 0) fx.wallSlide(X + h.wall * M.HW * TILE, Y - 1.0 * TILE, -h.wall);
+    if (base === 'run' && this.tick % 12 === 0) fx.step(X - h.facing * 0.2 * TILE, Y, h.facing);
+    this.swing();
   }
 
   ghost() {
     const g = this.ghosts.find(o => !o.visible) || this.ghosts[0], s = this.sprite;
     g.setTexture(s.texture.key, s.frame.name).setOrigin(s.originX, s.originY).setFlipX(s.flipX).setScale(s.scaleX, s.scaleY).setPosition(s.x, s.y)
-      .setTint(GHOST).setTintMode(Phaser.TintModes.FILL).setAlpha(0.55).setVisible(true);
+      .setTint(GHOST).setTintMode(Phaser.TintModes.FILL).setAlpha(0.42).setVisible(true);
     g.born = this.scene.time.now;
   }
 
@@ -168,13 +162,10 @@ export class HeroView {
       }
     }
 
-    for (const p of this.parts) {
-      const z = Math.max(0, p.life / 0.3);
-      p.img.setPosition(Math.round(p.x * TILE), Math.round((this.scene.room.h - p.y) * TILE)).setDisplaySize(p.size, p.size).setAlpha(Math.min(0.75, z));
-    }
+    this.fx.update(this.scene.game.loop.delta / 16.667); this.fx.draw();
     for (const gh of this.ghosts) if (gh.visible) {
       const age = (this.scene.time.now - gh.born) / 240;
-      if (age >= 1) gh.setVisible(false); else gh.setAlpha(0.55 * (1 - age));
+      if (age >= 1) gh.setVisible(false); else gh.setAlpha(0.42 * (1 - age));
     }
   }
 }

@@ -37,9 +37,21 @@ What is added on top only forgives. None of it lets her reach further:
   clips the lip of a ledge (up to 0.35 tile) is lifted onto it.
 - **The wall holds her.** Once on a wall she stays without holding toward it, and has to hold away for 3 ticks to let go.
 
-And things that only show: dust on jumps, landings, kicks and turns; pink afterimages behind a dash; a small shake on
-a landing after a long fall; the view dropping ahead of a long fall; a scarf tail the game draws as a string, so it
-streams, snaps and settles with what she really does.
+And things that only show. The effects are the Hit Lab prototype's system (aronew/justatest), carried over into
+`src/fx/glow.js`: everything luminous is drawn additively on its own layer, blurred at four sizes and added back
+for bloom, in her pink and white.
+
+| move | what it throws |
+|---|---|
+| dash | speed lines, a ring, a flash of light, sparks and dust at the start; a ribbon, embers and pink afterimages along it; a small kick of the view |
+| second jump | two flat rings under her boots, a glint, sparks and embers falling away |
+| wall kick | a ring on the wall, sparks, dust |
+| wall slide | dust and the odd spark from her hand |
+| landing | dust by how far she fell; after a long fall a wide ring, sparks, lines along the ground and a shake |
+| run, stop, turn | a puff a stride; dust and sparks from a skid |
+
+The view also drops ahead of a long fall, and the scarf tail is a string the game simulates, so it streams, snaps
+and settles with what she really does.
 
 `?abil=0` to `?abil=3` sets what she has: nothing, the dash, the wall, the second jump. The look test gives her all.
 
@@ -59,8 +71,9 @@ streams, snaps and settles with what she really does.
 | H7 `hero_wall` | wallCatch, wallSlide, kick |
 | H8 `hero_double` | double |
 
-A finished sheet goes in `art/hero/sol/` under its card's file name; `python3 -I tools/hero/prep.py` cuts it, shrinks
-it 8 times, snaps it to her colours and writes `public/hero/`. The game shows each animation from its sheet as soon
-as the sheet is there, and the stand-in figure until then.
+A finished sheet goes in `art/hero/sol/` under its card's file name; `python3 -I tools/hero/prep.py` cuts it, resizes
+her to her standing height (measured on the idle sheet), sets each frame down in its cell, shrinks it 8 times, snaps
+it to her colours (`art/hero/palette.json`) and writes `public/hero/`. The game shows each animation from its sheet as soon
+as the sheet is there, and the stand-in figure until then. All seven sheets are in (12 December 2026).
 
 Not drawn yet: attacks, getting hurt, resting at a bench, the later abilities.

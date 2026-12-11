@@ -360,7 +360,8 @@ export class RoomScene extends Phaser.Scene {
   applyCamera(dt) {
     const cam = this.cameras.main, sx = this.cx * TILE - W / 2, sy = (this.room.h - this.cy) * TILE - H / 2;
     const dsx = sx - cam.scrollX, dsy = sy - cam.scrollY;
-    cam.setScroll(sx, sy);
+    const k = this.heroView ? this.heroView.fx.shakeOffset() : { x: 0, y: 0 };      // effects throw the view about a little
+    cam.setScroll(sx + k.x, sy + k.y);
     for (const r of this.rain || []) r.update(dt, dt ? dsx : 0, dt ? dsy : 0, this.dryAt);
     if (this.street) this.street.update(sx, sy);
     if (this.mirror) this.mirror.update(sx, sy, this.cy, dt);

@@ -9,9 +9,12 @@ art/hero/sol/<file>.png (or <file>_a.png and <file>_b.png for a sheet made in tw
 
   1. squares the canvas to the exact grid of 512-px cells,
   2. removes a flat background if the picture has no transparency (the colour of its corners),
-  3. in grounded cells, moves the drawing up or down so the soles rest on the ground line,
-  4. shrinks every cell 8 times and snaps each pixel to the hero's palette,
-  5. finds the scarf in each cell: that is where the game ties on the tail it draws,
+  3. rescales her so she stands 320 px tall in a 512 cell, whatever size she was drawn (measured on the idle sheet),
+  4. places each drawing: soles on the ground line in grounded cells and in tall air poses, tucked and flat poses
+     hung at hip height, wall poses with the hand on the wall line,
+  5. shrinks every cell 8 times and snaps each pixel to her palette (art/hero/palette.json; made from the sheets the
+     first time, and again with --palette),
+  6. finds the scarf in each cell: that is where the game ties on the tail it draws,
 
 then writes public/hero/<file>.png, public/hero/manifest.json and, to look at, art/hero/preview/<animation>.gif.
 Needs Pillow and numpy.
@@ -26,9 +29,9 @@ SRC, OUT, PREVIEW = ROOT / 'art/hero/sol', ROOT / 'public/hero', ROOT / 'art/her
 MOTION = json.loads((ROOT / 'art/hero/motion.json').read_text())
 CELL, GROUND, SHRINK = MOTION['cell'], MOTION['ground'], MOTION['shrink']
 SMALL = CELL // SHRINK
-NAMES = list(MOTION['palette'])
-PAL = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in MOTION['palette'].values()], dtype=np.float32)
-SCARF = [i for i, n in enumerate(NAMES) if n.startswith('scarf')]
+STAND, HIPS, WALL = 320, 318, MOTION['centre'] + 46     # her standing height, where a tucked pose hangs, the wall's face
+PALFILE = ROOT / 'art/hero/palette.json'
+PAL = None
 LANCZOS = Image.Resampling.LANCZOS
 
 
@@ -59,53 +62,112 @@ def cut_background(a):
     return a
 
 
-def ground(cell):
-    """Move the drawing so its lowest solid row ends on the ground line."""
-    rows = np.where((cell[..., 3] > 128).sum(1) > 2)[0]
-    if not len(rows): return cell, 0
-    dy = GROUND - (rows[-1] + 1)
-    return np.roll(cell, dy, axis=0) if abs(dy) < CELL // 4 else cell, dy
+def box(cell):
+    ys, xs = np.where(cell[..., 3] > 128)
+    return (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1) if len(xs) else None
 
 
-def shrink(cell):
-    """8 times smaller, hard edged, in the hero's colours."""
+def scale_of():
+    """How much to resize her: from her height on the idle sheet."""
+    idle = next(s for s in MOTION['sheets'] if s['file'] == 'hero_idle'); im = load(idle)
+    if im is None: return 1.0
+    a = np.array(im); hs = []
+    for n in range(idle['cols'] * idle['rows']):
+        b = box(a[(n // idle['cols']) * CELL:(n // idle['cols'] + 1) * CELL, (n % idle['cols']) * CELL:(n % idle['cols'] + 1) * CELL])
+        if b: hs.append(b[3] - b[1])
+    return STAND / float(np.median(hs))
+
+
+def place(cell, k, how, dx=None):
+    """The drawing resized by k and set down in a fresh cell. Returns the cell and how far it moved sideways."""
+    b = box(cell); out = np.zeros_like(cell)
+    if b is None: return out, 0
+    crop = Image.fromarray(cell[b[1]:b[3], b[0]:b[2]])
+    w, h = max(1, round(crop.width * k)), max(1, round(crop.height * k))
+    crop = crop.resize((w, h), LANCZOS)
+    x = MOTION['centre'] + (b[0] - CELL / 2) * k
+    if how == 'wall': dx = WALL - (x + w)
+    x = round(x + (dx or 0))
+    y = GROUND - h if how == 'ground' or (how == 'air' and h >= 0.8 * STAND) else HIPS - h // 2
+    canvas = Image.new('RGBA', (CELL, CELL)); canvas.paste(crop, (x, y))
+    return np.array(canvas), dx or 0
+
+
+def soft(cell):
+    """One cell 8 times smaller: colour and how much of each pixel is covered."""
     a = cell.astype(np.float32)
     al = a[..., 3:4] / 255
     b = (a[..., :3] * al).reshape(SMALL, SHRINK, SMALL, SHRINK, 3).sum((1, 3))
     cover = al.reshape(SMALL, SHRINK, SMALL, SHRINK).sum((1, 3))
-    rgb = b / np.maximum(cover, 1e-6)[..., None]
-    solid = cover / SHRINK ** 2 > 0.45
+    return b / np.maximum(cover, 1e-6)[..., None], cover / SHRINK ** 2 > 0.45
+
+
+def shrink(cell):
+    """8 times smaller, hard edged, in the hero's colours."""
+    rgb, solid = soft(cell)
     idx = ((rgb[:, :, None, :] - PAL[None, None]) ** 2).sum(-1).argmin(-1)
     out = np.zeros((SMALL, SMALL, 4), np.uint8)
     out[..., :3] = PAL[idx]; out[..., 3] = solid * 255
     return out, np.where(solid, idx, -1)
 
 
-def neck(idx):
-    ys, xs = np.where(np.isin(idx, SCARF))
+def scarf_red(c):
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    return (r > 90) & (g < r * 0.45) & (b < r * 0.62)
+
+
+def neck(img):
+    ys, xs = np.where(scarf_red(img[..., :3].astype(np.float32)) & (img[..., 3] > 0))
     return [round(float(xs.mean()), 1), round(float(ys.mean()), 1)] if len(xs) >= 3 else None
 
 
+def cells_of(sheet, k):
+    """Every cell of a sheet, resized and placed, still 512 px."""
+    a = cut_background(np.array(load(sheet)).astype(np.float32)).astype(np.uint8)
+    name = {}
+    for an in sheet['anims']:
+        for i in range(an['count']): name[an['first'] + i] = (an['name'], i)
+    out, dx = [], 0
+    for n in range(sheet['cols'] * sheet['rows']):
+        cell = a[(n // sheet['cols']) * CELL:(n // sheet['cols'] + 1) * CELL, (n % sheet['cols']) * CELL:(n % sheet['cols'] + 1) * CELL]
+        an, i = name[n]
+        if an in ('wallCatch', 'wallSlide') or (an == 'kick' and i == 0): c, dx = place(cell, k, 'wall')
+        elif an == 'kick': c, _ = place(cell, k, 'hips', dx)
+        else: c, _ = place(cell, k, 'ground' if n + 1 in sheet['grounded'] else 'air')
+        out.append(c)
+    return out
+
+
+def palette(k):
+    """Her colours, taken from every sheet that is there."""
+    px = []
+    for sheet in MOTION['sheets']:
+        if load(sheet) is None: continue
+        for c in cells_of(sheet, k):
+            rgb, solid = soft(c); px.append(rgb[solid])
+    px = np.concatenate(px).astype(np.uint8)
+    q = Image.fromarray(px.reshape(1, -1, 3)).quantize(28, method=Image.Quantize.MEDIANCUT, kmeans=4)
+    cols = np.array(q.getpalette()[:28 * 3]).reshape(-1, 3)
+    PALFILE.write_text(json.dumps(['#%02x%02x%02x' % tuple(c) for c in cols]) + '\n')
+
+
 def main():
-    only = set(sys.argv[1:])
+    global PAL
+    args = sys.argv[1:]; only = set(a for a in args if not a.startswith('--'))
     OUT.mkdir(parents=True, exist_ok=True); PREVIEW.mkdir(parents=True, exist_ok=True)
+    k = scale_of()
+    if '--palette' in args or not PALFILE.exists(): palette(k)
+    PAL = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in json.loads(PALFILE.read_text())], dtype=np.float32)
+    print('scale %.3f, %d colours' % (k, len(PAL)))
     manifest = {'cell': SMALL, 'ground': GROUND // SHRINK, 'centre': MOTION['centre'] // SHRINK, 'sheets': {}, 'anims': {}}
     for sheet in MOTION['sheets']:
-        im = load(sheet)
-        if im is None: continue
+        if load(sheet) is None: continue
         f = sheet['file']
         if not only or f in only:
-            a = cut_background(np.array(im).astype(np.float32)).astype(np.uint8)
-            small = Image.new('RGBA', (sheet['cols'] * SMALL, sheet['rows'] * SMALL)); necks = []; notes = []
-            for n in range(sheet['cols'] * sheet['rows']):
-                cx, cy = n % sheet['cols'], n // sheet['cols']
-                cell = a[cy * CELL:(cy + 1) * CELL, cx * CELL:(cx + 1) * CELL]
-                if cell[..., 3].max() < 128: notes.append(f'cell {n + 1} is empty')
-                if n + 1 in sheet['grounded']:
-                    cell, dy = ground(cell)
-                    if abs(dy) > 24: notes.append(f'cell {n + 1} was {abs(dy)} px {"above" if dy > 0 else "below"} the ground line')
-                s, idx = shrink(cell)
-                small.paste(Image.fromarray(s), (cx * SMALL, cy * SMALL)); necks.append(neck(idx))
+            small = Image.new('RGBA', (sheet['cols'] * SMALL, sheet['rows'] * SMALL)); necks = []
+            for n, cell in enumerate(cells_of(sheet, k)):
+                s, _ = shrink(cell)
+                small.paste(Image.fromarray(s), ((n % sheet['cols']) * SMALL, (n // sheet['cols']) * SMALL)); necks.append(neck(s))
             small.save(OUT / (f + '.png'))
             (PREVIEW / (f + '.necks.json')).write_text(json.dumps(necks))
             for an in sheet['anims']:
@@ -114,8 +176,8 @@ def main():
                 for c in fr:
                     bg = Image.new('RGBA', c.size, (30, 26, 38, 255)); bg.alpha_composite(c)
                     big.append(bg.resize((SMALL * 4, SMALL * 4), Image.Resampling.NEAREST).convert('P', palette=Image.Palette.ADAPTIVE))
-                big[0].save(PREVIEW / (an['name'] + '.gif'), save_all=True, append_images=big[1:], duration=[t * 20 for t in an['ticks']], loop=0)
-            print(f, 'ready' + ('; ' + '; '.join(notes) if notes else ''))
+                big[0].save(PREVIEW / (an['name'] + '.gif'), save_all=True, append_images=big[1:], duration=[t * 20 for t in an['ticks']], loop=0, disposal=2)
+            print(f, 'ready')
         if not (OUT / (f + '.png')).exists(): continue
         necks = json.loads((PREVIEW / (f + '.necks.json')).read_text())
         manifest['sheets'][f] = {'cols': sheet['cols'], 'rows': sheet['rows']}

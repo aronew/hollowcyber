@@ -1,0 +1,285 @@
+// Luminous effects: sparks, embers, rings, speed lines, lights, glints, bolts, ribbons and dust.
+// The system is the one from the Hit Lab prototype (aronew/justatest, src/fx.js), carried over: everything that
+// glows is drawn additively onto its own canvas, that canvas is blurred at four sizes and added back for bloom, and
+// the result is laid over the game with an additive blend. Dust is the one thing that does not glow; it has its
+// own canvas under the hero.
+// Positions are the room's pixels (y down). Angles are radians on screen. Times are 60 Hz frames. Sizes are written
+// for a figure about 92 px tall, as in the prototype, and scaled to this game's hero by `u`.
+import * as Phaser from 'phaser';
+import { W, H, TILE } from '../config.js';
+
+export const COL = {
+  white: '255,255,255', hot: '255,238,190', yellow: '255,205,90', orange: '255,138,48', red: '255,56,46',
+  crimson: '205,18,48', teal: '60,245,200', pink: '255,95,160', blue: '90,160,255', cyan: '80,225,255',
+  green: '120,255,150', purple: '185,110,255', violet: '120,60,220',
+  neon: '255,79,208', rose: '255,182,238', scarf: '219,69,128',          // the hero's own: sole light, its core, her scarf
+};
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+const randSign = () => (Math.random() < 0.5 ? -1 : 1);
+const pick = arr => arr[(Math.random() * arr.length) | 0];
+const easeOut = t => 1 - (1 - t) * (1 - t);
+const easeOut3 = t => 1 - Math.pow(1 - t, 3);
+const u = TILE / 52;                       // the prototype's pixels into this game's
+const HERO = ['white', 'rose', 'neon', 'neon', 'pink'];
+
+const SPR = {};
+for (const k in COL) {
+  const s = 64, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const c = cv.getContext('2d'), g = c.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  g.addColorStop(0, `rgba(${COL[k]},1)`); g.addColorStop(0.22, `rgba(${COL[k]},0.5)`);
+  g.addColorStop(0.55, `rgba(${COL[k]},0.12)`); g.addColorStop(1, `rgba(${COL[k]},0)`);
+  c.fillStyle = g; c.fillRect(0, 0, s, s); SPR[k] = cv;
+}
+const canvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h)); return cv; };
+
+export class Glow {
+  constructor(scene) {
+    this.scene = scene;
+    for (const k of ['sparks', 'embers', 'arcs', 'rings', 'lines', 'lights', 'bolts', 'dust', 'glints', 'beams', 'trails']) this[k] = [];
+    this.trauma = 0; this.kickX = 0; this.kickY = 0;
+    this.raw = canvas(W, H); this.g = this.raw.getContext('2d');
+    this.blurs = [2, 4, 8, 16].map(d => canvas(W / d, H / d));
+    const tex = (key) => { if (scene.textures.exists(key)) scene.textures.remove(key); return scene.textures.createCanvas(key, W, H); };
+    this.glowTex = tex('fx_glow'); this.dustTex = tex('fx_dust');
+    this.dustImg = scene.add.image(0, 0, 'fx_dust').setOrigin(0).setScrollFactor(0).setDepth(108);
+    this.glowImg = scene.add.image(0, 0, 'fx_glow').setOrigin(0).setScrollFactor(0).setDepth(112).setBlendMode(Phaser.BlendModes.ADD);
+    this.objects = [this.dustImg, this.glowImg];
+  }
+
+  reset() {
+    for (const k of ['sparks', 'embers', 'arcs', 'rings', 'lines', 'lights', 'bolts', 'dust', 'glints', 'beams']) this[k].length = 0;
+    for (const t of this.trails) t.pts.length = 0;
+    this.trauma = 0; this.kickX = this.kickY = 0;
+  }
+
+  // ---- primitives ------------------------------------------------------------------------------------------------
+  spark(x, y, ang, speed, o = {}) {
+    this.sparks.push({ x, y, vx: Math.cos(ang) * speed * u, vy: Math.sin(ang) * speed * u, life: 0, max: o.life || rand(10, 22), len: o.len || 2.2,
+      w: (o.w || 2) * u, col: o.col || 'orange', grav: (o.grav === undefined ? 0.25 : o.grav) * u, drag: o.drag || 0.92 });
+  }
+  sparkBurst(x, y, ang, spread, n, s0, s1, o = {}) {
+    for (let i = 0; i < n; i++) this.spark(x, y, ang + rand(-spread, spread), rand(s0, s1), Object.assign({ col: pick(o.cols || HERO), w: rand(1.2, 3) }, o));
+  }
+  ember(x, y, vx, vy, o = {}) {
+    this.embers.push({ x, y, vx: vx * u, vy: vy * u, life: 0, max: o.life || rand(30, 70), r: (o.r || rand(3, 8)) * u, col: o.col || pick(HERO),
+      rise: (o.rise === undefined ? 0.05 : o.rise) * u, seed: rand(TAU) });
+  }
+  emberBurst(x, y, n, speed, o = {}) {
+    for (let i = 0; i < n; i++) { const a = rand(TAU), s = rand(speed * 0.2, speed); this.ember(x + rand(-10, 10) * u, y + rand(-10, 10) * u, Math.cos(a) * s, Math.sin(a) * s - rand(0, 2), o); }
+  }
+  // A crescent that sweeps from angle a0 to a1 around (x, y).
+  arc(x, y, r, a0, a1, o = {}) {
+    const a = { x, y, r: r * u, a0, a1, w: (o.w || 22) * u, sy: o.sy || 1, rot: o.rot || 0, col: o.col || 'neon', life: 0, max: o.life || 12,
+      core: o.core === undefined ? 0.45 : o.core, grow: (o.grow || 0) * u };
+    this.arcs.push(a); return a;
+  }
+  ring(x, y, r0, r1, o = {}) {
+    this.rings.push({ x, y, r0: r0 * u, r1: r1 * u, w: (o.w || 8) * u, sx: o.sx || 1, sy: o.sy || 1, rot: o.rot || 0, col: o.col || 'hot', life: 0, max: o.life || 16 });
+  }
+  line(x, y, ang, d0, d1, len, o = {}) {
+    this.lines.push({ x, y, ang, d0: d0 * u, d1: d1 * u, len: len * u, w: (o.w || 5) * u, col: o.col || 'white', life: 0, max: o.life || 12 });
+  }
+  lineBurst(x, y, n, o = {}) {
+    for (let i = 0; i < n; i++) {
+      const a = o.ang === undefined ? rand(TAU) : o.ang + rand(-o.spread, o.spread), d0 = rand(o.d0 || 30, (o.d0 || 30) * 2.2);
+      this.line(x, y, a, d0, d0 + rand(60, 220) * (o.scale || 1), rand(50, 190) * (o.scale || 1), { w: rand(2, 7), col: pick(o.cols || ['white', 'rose', 'neon']), life: rand(8, 16) });
+    }
+  }
+  light(x, y, r, col, life, alpha = 0.6) { this.lights.push({ x, y, r: r * u, col, life: 0, max: life, a: alpha }); }
+  glint(x, y, size, o = {}) { this.glints.push({ x, y, size: size * u, rot: o.rot === undefined ? rand(TAU) : o.rot, col: o.col || 'white', life: 0, max: o.life || 9 }); }
+  bolt(x0, y0, x1, y1, o = {}) {
+    const pts = [[x0, y0]], n = 7, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, jag = o.jag || len * 0.16;
+    for (let i = 1; i < n; i++) { const t = i / n, j = rand(-jag, jag); pts.push([x0 + dx * t + nx * j, y0 + dy * t + ny * j]); }
+    pts.push([x1, y1]);
+    this.bolts.push({ pts, col: o.col || 'neon', w: (o.w || 3) * u, life: 0, max: o.life || 7 });
+  }
+  puff(x, y, vx, vy, r, o = {}) { this.dust.push({ x, y, vx: vx * u, vy: vy * u, r: r * u, life: 0, max: o.life || rand(18, 30), a: o.a || 0.22 }); }
+  newTrail(o = {}) { const t = { pts: [], maxAge: o.maxAge || 16, col: o.col || 'neon', mid: o.mid || 'pink', core: o.core || 'white' }; this.trails.push(t); return t; }
+  trailPoint(t, x, y, w) { t.pts.push({ x, y, w: w * u, age: 0 }); if (t.pts.length > 60) t.pts.shift(); }
+  shake(amount, ang) {
+    this.trauma = Math.min(1.4, this.trauma + amount);
+    if (ang !== undefined) { this.kickX += Math.cos(ang) * amount * 26 * u; this.kickY += Math.sin(ang) * amount * 26 * u; }
+  }
+
+  // ---- the hero's recipes. (x, y) is between her feet unless it says otherwise. ---------------------------------------
+  jumpDust(x, y) { for (let i = 0; i < 6; i++) this.puff(x + rand(-12, 12) * u, y - 3 * u, rand(-2.2, 2.2), rand(-0.9, 0), rand(8, 15)); }
+  airJump(x, y) {
+    this.ring(x, y, 8, 58, { sy: 0.28, w: 6, col: 'white', life: 13 });
+    this.ring(x, y, 4, 40, { sy: 0.28, w: 5, col: 'neon', life: 16 });
+    this.light(x, y, 90, 'neon', 12, 0.4);
+    this.glint(x, y, 30, { rot: 0 });
+    this.sparkBurst(x, y, Math.PI / 2, 1.1, 10, 3, 9, { grav: 0.12 });
+    for (let i = 0; i < 6; i++) this.ember(x + rand(-16, 16) * u, y, rand(-1.4, 1.4), rand(0.6, 2.6), { life: rand(18, 34), r: rand(2, 5), rise: -0.04 });
+    for (let i = 0; i < 4; i++) this.puff(x + rand(-14, 14) * u, y, rand(-1, 1), rand(0.5, 2), rand(7, 12));
+  }
+  landDust(x, y, speed) {
+    const n = clamp((speed / 3) | 0, 2, 9);
+    for (let i = 0; i < n; i++) { const s = randSign(); this.puff(x + s * rand(4, 18) * u, y - 3 * u, s * rand(1, 2.6 + speed * 0.12), rand(-0.7, 0), rand(8, 14 + speed * 0.4)); }
+  }
+  hardLand(x, y) {
+    this.landDust(x, y, 26);
+    this.ring(x, y, 10, 120, { sy: 0.2, w: 7, col: 'white', life: 14 });
+    this.light(x, y, 120, 'neon', 12, 0.4);
+    this.sparkBurst(x, y, -Math.PI / 2, 1.3, 14, 4, 12, {});
+    for (const s of [-1, 1]) this.lineBurst(x, y - 4 * u, 3, { ang: s > 0 ? 0 : Math.PI, spread: 0.12, d0: 14, scale: 0.6 });
+    this.shake(0.42, Math.PI / 2);
+  }
+  dashStart(x, y, dir, grounded, cy) {
+    for (let i = 0; i < 5; i++) this.puff(x - dir * rand(0, 20) * u, y - (grounded ? 4 : 40) * u + rand(-8, 8) * u, -dir * rand(1, 4), rand(-0.6, 0.4), rand(8, 15));
+    this.lineBurst(x, cy, 7, { ang: dir > 0 ? Math.PI : 0, spread: 0.14, d0: 10, scale: 0.9 });
+    this.ring(x, cy, 10, 70, { sx: 0.3, w: 6, col: 'white', life: 10 });
+    this.light(x, cy, 100, 'neon', 10, 0.4);
+    this.sparkBurst(x, cy, dir > 0 ? Math.PI : 0, 0.5, 8, 4, 12, { grav: 0.05 });
+    this.shake(0.12, dir > 0 ? 0 : Math.PI);
+  }
+  dashShed(x, y, dir) {
+    this.ember(x + rand(-10, 10) * u, y + rand(-22, 22) * u, -dir * rand(0.5, 3), rand(-0.6, 0.6), { life: rand(14, 28), r: rand(2, 5), rise: 0.02 });
+    if (Math.random() < 0.6) this.spark(x, y + rand(-20, 20) * u, dir > 0 ? Math.PI : 0, rand(2, 7), { col: pick(HERO), grav: 0.03, life: rand(8, 14) });
+  }
+  dashEnd(x, y, dir) { this.sparkBurst(x, y, dir > 0 ? 0 : Math.PI, 0.7, 5, 2, 7, { grav: 0.1 }); }
+  wallKick(x, y, dir) {
+    this.ring(x, y, 6, 54, { sx: 0.3, w: 6, col: 'white', life: 9 });
+    this.light(x, y, 80, 'neon', 10, 0.35);
+    this.sparkBurst(x, y, dir > 0 ? 0 : Math.PI, 0.9, 9, 3, 10, {});
+    for (let i = 0; i < 3; i++) this.puff(x, y + rand(-20, 20) * u, dir * rand(0.5, 2), rand(-1, 1), rand(8, 14));
+  }
+  wallSlide(x, y, dir) {
+    this.puff(x, y, dir * rand(0.2, 0.8), -rand(0.3, 1), rand(5, 9), { a: 0.25 });
+    if (Math.random() < 0.6) this.spark(x, y, -Math.PI / 2 + dir * 0.4, rand(1, 3), { col: pick(['white', 'rose', 'neon']), grav: 0.1, life: 8 });
+  }
+  step(x, y, dir) { this.puff(x, y - 2 * u, -dir * rand(0.6, 1.6), rand(-0.5, 0), rand(4, 8), { a: 0.18 }); }
+  skid(x, y, dir) {
+    for (let i = 0; i < 4; i++) this.puff(x + dir * rand(0, 14) * u, y - 3 * u, dir * rand(1, 3.4), rand(-0.8, 0), rand(6, 12));
+    this.sparkBurst(x + dir * 8 * u, y - 2 * u, dir > 0 ? -0.5 : Math.PI + 0.5, 0.5, 4, 2, 6, { grav: 0.2 });
+  }
+
+  // ---- every frame -----------------------------------------------------------------------------------------------
+  update(dt) {
+    const age = (list, fn) => { let j = 0; for (let i = 0; i < list.length; i++) { const o = list[i]; o.life += dt; if (o.life < o.max) { if (fn) fn(o); list[j++] = o; } } list.length = j; };
+    age(this.sparks, s => { const d = Math.pow(s.drag, dt); s.vx *= d; s.vy = s.vy * d + s.grav * dt; s.x += s.vx * dt; s.y += s.vy * dt; });
+    age(this.embers, e => { const d = Math.pow(0.93, dt); e.vx *= d; e.vy = e.vy * d - e.rise * dt; e.x += (e.vx + Math.sin(e.seed + e.life * 0.15) * 0.4 * u) * dt; e.y += e.vy * dt; });
+    age(this.arcs); age(this.rings); age(this.lines); age(this.lights); age(this.bolts); age(this.glints); age(this.beams);
+    age(this.dust, p => { p.vx *= Math.pow(0.9, dt); p.vy *= Math.pow(0.9, dt); p.x += p.vx * dt; p.y += (p.vy - 0.12 * u) * dt; });
+    for (const t of this.trails) { let j = 0; for (let i = 0; i < t.pts.length; i++) { const p = t.pts[i]; p.age += dt; if (p.age < t.maxAge) t.pts[j++] = p; } t.pts.length = j; }
+    this.trauma = Math.max(0, this.trauma - 0.035 * dt);
+    const k = Math.pow(0.78, dt); this.kickX *= k; this.kickY *= k;
+  }
+
+  // How far the view is thrown this frame, in pixels.
+  shakeOffset() {
+    const tr = this.trauma * this.trauma;
+    return { x: (Math.random() * 2 - 1) * 22 * u * tr + this.kickX, y: (Math.random() * 2 - 1) * 22 * u * tr + this.kickY };
+  }
+
+  draw() {
+    const cam = this.scene.cameras.main, ox = -cam.scrollX, oy = -cam.scrollY;
+    const busy = this.sparks.length + this.embers.length + this.arcs.length + this.rings.length + this.lines.length + this.lights.length + this.bolts.length + this.glints.length + this.trails.reduce((n, t) => n + t.pts.length, 0);
+
+    const d = this.dustTex.context; d.setTransform(1, 0, 0, 1, 0, 0); d.clearRect(0, 0, W, H);
+    if (this.dust.length) {
+      d.translate(ox, oy);
+      for (const p of this.dust) { const t = p.life / p.max; d.globalAlpha = p.a * (1 - t) * 1.6; d.fillStyle = '#b9b6c8'; d.beginPath(); d.arc(p.x, p.y, p.r * (0.6 + t * 0.9), 0, TAU); d.fill(); }
+      d.globalAlpha = 1;
+    }
+    if (this.dust.length || this.dustDirty) { this.dustTex.refresh(); this.dustDirty = this.dust.length > 0; }
+
+    const c = this.glowTex.context; c.setTransform(1, 0, 0, 1, 0, 0);
+    if (!busy) { if (this.glowDirty) { c.clearRect(0, 0, W, H); this.glowTex.refresh(); this.glowDirty = false; } return; }
+    const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter'; g.translate(ox, oy);
+    this.drawGlow(g);
+    let src = this.raw;
+    for (const b of this.blurs) { const bx = b.getContext('2d'); bx.globalCompositeOperation = 'copy'; bx.imageSmoothingEnabled = true; bx.drawImage(src, 0, 0, b.width, b.height); src = b; }
+    c.globalCompositeOperation = 'copy'; c.globalAlpha = 1; c.drawImage(this.raw, 0, 0);
+    c.globalCompositeOperation = 'lighter'; c.imageSmoothingEnabled = true;
+    c.globalAlpha = 0.5; c.drawImage(this.blurs[1], 0, 0, W, H);
+    c.globalAlpha = 0.4; c.drawImage(this.blurs[2], 0, 0, W, H);
+    c.globalAlpha = 0.22; c.drawImage(this.blurs[3], 0, 0, W, H);
+    this.glowTex.refresh(); this.glowDirty = true;
+  }
+
+  // Expects an additive ('lighter') context already in the room's pixels.
+  drawGlow(c) {
+    const blob = (x, y, r, col, a) => { c.globalAlpha = a; c.drawImage(SPR[col], x - r, y - r, r * 2, r * 2); };
+    for (const l of this.lights) { const t = l.life / l.max; blob(l.x, l.y, l.r * (0.8 + t * 0.3), l.col, l.a * (1 - t) * (1 - t)); }
+    for (const t of this.trails) this.drawTrail(c, t);
+    for (const a of this.arcs) this.drawArc(c, a);
+    for (const r of this.rings) {
+      const t = r.life / r.max, rad = lerp(r.r0, r.r1, easeOut3(t)); if (rad <= 0) continue;
+      c.save(); c.translate(r.x, r.y); c.rotate(r.rot); c.scale(r.sx, r.sy);
+      c.globalAlpha = 1 - t; c.strokeStyle = `rgb(${COL[r.col]})`; c.lineWidth = Math.max(0.5, r.w * (1 - t) / Math.min(r.sx, r.sy));
+      c.beginPath(); c.arc(0, 0, rad, 0, TAU); c.stroke(); c.restore();
+    }
+    for (const l of this.lines) {
+      const t = l.life / l.max, dd = lerp(l.d0, l.d1, easeOut(t)), len = l.len * (1 - t * 0.6), w = l.w * (1 - t), cs = Math.cos(l.ang), sn = Math.sin(l.ang);
+      const x0 = l.x + cs * dd, y0 = l.y + sn * dd, x1 = l.x + cs * (dd + len), y1 = l.y + sn * (dd + len);
+      c.globalAlpha = 1 - t; c.fillStyle = `rgb(${COL[l.col]})`;
+      c.beginPath(); c.moveTo(x0 - sn * w, y0 + cs * w); c.lineTo(x1, y1); c.lineTo(x0 + sn * w, y0 - cs * w); c.closePath(); c.fill();
+    }
+    c.lineCap = 'round';
+    for (const s of this.sparks) {
+      const t = s.life / s.max, tx = s.x - s.vx * s.len, ty = s.y - s.vy * s.len;
+      c.globalAlpha = 1 - t * t; c.strokeStyle = `rgb(${COL[s.col]})`; c.lineWidth = Math.max(0.6, s.w * (1 - t * 0.6));
+      c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(tx, ty); c.stroke();
+      if (t < 0.5) { c.strokeStyle = '#fff'; c.lineWidth = Math.max(0.4, s.w * 0.45); c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(lerp(s.x, tx, 0.5), lerp(s.y, ty, 0.5)); c.stroke(); }
+    }
+    for (const e of this.embers) {
+      const t = e.life / e.max, flick = 0.7 + 0.3 * Math.sin(e.seed + e.life * 0.9), r = e.r * (1 - t * 0.6);
+      blob(e.x, e.y, r * 2.4, e.col, (1 - t) * flick);
+      c.globalAlpha = (1 - t) * flick; c.fillStyle = '#fff'; c.beginPath(); c.arc(e.x, e.y, Math.max(0.5, r * 0.3), 0, TAU); c.fill();
+    }
+    for (const gl of this.glints) {
+      const t = gl.life / gl.max, s = gl.size * (0.4 + 0.6 * easeOut(Math.min(1, t * 3))) * (1 - t * 0.5);
+      c.save(); c.translate(gl.x, gl.y); c.rotate(gl.rot); c.globalAlpha = 1 - t; c.fillStyle = '#fff';
+      for (let i = 0; i < 2; i++) {
+        const L = i === 0 ? s : s * 0.55, T = s * 0.09; c.rotate(i * Math.PI / 4);
+        c.beginPath(); c.moveTo(-L, 0); c.lineTo(0, -T); c.lineTo(L, 0); c.lineTo(0, T); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(0, -L); c.lineTo(T, 0); c.lineTo(0, L); c.lineTo(-T, 0); c.closePath(); c.fill();
+      }
+      c.restore(); blob(gl.x, gl.y, s * 0.7, gl.col === 'white' ? 'rose' : gl.col, (1 - t) * 0.9);
+    }
+    c.lineJoin = 'round';
+    for (const b of this.bolts) {
+      const t = b.life / b.max; if (Math.random() < 0.25) continue;
+      c.globalAlpha = 1 - t; c.strokeStyle = `rgb(${COL[b.col]})`; c.lineWidth = b.w * 2.2;
+      c.beginPath(); c.moveTo(b.pts[0][0], b.pts[0][1]); for (let i = 1; i < b.pts.length; i++) c.lineTo(b.pts[i][0], b.pts[i][1]); c.stroke();
+      c.strokeStyle = '#fff'; c.lineWidth = b.w * 0.7; c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+
+  drawArc(c, a) {
+    const t = a.life / a.max, span = a.a1 - a.a0, head = a.a0 + span * easeOut3(Math.min(1, t * 2.4)), tail = a.a0 + span * easeOut(clamp((t - 0.22) * 1.5, 0, 1));
+    if (Math.abs(head - tail) < 0.02) return;
+    const r = a.r + a.grow * t, alpha = 1 - t * t, N = 20;
+    const shape = (width, shrink) => {
+      c.beginPath();
+      for (let i = 0; i <= N; i++) { const ang = lerp(tail, head, i / N); c.lineTo(Math.cos(ang) * (r - shrink), Math.sin(ang) * (r - shrink)); }
+      for (let i = N; i >= 0; i--) { const v = i / N, ang = lerp(tail, head, v), wv = width * Math.sin(Math.PI * Math.pow(v, 1.7)); c.lineTo(Math.cos(ang) * (r - shrink - wv), Math.sin(ang) * (r - shrink - wv)); }
+      c.closePath(); c.fill();
+    };
+    c.save(); c.translate(a.x, a.y); c.rotate(a.rot); c.scale(1, a.sy);
+    c.globalAlpha = alpha * 0.9; c.fillStyle = `rgb(${COL[a.col]})`; shape(a.w, 0);
+    if (a.core > 0) { c.globalAlpha = alpha; c.fillStyle = `rgb(${COL.rose})`; shape(a.w * a.core * 1.5, a.w * 0.08); c.fillStyle = '#fff'; shape(a.w * a.core, a.w * 0.12); }
+    c.restore();
+  }
+
+  drawTrail(c, t) {
+    const pts = t.pts; if (pts.length < 2) return;
+    const strip = (scale, col, alpha) => {
+      const L = [], R = [];
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+        let dx = b.x - a.x, dy = b.y - a.y; const dd = Math.hypot(dx, dy) || 1; dx /= dd; dy /= dd;
+        const w = p.w * scale * (1 - p.age / t.maxAge);
+        L.push([p.x - dy * w, p.y + dx * w]); R.push([p.x + dy * w, p.y - dx * w]);
+      }
+      c.globalAlpha = alpha; c.fillStyle = `rgb(${COL[col]})`;
+      c.beginPath(); c.moveTo(L[0][0], L[0][1]); for (let i = 1; i < L.length; i++) c.lineTo(L[i][0], L[i][1]); for (let i = R.length - 1; i >= 0; i--) c.lineTo(R[i][0], R[i][1]); c.closePath(); c.fill();
+    };
+    strip(1, t.col, 0.3); strip(0.55, t.mid, 0.35); strip(0.22, t.core, 0.7);
+  }
+}
