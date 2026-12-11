@@ -18,6 +18,9 @@ grid for every room, the whole world walkable in one simple style, and an older 
 | `public/world/pack.json` | every room packed for the game, written by `node tools/pack-world.js` |
 | `design/hero.md` | the hero: how she looks, how she moves, her animations |
 | `docs/hero-motion-book.html` | the prompts for her animation sheets, built by `tools/hero/build-book.cjs` |
+| `design/enemies.md` | the twenty enemies: what each does, its size, where it lives, the drawings it needs |
+| `art/enemies/concept/` | the enemy concept sheets and one cut-out picture per enemy (`tools/enemy/cut.py`) |
+| `docs/enemy-motion-book.html` | the prompts for the enemies' animation sheets, built by `tools/enemy/build-book.cjs` from `tools/enemy/roster.cjs` |
 | `tools/hero/` | her animation cards, the book builder, and `prep.py`, which turns a painted sheet into game sprites |
 | `art/rooms/<room>/` | a room's paint guides, the paintings made over them and the prompts used |
 | `public/paint/<room>/` | a room's paintings cut into game layers (written by `tools/paint/apply.py`) |

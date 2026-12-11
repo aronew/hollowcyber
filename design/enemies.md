@@ -1,121 +1,96 @@
-# Enemies: who they are and how they look
+# Enemies
 
-First draft, for approval before any are painted or built.
+Built by `tools/enemy/build-book.cjs` from `tools/enemy/roster.cjs`. Change the roster there, not here.
 
-**Who they are.** The city's governing machine went silent and every district still runs its last routine. The
-enemies are the city's own machines, still doing their jobs. Most are not hostile; the hero is in the way. So each
-one is a working machine with a job you can read from its shape: a sweeper has brushes, a guard has a shield, a
-splicer has a spool.
+Twenty enemies, one for each way an enemy can behave. The concept art is in `art/enemies/concept/` (three sheets
+and one cut-out picture per enemy). The animation prompts are in `docs/enemy-motion-book.html`. None of them is in
+the game yet.
 
-## Rules of the look
+**Who they are.** What grew in the city after its governing machine went silent: things half creature and half
+hardware, made from what each district left lying about (cable, vending machines, train doors, vats, server racks).
+They are bright where the rooms are dark, so they are the first thing the eye finds.
 
-These hold for every enemy, so a new one can be read the first time it is seen.
+## Rules
 
-1. **Dark body, one light.** Bodies are dark, like the props in the rooms, with a pale edge on top. Each has one
-   lamp or lens (its "eye") and nothing else that glows. The hero is the only pale figure on screen.
-2. **The eye tells its state.** In its place's signature colour while it works or sleeps. **Orange-red when it has
-   seen her**, white for the instant before it strikes. This is the telegraph, the same everywhere.
-3. **What hurts is drawn sharp or hot.** Brushes, blades, spikes and hot plates are the lightest parts of the body
-   after the eye. A part that is safe to stand on or strike is flat and plain.
-4. **Shape says behaviour.** Harmless-until-touched machines are low and round. Chasers lean forward and come to a
-   point. Shooters show a barrel or lens before they fire. Armour is a visibly thicker plate on the protected side.
-   Exploders are round and swell.
-5. **Enemy shots are one colour:** orange with a white core, everywhere. Her own are rose. Nothing else in the game
-   uses those two.
-6. **Built from its place.** Each wears the materials of its place (salt crust, frost, soot, moss, hazard stripes)
-   and that place's trim metal. Pink is hers, so the Galleria's machines carry cyan-white light, not pink.
-7. **Size.** She is 0.5 tiles wide and 1.3 tall. Small: under 0.8 tiles. Medium: 1 to 1.5. Large: 2 to 3. Regular
-   enemies are small or medium; only elites are large.
-
-Every enemy needs the same few drawings: at work (2 to 6 frames), alerted (the eye turns), attack (wind-up, strike,
-recover), hit, and broken (it falls apart into its parts; nothing bleeds).
+1. **Each one asks one question.** The answer is one of her moves: jump it, get behind it, strike it from above,
+   shoot it from far off, wait for the opening.
+2. **Every attack has a warning pose**, held long enough to act on. It is the clearest drawing on each sheet.
+3. **Not everything attacks.** Walkers, floaters and the bounce target only hurt if touched, or not at all.
+4. **Enemy shots are one colour everywhere:** orange with a white core. Hers are pink.
+5. **A struck enemy flashes white**; there are no hit drawings. A dead one has one drawing and the game adds the burst.
+6. **Size.** One tile is 22 px in the game. She is 1.8 tiles tall as drawn.
 
 ## The roster
 
-Behaviour names are the nine pieces of code: walker, crawler, flyer, charger, shooter, hopper, ambusher, turret,
-swarm. Modifiers: shield, explode, split, dormant, elite.
+| | Name | Type | What it does | Size (tiles) | Blows | Home | Also in |
+|---|---|---|---|---|---|---|---|
+| E1 | Spore Porter | Passive walker | Patrols a floor slowly, turning at edges and walls. Never attacks. When she comes close it hunches and its cap puffs spores: touching it then hurts. | 1.4 x 1.6 | 2 | Fiberwood | Saltworks |
+| E2 | Cable Ghoul | Climber | Clings to walls and ceilings and climbs toward her. In reach, it swipes with one long arm. | 1.7 x 2.0 | 3 | Fiberwood | Trunkways, Blackout |
+| E3 | Memory Medusa | Floater | Drifts slowly along a set path and ignores her. The hanging tendrils hurt to touch; the brain on top is safe to strike, and to bounce off with a downward strike. | 1.7 x 2.3 | 3 | Coldsink | Null Core |
+| E4 | Neon Vesper | Air swooper | Hovers high. When she is below and in range it rears back, dives at her along a curve, and climbs away on the far side. | 1.9 x 1.3 | 2 | Fiberwood | The Galleria, Driftyard |
+| E5 | Choir Imp | Air shooter | Hovers at a distance, keeps its height above her, and fires a slow sonic shot from the horn on its face. Backs away when she comes close. | 1.5 x 1.9 | 2 | The Galleria | Chargeworks, Furnace Rim |
+| E6 | Gutter Maw | Ground chaser | Wanders until it sees her, then runs her down along the floor and bites. It cannot jump and stops at ledges, so high ground is safe. | 2.6 x 1.4 | 5 | Trunkways | Coldsink, Furnace Rim |
+| E7 | Chrome Duelist | Lunger | Walks toward her with small steps and keeps her at spear's length. Winds up, then thrusts across a long reach in an instant. Open for a moment after every thrust. | 1.6 x 1.9 | 4 | The Galleria | Proving Stack, Blackout |
+| E8 | Ash Broker | Ground shooter | Walks until she is in line and in range, plants its feet, and fires one straight railgun shot at chest height. The shot is fast; the planting is the warning. | 1.8 x 1.7 | 4 | Chargeworks | The Galleria, Furnace Rim |
+| E9 | Snack Mimic | Ambusher | Stands as a vending machine among the props. When she walks within two tiles it unfolds and bites. After that it shuffles after her slowly and bites again. | 1.9 x 2.2 | 5 | The Galleria | Trunkways, Blackout |
+| E10 | Springgut | Hopper | Sits still, then crouches and jumps at her in a high arc. Lands, waits a moment, and jumps again. Easy to strike on the way down. | 1.7 x 1.3 | 2 | Fiberwood | Trunkways, Saltworks |
+| E11 | Pipe Organ | Turret | Fixed in place. Fires one shot along a level line on a steady rhythm, whether she is there or not. Rooms are built round its beat. | 1.9 x 2.3 | 6 | Chargeworks | Trunkways, Proving Stack, Furnace Rim |
+| E12 | Doorbreaker | Shielded | Walks at her behind a train door. Blows and shots from the front do nothing. It is slow to turn, so get behind it or over it; the pink sacs on its back are the weak point. In reach it shoves with the door. | 2.3 x 2.3 | 6 | Trunkways | Chargeworks, Furnace Rim |
+| E13 | Boil Runner | Exploder | Runs straight at her. Close to her, or when struck, it stops, swells for half a second and bursts. The burst hurts her and other enemies alike. Killing it with a shot from far off is the clean answer. | 1.5 x 1.9 | 1 | Chargeworks | Furnace Rim, Driftyard |
+| E14 | Gel Choir | Splitter | Oozes slowly toward her. Killed, it comes apart into three small slimes, one for each face, which hop about quickly and die in one blow. | 2.3 x 1.6 | 4 | Saltworks | Coldsink |
+| E15 | Motherboard | Spawner | Never moves. Pushes out a grub every few seconds, up to four alive at once; the grubs crawl at her. The hard shell shrugs off blows: only the soft pink abdomen takes damage. | 2.6 x 1.7 | 8 | Coldsink | Blackout, Null Core |
+| E16 | Glass Gnat | Swarm | Tiny and weak: one blow each. Drifts toward her and darts in short bursts. Comes in clouds of six to twenty, and alone in the Intake to teach a strike. | 0.9 x 0.7 | 1 | Driftyard | The Intake, Fiberwood, Coldsink |
+| E17 | Vatback | Lobber | Keeps its distance and spits globs in a high arc that come down on her, over walls and platforms. Each glob leaves a small pool for a moment. Slow, and helpless up close. | 2.0 x 1.8 | 4 | Saltworks | Furnace Rim, Coldsink |
+| E18 | Null Saint | Teleporter | Floats a little above the floor. Vanishes, appears somewhere else near her, casts one strike with its blade, and vanishes again. Only open while it casts. | 1.6 x 2.3 | 4 | Blackout | Null Core, Proving Stack |
+| E19 | Jelly Float | Bounce target | Harmless and cannot be killed. Hangs in the air over pits and spikes. A downward strike on it throws her up and gives back her dash and second jump; it sinks, then floats back up. | 1.4 x 1.4 | cannot be killed | Driftyard | Fiberwood, Coldsink, Furnace Rim, Proving Stack |
+| E20 | Kiln Sleeper | Dormant brute | Sleeps as a boulder in the room and does nothing. A blow, a shot, or a switch in the room wakes it. Awake it walks at her and slams both fists down, which also shakes loose anything overhead. | 2.6 x 2.2 | 9 | Furnace Rim | Blackout, Chargeworks |
 
-### The Intake
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Duct mite | crawler, passive | 0.6 x 0.4 | A filter cleaner the size of a boot: flat grey shell, six short legs, a bristle skirt, one white lens. |
+"Blows" is how many of her jabs it takes. A sword cut or a charged blast counts for more.
 
-### Trunkways (blue; transit authority machines, hi-vis bands, amber beacons)
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Sweeper | walker, passive | 1.4 x 0.8 | A street-cleaning unit: low wedge on small wheels, two spinning disc brushes at the front (the part that hurts), an amber beacon on a stalk. |
-| Linesman | walker, dormant until hit, then chases and swings | 0.7 x 1.7 | A tall thin maintenance unit on two stilt legs, one long tool arm ending in a clamp, a hi-vis band round the chest. Looks at the ceiling, not at her, until struck. |
-| Fare gate | turret | 1.0 x 1.5 | A ticket-gate post bolted to the floor, a scanner lens in a slot. Fires one straight shot along the lane on a rhythm. |
-| Cart | charger | 1.6 x 1.0 | A squat luggage tug: bull bar, one headlamp, fat rear wheels. Rocks back on its wheels before it runs. |
-| Signal moth | flyer, passive | 0.6 x 0.6 | A hovering signal lamp: a blue lantern under two small rotors, drifting along a fixed path. |
+## Who lives where
 
-### Fiberwood (green; cable-tending machines overgrown with fibre)
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Splicer | hopper | 0.8 x 0.8 | A cable splicer: a spool for a body on two spring legs, a strand trailing behind with a green tip. Crouches flat before each jump. |
-| Strand lurker | ambusher, flyer | 0.5 x 1.6 hanging, 1.4 wide flying | Hangs among the strands as one more strand with a glowing tip. Unfolds two thin wings and dives. |
-| Snare coil | ambusher, fixed | 1.2 x 0.3 | A loop of fibre lying on the floor, faintly lit. Snaps shut into a spiked ring. |
-| Pruner | walker, chases and lunges | 0.9 x 1.2 | A gardener: hunched body under a mossy hood, two long shear blades for arms held low. Lunges blades-first. |
+| Place | Its own | Also seen there |
+|---|---|---|
+| The Intake | none | Glass Gnat |
+| Relay Town | none: the town is safe |  |
+| Trunkways | Gutter Maw, Doorbreaker | Cable Ghoul, Snack Mimic, Springgut, Pipe Organ |
+| Fiberwood | Spore Porter, Cable Ghoul, Neon Vesper, Springgut | Glass Gnat, Jelly Float |
+| Saltworks | Gel Choir, Vatback | Spore Porter, Springgut |
+| Driftyard | Glass Gnat, Jelly Float | Neon Vesper, Boil Runner |
+| The Galleria | Choir Imp, Chrome Duelist, Snack Mimic | Neon Vesper, Ash Broker |
+| Coldsink | Memory Medusa, Motherboard | Gutter Maw, Gel Choir, Glass Gnat, Vatback, Jelly Float |
+| Chargeworks | Ash Broker, Pipe Organ, Boil Runner | Choir Imp, Doorbreaker, Kiln Sleeper |
+| Blackout | Null Saint | Cable Ghoul, Chrome Duelist, Snack Mimic, Motherboard, Kiln Sleeper |
+| Furnace Rim | Kiln Sleeper | Choir Imp, Gutter Maw, Ash Broker, Pipe Organ, Doorbreaker, Boil Runner, Vatback, Jelly Float |
+| Null Core | none | Memory Medusa, Motherboard, Null Saint |
+| Proving Stack | none | Chrome Duelist, Pipe Organ, Null Saint, Jelly Float |
 
-### Saltworks (bone white; battery-farm machines crusted with salt)
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Salt tick | crawler on floors, walls, ceilings; passive | 0.7 x 0.4 | A flat cell inspector: a dome crusted white, crystal spikes grown from its back, an amber battery light underneath. |
-| Brine lobber | shooter, lobbed | 1.1 x 1.1 | A squat tank on three legs with a short mortar tube on top. Squats, then lobs a glob of brine in a high arc. |
-| Crystal back | walker, split | 1.2 x 1.3 | A slow carrier with a heap of salt crystal grown over its back. Broken, the heap comes apart into three small shardlings that scuttle. |
+Null Core and the Proving Stack stay nearly empty, as planned: a few visitors, and the Proving Stack's turrets.
 
-### Driftyard (tan; scrap-handling machines, rusted, patched)
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Midge | swarm | 0.25 | Thumb-size sorting drones, one tan light each, in clouds of eight to twenty. One hit each. |
-| Magnet kite | flyer, swoops | 1.3 x 0.6 | A disc magnet under a rotor frame with a short chain hanging. Hovers high, tilts, and swoops in an arc. |
-| Buoy | bounce target, harmless | 0.8 x 0.8 | A hovering marker with a wide flat cap and a slow blinking light, hung over pits. Made to be struck from above. |
-| Baler | charger, elite | 2.4 x 2.0 | A scrap press on tracks: two jaw plates at the front that open before it runs. |
+## The drawings each one needs
 
-### The Galleria (pink place, cyan-white lights; mall security)
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Dome | ambusher from the ceiling | 0.8 x 0.6 closed | A security camera dome on the ceiling. Drops on a cable, unfolds four thin legs, and stabs downward. |
-| Floorwalker | walker, shield | 0.8 x 1.6 | A slim, mannequin-like guard with a tall clear riot shield held in front. Safe only from behind or above. |
-| Shutter hound | charger | 1.4 x 0.9 | A low four-legged unit with a shutter-slat back and a wedge head. Lowers its head before it runs. |
-| Ad drone | flyer, shooter | 1.0 x 0.7 | A floating advertising panel. The picture goes white, then it fires a straight shot. |
+Every enemy is one sheet of eight drawings (2048 x 1024, eight 512-px cells), shrunk eight times in the game like the
+hero's.
 
-### Coldsink (cyan; pump-hall machines under frost)
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Sump lurker | ambusher from coolant | 0.8 x 2.0 risen | A pump head on a long jointed neck. Only a ripple and a dim light show before it rises and snaps. |
-| Pipe dropper | ambusher from pipes | 0.9 x 0.7 | A frost-white clamp unit wrapped round a pipe. Lets go, lands, scuttles. |
-| Frost bloom | flyer, passive | 0.9 x 1.4 | A drifting coolant sensor: a pale bell with thin sensor wires trailing below, glowing cyan. The wires are what hurts. |
-
-### Chargeworks (yellow; substation machines, ceramic and copper)
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Insulator | climber, tough | 1.0 x 1.0 | A ribbed ceramic barrel that walks round blocks on magnetic feet, a copper cap at each end. |
-| Arc pylon | turret, timed | 0.8 x 2.0 | Two electrodes fixed to floor and ceiling. The tips glow, then an arc jumps between them. |
-| Overcharge | walker, explode | 0.7 x 0.8 | A round capacitor on two short legs. Runs at her, swells, turns white and bursts. |
-| Bus walker | walker, tough | 1.3 x 1.6 | A heavy carrier with a copper bar across its shoulders that arcs to the floor in front of it. |
-
-### Blackout (violet; household machines left in the dark)
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Sleeper | dormant, then chases | 0.9 x 1.0 slumped, 1.5 tall risen | A domestic unit slumped like a heap of junk, one violet standby dot. Eyes open as she passes; it stands, taller than expected. |
-| Flicker | teleporter, shooter | 0.6 x 1.6 | A thin figure that is only an outline and two lights. Blinks out, leaves an after-image, reappears and fires. |
-| Moth cloud | swarm, drawn to her light | 0.25 | Small pale units that gather only round her lantern. |
-
-### Furnace Rim (orange; foundry machines, brick, steel bands, soot)
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Ladle guard | walker, armoured front | 1.5 x 1.8 | A heavy unit of brick banded with steel, a glowing plate across its front. The open vent on its back is the weak point. |
-| Slag spitter | shooter, lobbed | 1.2 x 1.0 | A crucible on legs with a tilting spout. Tips and lobs slag that stays hot on the floor for a moment. |
-| Cinder | flyer, rises and falls | 0.5 | A hot coal with a soot shell, riding the updraught over vents. |
-| Foreman | elite, chases and slams | 2.2 x 2.6 | A gantry hook unit: wide shoulders, one arm a chain and hook. Swings the hook overhead before it slams. |
-
-### Null Core
-None. The emptiness is the point.
-
-### Proving Stack (red; test equipment)
-| Name | Behaviour | Size | Look |
-|---|---|---|---|
-| Proctor | flyer, shooter | 0.9 x 0.9 | A white test observer with a red lens, hazard stripes on its rim. Draws a thin red line to her, then fires along it. |
-
-The rest of the Proving Stack is machinery, not enemies: saws, crushers, laser grids.
+| | Sheet | Animations (drawings) |
+|---|---|---|
+| E1 | `enemy_spore_porter.png` | walk (4, loop), bristle (2, loop), puff (1), dead (1) |
+| E2 | `enemy_cable_ghoul.png` | climb (4, loop), reach (1), swipe (2), dead (1) |
+| E3 | `enemy_memory_medusa.png` | drift (4, loop), sting (2, loop), struck (1), dead (1) |
+| E4 | `enemy_neon_vesper.png` | hover (3, loop), rear (1), dive (2, loop), climb (1), dead (1) |
+| E5 | `enemy_choir_imp.png` | hover (3, loop), inhale (2), fire (2), dead (1) |
+| E6 | `enemy_gutter_maw.png` | run (4, loop), gape (1), bite (2), dead (1) |
+| E7 | `enemy_chrome_duelist.png` | step (3, loop), windup (1), thrust (2), recover (1), dead (1) |
+| E8 | `enemy_ash_broker.png` | walk (3, loop), plant (1), fire (2), settle (1), dead (1) |
+| E9 | `enemy_snack_mimic.png` | hide (1), unfold (2), bite (2), shuffle (2, loop), dead (1) |
+| E10 | `enemy_springgut.png` | sit (2, loop), crouch (1), rise (1), top (1), fall (1), land (1), dead (1) |
+| E11 | `enemy_pipe_organ.png` | idle (2, loop), charge (2), fire (1), vent (2), dead (1) |
+| E12 | `enemy_doorbreaker.png` | walk (4, loop), brace (1), shove (2), dead (1) |
+| E13 | `enemy_boil_runner.png` | run (4, loop), swell (3), dead (1) |
+| E14 | `enemy_gel_choir.png` | ooze (4, loop), split (1), small (2, loop), smallDead (1) |
+| E15 | `enemy_motherboard.png` | pulse (3, loop), birth (2), grub (2, loop), dead (1) |
+| E16 | `enemy_glass_gnat.png` | fly (4, loop), dart (2), dead (2) |
+| E17 | `enemy_vatback.png` | waddle (3, loop), gulp (2), spit (2), dead (1) |
+| E18 | `enemy_null_saint.png` | float (2, loop), vanish (2), raise (1), strike (2), dead (1) |
+| E19 | `enemy_jelly_float.png` | bob (4, loop), squash (2), rebound (2) |
+| E20 | `enemy_kiln_sleeper.png` | sleep (1, loop), wake (2), walk (2, loop), rear (1), slam (1), dead (1) |
