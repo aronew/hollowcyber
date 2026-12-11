@@ -31,7 +31,7 @@ one sheet (x -1 to 62, y -1 to 41), exactly 3:2.
 - Size asked for: 3:2, as large as the model gives
 
 ```text
-Image 1 is a flat-colour blockout of a whole level of a 2D side-scrolling action game, seen exactly side-on. The large dark areas are solid ground the player cannot enter; the pale line along the top of each one is a floor the player walks on. Everything else is open air, and behind it is the background: a shanty town of stacked shipping containers, a few lit windows, a water tank, a zigzag staircase, strings of bulbs and, in the big opening on the right, a relay mast against a dusk sky. Signs read RELAY TOWN, CONCOURSE and MAST.
+Image 1 is a flat-colour blockout of a whole level of a 2D side-scrolling action game, seen exactly side-on. The large dark areas are solid ground the player cannot enter; the pale line along the top of each one is a floor the player walks on. Everything else is open air, and behind it is a plain background: a smooth dusk sky with a few rows of flat building silhouettes and, in the big opening on the right, the silhouette of a lattice relay mast. Signs read RELAY TOWN, CONCOURSE and MAST.
 
 Redraw it as finished game art in a SIMPLE, stylised look: chunky hand-made pixel art with big flat shapes, clean silhouettes and cel shading. Use only two or three tones for each surface: a base colour, one shadow, one highlight. No photographic detail, no fine texture, no noise, no grime, no rust streaks, no rain, no reflections, no small clutter. If in doubt, leave it out.
 
@@ -39,7 +39,7 @@ Keep EVERY shape exactly where it is, the same size and the same outline, above 
 
 Solid areas: one flat, very dark colour with a slightly lighter band of simple blocky stonework or plating just under each floor, and a crisp bright line along the top of every floor. Nothing else on them.
 
-Background: clearly behind the solid areas: lower contrast, fewer tones, simple container shapes as flat blocks of colour, only a handful of glowing windows and bulbs. The sky in the right opening is a smooth gradient.
+Background: keep it as plain as the blockout. Flat silhouettes in two or three soft tones, lighter with distance, over a smooth gradient sky, with at most a few small glowing windows. Add nothing to it: no extra buildings, objects, cables or detail.
 
-Palette: limited, about sixteen colours. Warm lantern town at dusk: deep plum and brown shadows, rust, ochre and dusty teal containers, glowing amber and gold lights, an orange-to-plum sky. Keep the sign lettering as it is. No people, no characters, no UI, no watermark.
+Palette: limited, about sixteen colours. Warm lantern town at dusk: deep plum and brown shadows, warm brown silhouettes, glowing amber and gold lights, an orange-to-plum sky. Keep the sign lettering as it is. No people, no characters, no UI, no watermark.
 ```

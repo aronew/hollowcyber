@@ -22,12 +22,12 @@
   },
   "band_near": {
    "rect": [
-    -4,
+    -6,
     0,
-    64,
-    43
+    66,
+    44
    ],
-   "ppt": 26.666666666666668
+   "ppt": 24.615384615384617
   },
   "terrain_face_-3": {
    "rect": [
@@ -58,28 +58,10 @@
   }
  },
  "props": {
-  "waterTank_2.6x4.3": {
-   "kind": "waterTank",
-   "w": 2.6,
-   "h": 4.3,
-   "ppt": 64
-  },
   "lampPost_1.9x4.4": {
    "kind": "lampPost",
    "w": 1.9,
    "h": 4.4,
-   "ppt": 64
-  },
-  "lights_9.4x1.2": {
-   "kind": "lights",
-   "w": 9.4,
-   "h": 1.2,
-   "ppt": 64
-  },
-  "lights_9.2x1.2": {
-   "kind": "lights",
-   "w": 9.2,
-   "h": 1.2,
    "ppt": 64
   },
   "neonSign_6.6x1": {
@@ -88,46 +70,10 @@
    "h": 1,
    "ppt": 64
   },
-  "waterTank_3.6x6.6": {
-   "kind": "waterTank",
-   "w": 3.6,
-   "h": 6.6,
-   "ppt": 64
-  },
-  "ladder_0.7x3.2": {
-   "kind": "ladder",
-   "w": 0.7,
-   "h": 3.2,
-   "ppt": 64
-  },
-  "stairs_5.4x18": {
-   "kind": "stairs",
-   "w": 5.4,
-   "h": 18,
-   "ppt": 64
-  },
-  "lights_5.8x1": {
-   "kind": "lights",
-   "w": 5.8,
-   "h": 1,
-   "ppt": 64
-  },
   "neonSign_5.8x1": {
    "kind": "neonSign",
    "w": 5.8,
    "h": 1,
-   "ppt": 64
-  },
-  "lights_12.4x0.9": {
-   "kind": "lights",
-   "w": 12.4,
-   "h": 0.9,
-   "ppt": 64
-  },
-  "lights_13.6x1.8": {
-   "kind": "lights",
-   "w": 13.6,
-   "h": 1.8,
    "ppt": 64
   },
   "neonSign_3.4x1": {

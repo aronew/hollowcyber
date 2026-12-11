@@ -323,7 +323,30 @@ function drawYardFar(L, [x0, y0, x1], pal, r, lights, z, G) {
   }
 }
 
-const PAINTERS = { cityFar: drawFar, cityMid: drawMid, cityNear: drawNear, shanty: drawShanty, mast: drawMast, yardNear: drawYardNear, yardMid: drawYardMid, yardFar: drawYardFar };
+// A plain background, as most games of this kind have: rows of flat silhouettes in one tone each, lighter with
+// distance, over a smooth sky. `tone` is how far the row is from the sky's colour to the dark; a few rows have a
+// rare lit window. `o.mast` = [x, base y, height] stands one simple mast in the middle row.
+function silhouettes(tone, wide, lo, hi, lit) {
+  return (L, [x0, y0, x1], pal, r, lights, z, G, o) => {
+    const { g } = L, col = mix(pal.skyLow, pal.dark, tone);
+    for (let x = x0 - wide[1]; x < x1;) {
+      const w = r.range(wide[0], wide[1]), top = G + r.range(lo, hi);
+      box(g, x, y0, w, top - y0, col);
+      if (r.chance(0.35)) box(g, x + r.range(0.1, 0.5) * w, top, w * r.range(0.2, 0.4), r.range(1.5, 4), col);   // a block on the roof
+      if (lit && r.chance(lit)) { const wx = x + r.range(1, w - 2.5), wy = top - r.range(3, 9); box(g, wx, wy, 1.4, 1.8, pal.amber); lights.push({ x: wx + 0.7, y: wy + 0.9, z, color: pal.amber, r: 3, a: 0.4 }); }
+      x += w;
+    }
+    if (o.mast && lit === 0) {
+      const [mx, base, H] = o.mast, half = y => 6 * (1 - (y - base) / H) + 0.6;
+      g.strokeStyle = col; g.lineWidth = 0.7; g.beginPath(); g.moveTo(mx - half(base), base); g.lineTo(mx - half(base + H), base + H); g.moveTo(mx + half(base), base); g.lineTo(mx + half(base + H), base + H); g.stroke();
+      g.lineWidth = 0.35; g.beginPath();
+      for (let y = base, n = 0; y < base + H - 4; n++) { const y2 = y + Math.max(5, half(y) * 1.6), a2 = half(y), b2 = half(y2); g.moveTo(n % 2 ? mx - a2 : mx + a2, y); g.lineTo(n % 2 ? mx + b2 : mx - b2, y2); g.moveTo(mx - b2, y2); g.lineTo(mx + b2, y2); y = y2; }
+      g.stroke();
+      box(g, mx - 0.3, base + H, 0.6, 7, col); box(g, mx - 0.5, base + H + 7, 1, 1, pal.red); lights.push({ x: mx, y: base + H + 7.5, z, color: pal.red, r: 5, a: 1, blink: 1400 });
+    }
+  };
+}
+const PAINTERS = { silFar: silhouettes(0.22, [10, 22], 4, 40, 0), silMid: silhouettes(0.45, [8, 16], -6, 22, 0), silNear: silhouettes(0.7, [6, 14], 2, 16, 0.3), cityFar: drawFar, cityMid: drawMid, cityNear: drawNear, shanty: drawShanty, mast: drawMast, yardNear: drawYardNear, yardMid: drawYardMid, yardFar: drawYardFar };
 
 // Sky fills the screen and does not move.
 export function buildSky(scene, pal, W, H) {
