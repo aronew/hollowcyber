@@ -31,13 +31,15 @@ one sheet (x -1 to 62, y -1 to 41), exactly 3:2.
 - Size asked for: 3:2, as large as the model gives
 
 ```text
-Image 1 is a flat-colour blockout of a whole level of a 2D side-scrolling game, seen exactly side-on, in the manner of a hand-drawn metroidvania. The large dark areas are solid ground the player cannot enter; the thin pale line along the top of each one is a floor the player walks on. Everything else is open air, and behind the open air is the place itself: a shanty town of shipping containers turned into homes, stacked on each other, with lit windows, awnings, strings of coloured bulbs, water tanks, a zigzag steel staircase in the tall gap on the left and, in the big opening on the right, a lattice relay mast with dishes against a warm dusk sky. Signs read RELAY TOWN, CONCOURSE and MAST.
+Image 1 is a flat-colour blockout of a whole level of a 2D side-scrolling action game, seen exactly side-on. The large dark areas are solid ground the player cannot enter; the pale line along the top of each one is a floor the player walks on. Everything else is open air, and behind it is the background: a shanty town of stacked shipping containers, a few lit windows, a water tank, a zigzag staircase, strings of bulbs and, in the big opening on the right, a relay mast against a dusk sky. Signs read RELAY TOWN, CONCOURSE and MAST.
 
-Repaint it as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the dark solid areas exact: every edge of them must stay precisely where it is, because the player walks on these edges. Do not add to the picture at any side and do not change its shape.
+Redraw it as finished game art in a SIMPLE, stylised look: chunky hand-made pixel art with big flat shapes, clean silhouettes and cel shading. Use only two or three tones for each surface: a base colour, one shadow, one highlight. No photographic detail, no fine texture, no noise, no grime, no rust streaks, no rain, no reflections, no small clutter. If in doubt, leave it out.
 
-Paint the solid areas as quiet, very dark mass: rough dark steel and concrete in near-black, with only faint texture, no windows, no lights, no signs and no bright detail anywhere on them. Along the top of every solid area keep a thin, clean, bright edge, as if lit from above, so every floor reads at a glance. Do not paint the floors as surfaces going back in depth: each floor is a flat edge.
+Keep EVERY shape exactly where it is, the same size and the same outline, above all the edges of the dark solid areas, because the player walks on them. Do not add to the picture at any side and do not change its shape.
 
-Paint everything behind the open air as the background: softer, a little hazy and lower in contrast than the solid areas' bright edges, so it sits clearly behind them. This is where all the colour and light of the picture lives.
+Solid areas: one flat, very dark colour with a slightly lighter band of simple blocky stonework or plating just under each floor, and a crisp bright line along the top of every floor. Nothing else on them.
 
-Look: high-end painterly matte painting for a 2D game. Dry, warm night: no rain, no wet reflections. The signature of this place is lantern light: amber, orange and gold from windows and bulbs, faded container paint in warm rust, ochre, dusty teal and plum, a deep amber-brown dusk sky behind the mast. Keep the sign lettering as it is in the layout. No people, no characters, no UI, no watermark, no black outlines.
+Background: clearly behind the solid areas: lower contrast, fewer tones, simple container shapes as flat blocks of colour, only a handful of glowing windows and bulbs. The sky in the right opening is a smooth gradient.
+
+Palette: limited, about sixteen colours. Warm lantern town at dusk: deep plum and brown shadows, rust, ochre and dusty teal containers, glowing amber and gold lights, an orange-to-plum sky. Keep the sign lettering as it is. No people, no characters, no UI, no watermark.
 ```

@@ -20,7 +20,7 @@ const { wx, wy } = still(eye);
 
 // What stands behind the room: container homes stacked to the roof, kept low behind the yard so the mast shows.
 export const ground = 1;   // the homes behind stand lower than the lane, so the sunk floors have them behind too
-export const backdrop = { near: 'shanty', mid: 'mast', z: { near: 4 }, rows: [8, 11], clear: [45, 67], mast: [80.5, -4, 92] };
+export const backdrop = { near: 'shanty', mid: 'mast', z: { near: 4 }, rows: [8, 11], simple: true, clear: [45, 67], mast: [80.5, -4, 92] };
 export const weather = 'dry';
 export const flat = true;
 
@@ -33,7 +33,6 @@ export const props = [
   { kind: 'waterTank', x: 15.6, y: LANE, w: 2.6, h: 4.3, z: 2.2 },
   { kind: 'lampPost', x: 25.6, y: LANE - 1, w: 1.9, h: 4.4, z: 1.2, light: { dx: 1.6, dy: 3.85, color: 'amber', r: 3.4, cone: [4, 4.0], floor: LANE - 1 } },
   { kind: 'lights', x: 13.6, y: 10.5, w: 9.4, h: 1.2, z: 0.6, light: { dx: 4.7, dy: 0.3, ...bulb } },
-  { kind: 'lights', x: 24.4, y: 10.4, w: 8.4, h: 1.3, z: 0.6, light: { dx: 4.2, dy: 0.3, ...bulb } },
   { kind: 'lights', x: 34.4, y: 10.5, w: 9.2, h: 1.2, z: 0.6, light: { dx: 4.6, dy: 0.3, ...bulb } },
   sign(19.4, 9.7, 6.6, 'RELAY TOWN'),
   // the cistern
@@ -41,13 +40,11 @@ export const props = [
   { kind: 'ladder', x: 30.3, y: PIT, w: 0.7, h: 3.2, z: 0.3 },
   // the stair gap
   { kind: 'stairs', x: 7.3, y: 12, w: 5.4, h: 18, z: 1.8 },
-  { kind: 'washing', x: 7.1, y: 23.3, w: 5.8, h: 1.5, z: 0.5 },
   { kind: 'lights', x: 7.1, y: 28.2, w: 5.8, h: 1.0, z: 0.5, light: { dx: 2.9, dy: 0.2, ...bulb } },
   // the high walkway to the concourse door
   sign(13.6, 32.3, 5.8, 'CONCOURSE'),
   { kind: 'lights', x: 0.4, y: 33.2, w: 12.4, h: 0.9, z: 0.7, light: { dx: 6.2, dy: 0.2, ...bulb } },
   // the yard, under the mast
   { kind: 'lights', x: 44.2, y: 23.4, w: 13.6, h: 1.8, z: 0.8, light: { dx: 6.8, dy: 0.4, ...bulb } },
-  { kind: 'lights', x: 44.2, y: 13.8, w: 7.6, h: 1.2, z: 0.8, light: { dx: 3.8, dy: 0.3, ...bulb } },
   sign(54.4, 4.3, 3.4, 'MAST'),
 ];

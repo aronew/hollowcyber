@@ -186,8 +186,12 @@ function drawShanty(L, [x0, y0, x1], pal, r, lights, z, G, o) {
     for (let n = 0; n < rows; n++) {
       const y = G + n * 3, col = r.pick(cols), dk = mix(col, pal.dark, 0.5), bx = x + (n ? r.range(-0.5, 0.5) : 0);
       box(g, bx, y, w, 2.95, col); box(g, bx, y, w, 0.16, dk); box(g, bx, y + 2.72, w, 0.2, dk); box(g, bx, y + 2.9, w, px * 1.5, mix(col, pal.haze, 0.5));
-      for (let rx = bx + 0.4; rx < bx + w - 0.2; rx += 0.48) box(g, rx, y + 0.2, px, 2.5, dk);
+      if (!o.simple) for (let rx = bx + 0.4; rx < bx + w - 0.2; rx += 0.48) box(g, rx, y + 0.2, px, 2.5, dk);
       const k = r();
+      if (o.simple) {                                                        // big flat boxes, and now and then one lit window
+        if (k < 0.3) { const wx = bx + r.range(1, w - 3.2); box(g, wx, y + 0.8, 2.0, 1.4, r.pick(lit)); lights.push({ x: wx + 1, y: y + 1.5, z, color: pal.amber, r: 2.6, a: 0.4 }); }
+        continue;
+      }
       if (k < 0.62) {                                                        // someone lives here
         const dx = r.chance(0.5) ? bx + 0.7 : bx + w - 1.7, on = r.chance(0.65), col2 = r.pick(lit);
         box(g, dx, y + 0.16, 1.0, 1.9, dk); box(g, dx + 0.15, y + 1.2, 0.7, 0.6, on ? col2 : pal.win);
@@ -200,11 +204,11 @@ function drawShanty(L, [x0, y0, x1], pal, r, lights, z, G, o) {
       } else if (k < 0.8) { box(g, bx + 0.5, y + 0.24, w - 1, 2.4, mix(col, pal.dark, 0.2)); for (const q of [0.25, 0.5, 0.75]) box(g, bx + w * q, y + 0.24, px * 1.5, 2.4, dk); }
     }
     // on the roof: a tank, a dish, an aerial, a sheet on poles
-    const t = r();
+    const t = o.simple ? 0.2 + r() : r();
     if (t < 0.3) { box(g, x + 1, top, 0.14, 1); box(g, x + 2.7, top, 0.14, 1); box(g, x + 0.8, top + 1, 2.3, 2.1, steel); poly(g, [[x + 0.8, top + 3.1], [x + 3.1, top + 3.1], [x + 1.95, top + 3.6]], steel); }
     else if (t < 0.5) { box(g, x + 2, top, px * 2, r.range(3, 6), steel); box(g, x + 1.4, top + 2.4, 1.3, px * 2, steel); lights.push({ x: x + 2, y: top + 4, z, color: pal.red, r: 1.4, a: 0.8, blink: r.range(800, 1400) }); }
     else if (t < 0.7) { box(g, x + 0.3, top, 0.1, 2.2, steel); box(g, x + w - 0.5, top, 0.1, 1.7, steel); poly(g, [[x + 0.1, top + 2.3], [x + w - 0.2, top + 1.8], [x + w - 0.2, top + 1.6], [x + 0.1, top + 2.1]], mix('#c9a24a', pal.near, GUIDE ? 0.3 : 0.75)); }
-    if (last && r.chance(0.7)) {                                             // a string of bulbs across to the last stack
+    if (last && r.chance(o.simple ? 0.25 : 0.7)) {                                             // a string of bulbs across to the last stack
       const ax = last.x, ay = Math.min(last.top, top) - r.range(0.3, 2.5), bx2 = x + 0.5, sag = r.range(0.6, 1.4);
       for (let i = 0; i <= 14; i++) { const u = i / 14, qx = ax + (bx2 - ax) * u, qy = ay - sag * 4 * u * (1 - u); box(g, qx, qy, (bx2 - ax) / 14 + px, px * 1.5, pal.dark); if (i % 2) box(g, qx, qy - 0.22, 0.16, 0.2, r.pick(lit)); }
       lights.push({ x: (ax + bx2) / 2, y: ay - sag, z, color: pal.amber, r: 3.2, a: 0.35 });
