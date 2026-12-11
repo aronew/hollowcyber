@@ -70,6 +70,7 @@ const GROUPS = [
   ['keys', 'First', 'Key poses', 'One sheet that locks her look. Make it first and attach it to every card after it.'],
   ['ground', 'On the ground', 'Idle and run', 'She is at full speed the instant the stick moves and stops dead when it is let go. The start, stop and turn frames dress those changes without slowing them.'],
   ['air', 'In the air', 'Jump, dash, wall and second jump', 'Every one of these answers on the tick the button goes down, so none of them starts with a wind-up on the ground.'],
+  ['fight', 'Fighting', 'Fists and feet', 'Three presses are jab, cross and a spinning back kick. Down with attack is a rising kick on the ground and a dive kick in the air; attack alone in the air is a flying side kick; down with dash is the slide. Every hit lands within a tenth of a second of the press, and the game adds the arcs, sparks and freeze.'],
 ];
 const total = sheets.reduce((n, s) => n + s.cols * s.rows, 0);
 const card = s => {
@@ -175,7 +176,7 @@ ${FIXES.map(([t, f], i) => `<div class="fix"><strong>${esc(t)}</strong><span id=
 
 <h2 id="after">What happens next</h2>
 <p>Each sheet you send goes through <code>tools/hero/prep.py</code>: it squares the canvas to the grid, removes a green background if there is one, puts her soles on the ground line in grounded frames, shrinks each cell 8 times and snaps the colours to her palette. The game plays a finished animation in place of the stand-in figure as soon as its sheet is there, so sheets can arrive in any order.</p>
-<p>Not in this book yet: attacks, getting hurt, resting at a bench and the later abilities. They get their own cards when those parts of the game are built.</p>
+<p>Not in this book yet: getting hurt, resting at a bench, weapons and the later abilities. They get their own cards when those parts of the game are built.</p>
 </main>
 <script>
   function copy(btn, label) {

@@ -3,6 +3,7 @@ import { TILE, W, H, VIEW_TW, VIEW_TH, BIOME, ROOM, MOVE, CAM, GUIDE, PIXEL, APR
 import { Room } from '../room.js';
 import { Hero } from '../hero.js';
 import { HeroView, preloadHero } from '../heroView.js';
+import { Dummy } from '../dummy.js';
 import { makeInput } from '../input.js';
 import { palette, num, biomeIds, biomeInfo } from '../look/palette.js';
 import { layer, addTexture, lightTextures, PROPS, propColours, box, poly, disc, registry } from '../look/draw.js';
@@ -179,6 +180,15 @@ export class RoomScene extends Phaser.Scene {
     for (const pose of ['a', 'b', 'j']) heroTexture(this, pal, 'hero_' + pose, pose);
     this.heroView = new HeroView(this, this.hero, { a: 'hero_a', b: 'hero_b', j: 'hero_j' });
     this.groups.actor.push(...this.heroView.objects);
+    // a training post on the first flat ground to the right of where she starts
+    this.dummies = []; this.hitstop = 0;
+    for (let dx = 5; dx < 14 && !this.dummies.length; dx++) {
+      const x = Math.floor(look.spawn[0]) + dx;
+      for (let y = Math.ceil(look.spawn[1]) + 1; y >= Math.floor(look.spawn[1]) - 3; y--) {
+        if (room.solid(x, y - 1) && !room.solid(x, y) && !room.solid(x, y + 1) && room.solid(x - 1, y - 1) && room.solid(x + 1, y - 1)) { this.dummies.push(new Dummy(this, x + 0.5, y)); break; }
+      }
+    }
+    for (const d of this.dummies) this.groups.actor.push(...d.objects);
 
     // weather. A room under a roof with the weather `beyond` keeps only the far sheet: rain seen through its openings.
     const beyond = look.weather === 'beyond';
@@ -383,7 +393,19 @@ export class RoomScene extends Phaser.Scene {
     if (inp.respawn) { inp.respawn = false; this.respawn(); }
     this.acc += dt;
     while (this.acc >= MOVE.DT) {
-      h.step(inp.sample()); this.heroView.step(); this.acc -= MOVE.DT;
+      this.acc -= MOVE.DT;
+      if (this.hitstop > 0) { this.hitstop--; continue; }          // a landed hit holds everything still for a moment
+      h.step(inp.sample());
+      const box = h.hitbox();
+      for (const d of this.dummies) {
+        d.step();
+        if (d.take(box)) {
+          const m = box.m, ang = m.name === 'riser' ? -Math.PI / 2 + box.dir * 0.3 : m.name === 'dive' ? Math.PI / 2 - box.dir * 0.5 : box.dir > 0 ? -0.25 : Math.PI + 0.25;
+          const hx = Phaser.Math.Clamp(h.x + box.dir * 0.6, d.x - d.hw, d.x + d.hw) * TILE, hy = (this.room.h - Phaser.Math.Clamp((box.y0 + box.y1) / 2, d.y + 0.3, d.y + d.h)) * TILE;
+          this.heroView.fx.hit(hx, hy, ang, m.power); h.landedHit(m); this.hitstop = m.hitstop;
+        }
+      }
+      this.heroView.step();
       if (h.exit) { this.respawn(); break; }
     }
     const a = this.acc / MOVE.DT, x = h.px + (h.x - h.px) * a, y = h.py + (h.y - h.py) * a;
@@ -398,6 +420,7 @@ export class RoomScene extends Phaser.Scene {
     this.applyCamera(dt);
 
     this.heroView.draw(x, y, a, time);
+    for (const d of this.dummies) d.draw();
   }
 
   // On-screen switches (also keys 1-8) so each part of the look can be judged on its own.

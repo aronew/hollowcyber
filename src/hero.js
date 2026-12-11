@@ -3,6 +3,7 @@
 // to hold: presses are remembered for a moment, ledges and walls are forgiven for a moment, clipped corners are
 // rounded off. `events` lists what happened this step, for the animation, the dust and the camera.
 import { MOVE as M, ABIL } from './config.js';
+import { MOVES, SLIDE, ATTACK_BUFFER, CHAIN_KEEP } from './moves.js';
 
 export class Hero {
   constructor(room, x, y) {
@@ -21,6 +22,8 @@ export class Hero {
     this.wall = 0; this.wallStick = 0; this.wallCoyote = 0; this.wallSide = 0;   // wall: -1 left, 1 right, 0 none
     this.kick = 0; this.kickDir = 0;
     this.doubled = false; this.doubling = false; this.ds = 0;
+    this.atk = null; this.atkBuffer = 0; this.chain = null; this.chainT = 0; this.swings = 0;   // atk: { m, t, id, hit }
+    this.sliding = 0; this.ht = M.HT;
     this.landed = 0;                             // steps since landing (drives the squash)
     this.falling = 0;                            // steps spent falling, for the hard landing
     this.events = [];
@@ -32,26 +35,76 @@ export class Hero {
     return this.room.boxHit(x - 0.02, this.y + 0.35, x + 0.02, this.y + 1.0);
   }
 
-  free(x, y) { return !this.room.boxHit(x - M.HW, y, x + M.HW, y + M.HT); }
+  free(x, y, ht = this.ht) { return !this.room.boxHit(x - M.HW, y, x + M.HW, y + ht); }
+
+  // The area her attack covers this step, in tiles, or null. `id` is new for every swing, so a target is hit once.
+  hitbox() {
+    const a = this.atk, m = this.sliding > 0 ? SLIDE : a && a.t > a.m.startup && a.t <= a.m.startup + a.m.active ? a.m : null;
+    if (!m) return null;
+    const b = m.box, cx = this.x + this.facing * b.cx, cy = this.y + b.cy;
+    return { x0: cx - b.hw, x1: cx + b.hw, y0: cy - b.hh, y1: cy + b.hh, m, id: this.sliding > 0 ? this.slideId : a.id, dir: this.facing };
+  }
+
+  // The scene calls this when the box above met something.
+  landedHit(m) {
+    if (this.atk) this.atk.hit = true;
+    if (m.bounce) { this.vy = m.bounce; this.atk = null; this.airDashed = false; this.doubled = false; this.falling = 0; this.events.push('pogo'); }
+  }
+
+  startAttack(name) {
+    const m = MOVES[name];
+    this.atk = { m, t: 0, id: ++this.swings, hit: false }; this.atkBuffer = 0;
+    this.chain = m.next || null; this.jumping = false; this.doubling = false;
+    this.events.push('swing:' + name);
+  }
 
   step(inp) {
     const r = this.room, ev = this.events;
     this.px = this.x; this.py = this.y;
     if (inp.jumpPressed) this.buffer = M.BUFFER + 1;
     if (inp.dashPressed) this.dashBuffer = M.DASH_BUFFER + 1;
+    if (inp.attackPressed) this.atkBuffer = ATTACK_BUFFER + 1;
+    if (this.chainT > 0 && --this.chainT === 0) this.chain = null;
+
+    // attacks. A move can be left for a jump or a dash once it has hit or its active part is over.
+    const a0 = this.atk, open = !a0 || a0.hit || a0.t > a0.m.startup + a0.m.active;
+    if (a0 && !open) { inp = { ...inp, dir: a0.m.air ? inp.dir : 0, jumpPressed: false, dashPressed: false }; this.buffer = Math.min(this.buffer, 1); this.dashBuffer = Math.min(this.dashBuffer, 1); }
+    else if (a0 && (this.buffer > 0 || this.dashBuffer > 0) && !(a0.m.name === 'dive')) { this.atk = null; this.chainT = CHAIN_KEEP; }
+    if (this.atkBuffer > 0 && this.dashing === 0 && this.sliding === 0 && !this.wall) {
+      const a = this.atk, next = a && a.t > a.m.startup + a.m.active + 1 ? this.chain : null;
+      if (!a || next) {
+        if (inp.dir) this.facing = inp.dir;
+        this.startAttack(!this.onGround ? (inp.down ? 'dive' : 'airKick') : inp.down ? 'riser' : next || (this.chainT > 0 && this.chain) || 'jab1');
+      }
+    }
+    if (this.atkBuffer > 0) this.atkBuffer--;
+
+    // slide: down + dash on the ground. Lower while it lasts; it runs on until there is room to stand.
+    if (ABIL >= 1 && inp.down && this.dashBuffer > 0 && this.onGround && this.sliding === 0 && this.dashing === 0 && this.dashCd <= 0 && (!this.atk || open)) {
+      this.sliding = SLIDE.steps; this.slideId = ++this.swings; this.facing = inp.dir || this.facing; this.dashBuffer = 0; this.dashCd = M.DASH_CD;
+      this.atk = null; this.ht = SLIDE.ht; ev.push('slide');
+    }
     if (this.dashCd > 0) this.dashCd -= M.DT;
 
     // dash: off the ground, once in the air, away from a wall she is holding
-    if (ABIL >= 1 && this.dashBuffer > 0 && this.dashing === 0 && this.dashCd <= 0 && (this.onGround || !this.airDashed)) {
+    if (ABIL >= 1 && this.dashBuffer > 0 && this.dashing === 0 && this.sliding === 0 && this.dashCd <= 0 && (this.onGround || !this.airDashed)) {
       this.dashing = M.DASH_STEPS; this.dashDir = this.wall ? -this.wall : inp.dir || this.facing; this.facing = this.dashDir;
       if (!this.onGround) this.airDashed = true;
-      this.jumping = false; this.doubling = false; this.kick = 0; this.wall = 0; this.dashCd = M.DASH_CD; this.dashBuffer = 0;
+      this.jumping = false; this.doubling = false; this.kick = 0; this.wall = 0; this.dashCd = M.DASH_CD; this.dashBuffer = 0; this.atk = null;
       ev.push('dash');
     }
 
     if (this.dashing > 0) {
       this.vx = this.dashDir * M.DASH; this.vy = 0; this.dashing--;
       if (this.dashing === 0) ev.push(this.onGround ? 'dashEnd' : 'dashEndAir');
+    } else if (this.sliding > 0) {
+      const k = this.sliding / SLIDE.steps;
+      this.vx = this.facing * (SLIDE.v1 + (SLIDE.v0 - SLIDE.v1) * k); this.vy += M.G * M.DT;
+      const room = this.free(this.x, this.y, M.HT);
+      if (this.sliding > 1 || room) this.sliding--;
+      if (this.buffer > 0 && room && this.onGround) { this.sliding = 0; }                 // jump out of it
+      if (!this.onGround && room) this.sliding = 0;
+      if (this.sliding === 0) { this.ht = M.HT; ev.push('slideEnd'); }
     } else {
       // sideways: a wall kick carries her away from the wall for a moment, then the stick is hers again
       if (this.kick > 0) {
@@ -59,8 +112,23 @@ export class Hero {
         if (!locked && inp.dir !== this.kickDir) { this.kick = 0; this.vx = inp.dir * M.RUN; }
         else { this.vx = this.kickDir * (M.RUN + (M.KICK - M.RUN) * k); this.kick--; }
       } else this.vx = inp.dir * M.RUN;
-      if (inp.dir && this.kick === 0) this.facing = inp.dir;
+      if (inp.dir && this.kick === 0 && !this.atk) this.facing = inp.dir;
 
+      // an attack on the ground roots her but for its own step forward; the dive drives her down
+      const a = this.atk;
+      if (a) {
+        const m = a.m, swingT = m.startup + m.active;
+        a.t++;
+        if (m.name === 'dive') {
+          if (a.t <= m.startup) { this.vx = 0; this.vy = -M.G * M.DT; }
+          else if (this.onGround) { if (a.t < 1000) { a.t = 1000; ev.push('diveLand'); } this.vx = 0; if (a.t >= 1000 + m.recovery) this.atk = null; }
+          else { this.vx = this.facing * m.vx; this.vy = m.vy - M.G * M.DT; }
+        } else {
+          if (!m.air) this.vx = a.t <= swingT ? this.facing * (m.lunge || 0) / (swingT * M.DT) : 0;
+          if (m.rise && a.t === m.startup + 1) { this.vy = m.rise; this.onGround = false; this.coyote = 0; }
+          if (a.t >= swingT + m.recovery) { this.atk = null; this.chainT = CHAIN_KEEP; }
+        }
+      }
       // jump: from the ground (or just off it), off a wall (or just off it), or the second jump in the air
       if (this.buffer > 0) {
         if (this.onGround || this.coyote > 0) {
@@ -94,7 +162,7 @@ export class Hero {
       if (this.vy < -M.FALL) this.vy = -M.FALL;
 
       // wall: push into it while falling to catch it; she lets go after holding away for a few steps
-      if (ABIL >= 2 && !this.onGround && this.kick === 0) {
+      if (ABIL >= 2 && !this.onGround && this.kick === 0 && !this.atk) {
         if (this.wall) {
           if (!this.touching(this.wall)) this.wall = 0;
           else if (inp.dir === -this.wall) { if (++this.wallStick > M.WALL_STICK) { this.wall = 0; this.wallCoyote = M.WALL_COYOTE; } }
@@ -144,8 +212,8 @@ export class Hero {
       if (!slid) {
         if (this.vy < 0) {
           ny = Math.floor(ny) + 1; this.onGround = true;
-          if (!wasOnGround) { this.landed = 0; ev.push(this.falling >= M.HARD_FALL ? 'hardLand' : 'land'); }
-        } else { ny = Math.ceil(ny + M.HT) - 1 - M.HT; this.jumping = false; this.doubling = false; }
+          if (!wasOnGround) { this.landed = 0; if (!(this.atk && this.atk.m.name === 'dive')) ev.push(this.falling >= M.HARD_FALL ? 'hardLand' : 'land'); if (this.atk && this.atk.m.name === 'airKick') this.atk = null; }
+        } else { ny = Math.ceil(ny + this.ht) - 1 - this.ht; this.jumping = false; this.doubling = false; }
         if (!this.free(this.x, ny)) ny = this.y;
         this.vy = 0;
       }

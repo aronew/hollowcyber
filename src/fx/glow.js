@@ -73,7 +73,8 @@ export class Glow {
   // A crescent that sweeps from angle a0 to a1 around (x, y).
   arc(x, y, r, a0, a1, o = {}) {
     const a = { x, y, r: r * u, a0, a1, w: (o.w || 22) * u, sy: o.sy || 1, rot: o.rot || 0, col: o.col || 'neon', life: 0, max: o.life || 12,
-      core: o.core === undefined ? 0.45 : o.core, grow: (o.grow || 0) * u };
+      core: o.core === undefined ? 0.45 : o.core, grow: (o.grow || 0) * u, follow: o.follow || null, ox: 0, oy: 0 };
+    if (a.follow) { const f = a.follow(); a.ox = x - f.x; a.oy = y - f.y; }
     this.arcs.push(a); return a;
   }
   ring(x, y, r0, r1, o = {}) {
@@ -156,12 +157,77 @@ export class Glow {
     this.sparkBurst(x + dir * 8 * u, y - 2 * u, dir > 0 ? -0.5 : Math.PI + 0.5, 0.5, 4, 2, 6, { grav: 0.2 });
   }
 
+  // ---- fighting. p: { x, y } her feet in pixels, f her facing, follow: a function giving that point as it moves. --------
+  swing(name, p, f, follow) {
+    const cy = p.y - 50 * u, X = d => p.x + f * d * u, A = a => (f > 0 ? a : Math.PI - a);
+    switch (name) {
+      case 'jab1': this.arc(X(20), cy - 4 * u, 68, A(-1.1), A(0.8), { w: 19, col: 'neon', life: 9, follow, sy: 0.55, rot: f * -0.15 }); break;
+      case 'jab2': this.arc(X(22), cy + 4 * u, 70, A(1.05), A(-0.85), { w: 19, col: 'pink', life: 9, follow, sy: 0.55, rot: f * 0.2 }); break;
+      case 'kick3':
+        this.arc(X(10), cy, 112, A(-1.45), A(1.25), { w: 40, col: 'neon', life: 14, follow, sy: 0.62, rot: f * -0.12 });
+        this.arc(X(10), cy, 92, A(-1.2), A(1.1), { w: 22, col: 'purple', life: 18, follow, sy: 0.62, rot: f * -0.12, core: 0, grow: 20 });
+        this.sparkBurst(X(80), cy, A(0), 0.9, 12, 6, 18, {});
+        this.lineBurst(p.x, cy, 5, { ang: A(Math.PI), spread: 0.18, d0: 20 });
+        this.light(X(70), cy, 200, 'neon', 14, 0.35);
+        for (let i = 0; i < 5; i++) this.puff(p.x - f * rand(0, 30) * u, p.y - 3 * u, -f * rand(1, 5), rand(-1, 0), rand(10, 18));
+        break;
+      case 'riser':
+        this.arc(X(6), p.y - 44 * u, 104, A(1.15), A(-1.75), { w: 40, col: 'neon', life: 17, follow, grow: 26 });
+        this.arc(X(6), p.y - 44 * u, 88, A(1.0), A(-1.6), { w: 20, col: 'purple', life: 20, follow, grow: 34, core: 0 });
+        for (let i = 0; i < 12; i++) { const a = A(lerp(0.9, -1.6, Math.random())); this.ember(X(6) + Math.cos(a) * 100 * u, p.y - 44 * u + Math.sin(a) * 100 * u, Math.cos(a) * rand(0, 3), -rand(1, 5), { life: rand(18, 40) }); }
+        this.light(X(40), p.y - 80 * u, 170, 'neon', 14, 0.35);
+        for (let i = 0; i < 4; i++) this.puff(p.x + rand(-16, 16) * u, p.y - 3 * u, rand(-2.5, 2.5), rand(-1, 0), rand(9, 15));
+        break;
+      case 'airKick':
+        this.arc(X(10), cy + 10 * u, 84, A(-0.9), A(1.0), { w: 26, col: 'neon', life: 12, follow, sy: 0.7 });
+        this.sparkBurst(X(60), cy + 10 * u, A(0), 0.6, 5, 4, 10, {});
+        break;
+      case 'dive':
+        this.ring(p.x, cy, 14, 70, { w: 5, col: 'white', life: 9 });
+        this.glint(p.x, cy, 40);
+        break;
+    }
+  }
+  diveShed(x, y, f) {
+    this.line(x - f * 10 * u, y - 60 * u, f > 0 ? Math.PI * 1.36 : Math.PI * 1.64, 10, 60, 80, { w: 4, col: pick(['white', 'rose', 'neon']), life: 8 });
+    if (Math.random() < 0.7) this.ember(x + rand(-12, 12) * u, y - rand(20, 70) * u, -f * rand(0, 2), -rand(1, 3), { life: rand(12, 24), r: rand(2, 5) });
+  }
+  diveLand(x, y) {
+    this.ring(x, y, 12, 150, { sy: 0.22, w: 9, col: 'white', life: 15 });
+    this.ring(x, y, 6, 100, { sy: 0.22, w: 6, col: 'neon', life: 18 });
+    this.sparkBurst(x, y, -Math.PI / 2, 1.4, 18, 5, 15, {});
+    for (const s of [-1, 1]) this.lineBurst(x, y - 4 * u, 4, { ang: s > 0 ? 0 : Math.PI, spread: 0.1, d0: 14, scale: 0.7 });
+    this.landDust(x, y, 30); this.light(x, y, 170, 'neon', 14, 0.45); this.shake(0.5, Math.PI / 2);
+  }
+  slide(x, y, f) {
+    this.puff(x - f * rand(4, 18) * u, y - 3 * u, -f * rand(1, 3), rand(-0.9, 0), rand(6, 12));
+    if (Math.random() < 0.8) this.spark(x + f * 10 * u, y - 2 * u, f > 0 ? Math.PI + 0.35 : -0.35, rand(3, 8), { col: pick(['white', 'rose', 'neon', 'yellow']), grav: 0.2, life: rand(7, 13) });
+  }
+  // A hit landing at (x, y). `ang` is the way the blow travels, `power` 0..2.
+  hit(x, y, ang, power) {
+    const back = ang + Math.PI;
+    if (power === 0) {
+      this.glint(x, y, 66); this.arc(x, y, 38, ang - 1.4 + rand(-0.5, 0.5), ang + 1.4 + rand(-0.5, 0.5), { w: 12, col: 'pink', life: 7 });
+      this.sparkBurst(x, y, ang, 0.8, 11, 6, 16, { cols: ['white', 'rose', 'neon'] });
+      this.ring(x, y, 6, 52, { w: 6, life: 9, col: 'rose' }); this.light(x, y, 100, 'neon', 8, 0.4); this.shake(0.14, ang);
+    } else if (power === 1) {
+      this.glint(x, y, 70); this.arc(x, y, 50, ang - 1.5, ang + 1.5, { w: 16, col: 'neon', life: 9 });
+      this.sparkBurst(x, y, ang, 0.8, 14, 6, 17, { cols: ['white', 'rose', 'neon', 'purple'] }); this.emberBurst(x, y, 6, 4);
+      this.ring(x, y, 8, 66, { w: 7, life: 11, col: 'rose' }); this.light(x, y, 120, 'neon', 10, 0.4); this.shake(0.24, ang);
+    } else {
+      this.glint(x, y, 110); this.arc(x, y, 70, ang - 1.7, ang + 1.7, { w: 26, col: 'neon', life: 11 });
+      this.sparkBurst(x, y, ang, 0.6, 22, 8, 24, { cols: ['white', 'rose', 'yellow', 'neon', 'purple'] }); this.sparkBurst(x, y, back, 1.2, 8, 3, 9, {});
+      this.emberBurst(x, y, 16, 6); this.ring(x, y, 10, 100, { w: 10, life: 13, col: 'rose' }); this.ring(x, y, 6, 60, { w: 5, life: 9, col: 'white' });
+      this.lineBurst(x, y, 9, { ang, spread: 0.3, d0: 30 }); this.light(x, y, 190, 'neon', 14, 0.45); this.shake(0.42, ang);
+    }
+  }
+
   // ---- every frame -----------------------------------------------------------------------------------------------
   update(dt) {
     const age = (list, fn) => { let j = 0; for (let i = 0; i < list.length; i++) { const o = list[i]; o.life += dt; if (o.life < o.max) { if (fn) fn(o); list[j++] = o; } } list.length = j; };
     age(this.sparks, s => { const d = Math.pow(s.drag, dt); s.vx *= d; s.vy = s.vy * d + s.grav * dt; s.x += s.vx * dt; s.y += s.vy * dt; });
     age(this.embers, e => { const d = Math.pow(0.93, dt); e.vx *= d; e.vy = e.vy * d - e.rise * dt; e.x += (e.vx + Math.sin(e.seed + e.life * 0.15) * 0.4 * u) * dt; e.y += e.vy * dt; });
-    age(this.arcs); age(this.rings); age(this.lines); age(this.lights); age(this.bolts); age(this.glints); age(this.beams);
+    age(this.arcs, a => { if (a.follow) { const f = a.follow(); a.x = f.x + a.ox; a.y = f.y + a.oy; } }); age(this.rings); age(this.lines); age(this.lights); age(this.bolts); age(this.glints); age(this.beams);
     age(this.dust, p => { p.vx *= Math.pow(0.9, dt); p.vy *= Math.pow(0.9, dt); p.x += p.vx * dt; p.y += (p.vy - 0.12 * u) * dt; });
     for (const t of this.trails) { let j = 0; for (let i = 0; i < t.pts.length; i++) { const p = t.pts[i]; p.age += dt; if (p.age < t.maxAge) t.pts[j++] = p; } t.pts.length = j; }
     this.trauma = Math.max(0, this.trauma - 0.035 * dt);

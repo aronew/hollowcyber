@@ -91,7 +91,8 @@ npm run dev
 
 Then open the address Vite prints. Move with the arrow keys or A/D, jump with Z or Space, dash with X or Shift, R to
 respawn. Push into a wall while falling to slide down it and jump to kick off; jump again in the air for the second
-jump (`design/hero.md`). Keys 1 to 9 (and the chips at the top right) switch single parts of the look on and off, B steps the accent
+jump. Attack with C or J: three presses are jab, cross and a spin kick; hold down (S) with attack for a rising kick
+on the ground or a dive kick in the air, and with dash for a slide (`design/hero.md`). Keys 1 to 9 (and the chips at the top right) switch single parts of the look on and off, B steps the accent
 colour and weather through the biomes, P swaps between the pixel look and the smooth painted look, L between the
 whole paintings and the layers, N steps to the next room that has a look file.
 

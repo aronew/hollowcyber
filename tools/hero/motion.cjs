@@ -74,9 +74,9 @@ const SHEETS = [
   {
     id: 'H3', group: 'ground', file: 'hero_run', title: 'Run (loop)', size: EIGHT, attach: ['Your approved H1', 'A'],
     about: 'A sprint: leaning well forward, long reaching strides. Two strides a loop, 8 drawings, 24 ticks. She covers 4 tiles a loop.',
-    // lean: degrees prep.py tips the painted frames forward. The first run sheet was painted too upright; set this
-    // to 0 once a sheet painted from this card (which asks for the lean itself) replaces it.
-    anims: [anim('run', true, [3, 3, 3, 3, 3, 3, 3, 3])], grounded: 'all', lean: 14,
+    // lean: degrees prep.py tips the painted frames forward, for a sheet painted too upright. The sheet in use was
+    // painted from this card and needs none.
+    anims: [anim('run', true, [3, 3, 3, 3, 3, 3, 3, 3])], grounded: 'all', lean: 0,
     ...frames('TASK: her run, a seamless loop of two strides, strict side view facing right. A flat-out sprint. THE LEAN: her whole torso tips forward about 35 degrees from upright and stays there in every frame, the hood leading, her head ahead of her hips, her hips ahead of her back foot. THE STRIDE: long and low; at each contact her two boots are about 300 px apart (nearly her own height), the front leg reaching far out ahead and the back leg stretched far out behind, almost a split. Between contacts the back heel kicks up high behind her. The arms pump hard opposite the legs with loose fists, the back elbow high. Her head stays almost level: the bounce is in the hips. She runs on the spot in the middle of the cell.', [
       'Contact: the near leg reaching far ahead, almost straight, heel touching the ground line; the far leg stretched far behind with only the toe down; the boots about 300 px apart; the near arm driven back, the far arm forward.',
       'Down: the weight landing on the near leg, the knee bent deep, the body at its lowest and still leaning; the far heel kicking up high behind her.',
@@ -167,6 +167,66 @@ const SHEETS = [
       'Flip: three quarters round, the boots coming down ahead of her, the back to the ground.',
       'Flip: nearly upright again, opening out, the arms spreading.',
       'Upright and long, one knee up, the arms forward: it leads into the jump\'s rising frames.',
+    ]),
+  },
+  {
+    id: 'H9', group: 'fight', file: 'hero_punch', title: 'The two punches', size: EIGHT, attach: ['Your approved H1', 'A'],
+    about: 'The first two hits of her string. Frames 1–4: a lead jab. 5–8: a rear cross. Each is 11 ticks: it lands on tick 3.',
+    anims: [anim('jab1', false, [2, 3, 3, 3]), anim('jab2', false, [2, 3, 3, 3])], grounded: 'all',
+    ...frames('TASK: two fast punches, strict side view facing right. She fights like a street boxer who is also a sprinter: the whole body goes into every hit, the hips and shoulders turning, the back heel lifting. Both boots stay on the ground line. No trails, arcs, flashes or impact marks: the game adds them.', [
+      'Jab, loading: a low fighting stance, knees bent, the lead (near) fist drawn back to her ribs, the far hand guarding her chin, the weight sinking onto the back leg.',
+      'Jab, contact: the lead fist shot straight out at shoulder height, the arm at full stretch, the shoulder rolled forward behind it, the front foot stepping in, the back leg driving, the hood thrown forward. The clearest silhouette of the four.',
+      'Jab, overshoot: the fist still out but the elbow starting to bend, the body past balance over the front knee, the jacket hem swinging forward.',
+      'Jab, back: the fist snapping halfway back, the far shoulder already turning in for the next hit.',
+      'Cross, loading: the hips and shoulders wound back, the rear (far) fist cocked by her jaw, the lead hand pulled in as a guard, the back heel up.',
+      'Cross, contact: the rear fist driven straight through at chin height, the hips and shoulders turned fully so her chest faces the viewer, the back leg straight, the back heel high, the lead fist tucked at her cheek.',
+      'Cross, overshoot: the punching shoulder past her front knee, the fist dropping a little, the hood and hem swinging round after the turn.',
+      'Cross, back: recoiling into the stance, both hands coming up: it leads into the spin kick or the idle.',
+    ]),
+  },
+  {
+    id: 'H10', group: 'fight', file: 'hero_spinkick', title: 'The spin kick', size: EIGHT, attach: ['Your approved H1', 'A'],
+    about: 'The string\'s finisher: a full spinning back kick. 8 drawings, 17 ticks; it lands on tick 5 and sends things flying.',
+    anims: [anim('kick3', false, [2, 2, 3, 2, 2, 2, 2, 2])], grounded: 'all',
+    ...frames('TASK: a spinning back kick, strict side view, starting and ending facing right. She turns her back to the target, whips round on the front foot and drives the heel of the other boot straight out at chest height. The big boot with its pink sole is the star: keep it large and clear. The standing boot stays on the ground line in every frame. No trails or impact marks: the game adds them.', [
+      'Wind: from the stance, the front foot pivoting, the shoulders turning away to the left, the arms wrapping in tight, the head already looking back over the shoulder at the target.',
+      'Turned: her back to the viewer, coiled low on the standing leg, the kicking knee lifted and folded tight against her body.',
+      'Contact (held longest): the kicking leg shot out straight to the right at chest height, heel first, the pink sole facing the target; the body leaning far back to the left in one line with the leg; the arms flung out for balance. The clearest silhouette on the sheet.',
+      'Overshoot: the leg carrying past and a little upward, the hips following through, the hood and hem whipping round.',
+      'The leg folding back at the knee, the body starting to come upright.',
+      'The kicking foot coming down in front of her, the spin finishing, the arms closing.',
+      'Landing in the stance, facing right, low, the knees absorbing it.',
+      'Settling: rising toward standing: it leads into the idle.',
+    ]),
+  },
+  {
+    id: 'H11', group: 'fight', file: 'hero_riser', title: 'The rising kick and the air kick', size: EIGHT, attach: ['Your approved H1', 'A'],
+    about: 'Frames 1–5: the rising kick, which takes her off the ground with it (18 ticks). 6–8: a flying side kick in the air (13 ticks).',
+    anims: [anim('riser', false, [3, 3, 3, 4, 5]), anim('airKick', false, [2, 6, 5])], grounded: [1],
+    ...frames('TASK: two kicks, strict side view facing right. In frame 1 her boots are on the ground line; in frames 2–8 she is in the air with her hips at about y = 290. No trails or impact marks: the game adds them.', [
+      'Rising kick, crouch: a deep, fast crouch, both hands near the ground, the head up, looking at a target above and ahead.',
+      'Rising kick, launch: springing up off both legs, the near knee driving up hard in front of her, the arms pulling down.',
+      'Rising kick, contact: in the air, the near leg snapped straight up in a vertical split kick, the boot above her head with the pink sole up, the other leg pointing straight down, the body leaning back.',
+      'Rising kick, over the top: the kicking leg carrying on over and back, the body following into a lazy backward lean, the arms opening.',
+      'Rising kick, out: the legs coming together under her, upright in the air: it leads into the top of the jump.',
+      'Air kick, chamber: in the air, the near knee pulled to her chest, the body turned side-on, the arms tight.',
+      'Air kick, contact (held longest): a flying side kick: the near leg straight out to the right, heel first, the pink sole facing the target, the other leg tucked under her, the body leaning back along the line of the kick, the arms flung back.',
+      'Air kick, back: the leg folding in, the body coming upright: it leads into the fall.',
+    ]),
+  },
+  {
+    id: 'H12', group: 'fight', file: 'hero_dive_slide', title: 'The dive kick and the slide', size: EIGHT, attach: ['Your approved H1', 'A'],
+    about: 'Frames 1–3: the dive kick; she hangs for 4 ticks, then frames 2–3 loop as she drives down. 4–5: its landing. 6–8: the slide; frames 7–8 loop while it lasts.',
+    anims: [anim('dive', true, [4, 3, 3], { loopFrom: 1 }), anim('diveLand', false, [3, 3]), anim('slide', true, [3, 4, 4], { loopFrom: 1 })], grounded: [4, 5, 6, 7, 8],
+    ...frames('TASK: her dive kick and her slide, strict side view facing right. In frames 1–3 she is in the air with her hips at about y = 290; in frames 4–8 she is on the ground line. No trails, dust or impact marks: the game adds them.', [
+      'Dive, hang: in the air, tucked tight, the kicking leg cocked, looking down and forward at where she will land.',
+      'Dive: the near leg locked straight, pointing down and forward at 45 degrees with the heel leading and the pink sole showing, the other leg folded, the body in one straight line behind the kick, the arms swept back.',
+      'Dive: the same line, the jacket hem and hood pulled back harder, the arms a little higher: it leads back into frame 2.',
+      'Dive landing: a deep one-knee crouch, the kicking boot planted flat, one fist on the ground, the head down.',
+      'Dive landing: pushing up out of the crouch, the head lifting: it leads into the idle or the run.',
+      'Slide, dropping in: from a run, the hips dropping and the legs shooting forward, one hand reaching back toward the ground.',
+      'Slide: low along the ground, the near leg straight out ahead with the boot leading, the other knee bent up, leaning back on one hand that trails on the ground behind her, the hood level, looking ahead. Her whole body is under 170 px tall here.',
+      'Slide: the same pose, the trailing hand lifted a little, the jacket hem fluttering back: it leads back into frame 7.',
     ]),
   },
 ];

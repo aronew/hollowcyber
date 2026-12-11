@@ -15,7 +15,12 @@ const KNOTS = 8, LINK = 3.2 * U;           // the scarf's tail: a string of knot
 const SHOTS = {
   runStart: ['run'], runStop: ['idle'], turn: ['run'], land: ['idle'], hardLand: ['idle'],
   dashEnd: ['idle', 'run'], dashEndAir: ['rise', 'apex', 'fall'], wallCatch: ['wallSlide'],
-  kick: ['rise', 'apex'], double: ['rise', 'apex', 'fall'],
+  kick: ['rise', 'apex'], double: ['rise', 'apex', 'fall'], diveLand: ['idle', 'run', 'dive'],
+};
+// Until a move has its own drawings, one frame of something close stands in: [animation, frame].
+const STANDIN = {
+  jab1: ['dashEnd', 0], jab2: ['runStop', 0], kick3: ['runStop', 0], riser: ['rise', 1], airKick: ['dashEndAir', 0],
+  dive: ['fall', 0], diveLand: ['hardLand', 0], slide: ['hardLand', 0],
 };
 const AWAY = new Set(['kick']);            // drawn springing off a wall on her right, so they end facing left
 
@@ -50,6 +55,8 @@ export class HeroView {
   }
 
   baseOf(h) {
+    if (h.sliding > 0) return 'slide';
+    if (h.atk) return h.atk.m.name;
     if (h.dashing > 0) return 'dash';
     if (h.wall) return 'wallSlide';
     if (!h.onGround) return h.vy > 3 ? 'rise' : h.vy < -3 ? 'fall' : 'apex';
@@ -69,6 +76,10 @@ export class HeroView {
       else if (e === 'kick') { fx.wallKick(X - h.kickDir * M.HW * TILE, mid, h.kickDir); shot = 'kick'; }
       else if (e === 'double') { fx.airJump(X, Y); shot = 'double'; this.ghost(); }
       else if (e === 'wall') shot = 'wallCatch';
+      else if (e.startsWith('swing:')) fx.swing(e.slice(6), { x: X, y: Y }, h.facing, () => ({ x: h.x * TILE, y: (this.scene.room.h - h.y) * TILE }));
+      else if (e === 'diveLand') { fx.diveLand(X, Y); shot = 'diveLand'; }
+      else if (e === 'pogo') { fx.ring(X, Y, 8, 60, { sy: 0.3, w: 6, col: 'white', life: 10 }); this.ghost(); }
+      else if (e === 'slide') fx.dashStart(X, Y, h.facing, true, Y - 0.3 * TILE);
       else if (e === 'dashEnd' || e === 'dashEndAir') { shot = e; fx.dashEnd(X, mid, h.facing); }
     }
     h.events.length = 0;
@@ -94,6 +105,8 @@ export class HeroView {
       if (this.tick % 2 === 0) this.ghost();
       fx.trailPoint(this.streak, X, mid, 13); fx.dashShed(X, mid, h.dashDir);
     }
+    if (h.sliding > 0) { fx.slide(X, Y, h.facing); if (this.tick % 3 === 0) this.ghost(); }
+    if (h.atk && h.atk.m.name === 'dive' && !h.onGround && h.atk.t > h.atk.m.startup) { fx.diveShed(X, Y, h.facing); if (this.tick % 2 === 0) this.ghost(); }
     if (h.wall && h.vy < -2 && this.tick % 3 === 0) fx.wallSlide(X + h.wall * M.HW * TILE, Y - 1.0 * TILE, -h.wall);
     if (base === 'run' && this.tick % 12 === 0) fx.step(X - h.facing * 0.2 * TILE, Y, h.facing);
     this.swing();
@@ -108,7 +121,7 @@ export class HeroView {
 
   // Where the tail is tied on: the middle of the scarf in the frame on show, in the room's pixels.
   neck(sx, sy) {
-    const h = this.hero, a = this.anims[this.cur], n = a && a.neck[this.i];
+    const h = this.hero, sub = !this.anims[this.cur] && STANDIN[this.cur], a = this.anims[sub ? sub[0] : this.cur], n = a && a.neck[sub ? sub[1] : this.i];
     if (n) { const dir = this.sprite.flipX ? -1 : 1; return { x: sx + dir * (n[0] - this.m.centre) * U, y: sy + (n[1] - this.m.ground) * U }; }
     return { x: sx - h.facing * 0.1 * TILE, y: sy - 1.28 * TILE };
   }
@@ -134,10 +147,12 @@ export class HeroView {
   // Every frame: the hero at (x, y) tiles, `a` of the way from the last step to the next.
   draw(x, y, a, time) {
     const h = this.hero, s = this.sprite, sx = x * TILE, sy = (this.scene.room.h - y) * TILE;
-    const an = this.anims[this.cur];
+    let an = this.anims[this.cur], frame = this.i;
+    const sub = !an && STANDIN[this.cur];
+    if (sub && this.anims[sub[0]]) { an = this.anims[sub[0]]; frame = sub[1]; }
     const squash = h.onGround && h.landed < 6 ? 1 - 0.12 * (1 - h.landed / 6) : !h.onGround && h.vy > 6 ? 1.06 : 1;
     if (an) {
-      s.setTexture('hero_' + an.sheet, an.first + this.i).setOrigin(this.m.centre / this.m.cell, this.m.ground / this.m.cell);
+      s.setTexture('hero_' + an.sheet, an.first + frame).setOrigin(this.m.centre / this.m.cell, this.m.ground / this.m.cell);
       s.setFlipX(AWAY.has(this.cur) ? h.facing > 0 : h.facing < 0);
       const q = 1 + (squash - 1) * 0.5;
       s.setScale(U * (2 - q), U * q).setPosition(sx, sy);

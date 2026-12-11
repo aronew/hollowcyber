@@ -73,7 +73,7 @@
     7,
     8
    ],
-   "lean": 14,
+   "lean": 0,
    "anims": [
     {
      "name": "run",
@@ -322,6 +322,170 @@
      ],
      "first": 0,
      "count": 8
+    }
+   ]
+  },
+  {
+   "id": "H9",
+   "file": "hero_punch",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "lean": 0,
+   "anims": [
+    {
+     "name": "jab1",
+     "loop": false,
+     "ticks": [
+      2,
+      3,
+      3,
+      3
+     ],
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "jab2",
+     "loop": false,
+     "ticks": [
+      2,
+      3,
+      3,
+      3
+     ],
+     "first": 4,
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": "H10",
+   "file": "hero_spinkick",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "lean": 0,
+   "anims": [
+    {
+     "name": "kick3",
+     "loop": false,
+     "ticks": [
+      2,
+      2,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2
+     ],
+     "first": 0,
+     "count": 8
+    }
+   ]
+  },
+  {
+   "id": "H11",
+   "file": "hero_riser",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [
+    1
+   ],
+   "lean": 0,
+   "anims": [
+    {
+     "name": "riser",
+     "loop": false,
+     "ticks": [
+      3,
+      3,
+      3,
+      4,
+      5
+     ],
+     "first": 0,
+     "count": 5
+    },
+    {
+     "name": "airKick",
+     "loop": false,
+     "ticks": [
+      2,
+      6,
+      5
+     ],
+     "first": 5,
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "H12",
+   "file": "hero_dive_slide",
+   "cols": 4,
+   "rows": 2,
+   "grounded": [
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "lean": 0,
+   "anims": [
+    {
+     "name": "dive",
+     "loop": true,
+     "ticks": [
+      4,
+      3,
+      3
+     ],
+     "loopFrom": 1,
+     "first": 0,
+     "count": 3
+    },
+    {
+     "name": "diveLand",
+     "loop": false,
+     "ticks": [
+      3,
+      3
+     ],
+     "first": 3,
+     "count": 2
+    },
+    {
+     "name": "slide",
+     "loop": true,
+     "ticks": [
+      3,
+      4,
+      4
+     ],
+     "loopFrom": 1,
+     "first": 5,
+     "count": 3
     }
    ]
   }
