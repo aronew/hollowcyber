@@ -127,7 +127,7 @@ export class RoomScene extends Phaser.Scene {
 
     // the structure: stacked depth slices, then the collision-exact face
     for (const c of buildTerrain(this, room, pal, look.parts)) {
-      for (let k = SLICES; k >= 1; k--) {
+      for (let k = look.flat ? 0 : SLICES; k >= 1; k--) {             // a flat room shows no tops or sides in depth
         const z = k * SLICE_STEP, t = k / SLICES, g = Math.round(150 + 105 * t);
         const slice = () => this.add.image(0, 0, c.band).setOrigin(0, 0).setScale(f(z)).setDepth(56 - k).setTint(g << 16 | g << 8 | Math.min(255, g + 8));
         if (!this.strips) { this.groups.depth.push(this.place(slice(), c.x0, c.y1, z)); continue; }

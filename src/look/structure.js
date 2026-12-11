@@ -460,6 +460,21 @@ const KIND = {
     for (let x = Math.ceil(X0 / 2) * 2; x < X1; x += 2) box(g, x, Y0, c.px * 1.5, Y1 - Y0, t.dark);
     fittings(g, p.fit, c, t);
   },
+  // Plain solid ground: a quiet dark mass with a lit edge along every top you can stand on. Nothing on it competes
+  // with the floors; the picture of the place is behind the air.
+  mass(g, p, c) {
+    const [X0, Y0, X1, Y1] = c.view, body = GUIDE ? '#1b202b' : '#07090d', line = GUIDE ? '#262d3b' : '#0c1016', rim = GUIDE ? '#eaf4ff' : '#9fb4cc', edge = GUIDE ? '#3d4759' : '#18202c';
+    box(g, X0, Y0, X1 - X0, Y1 - Y0, body);
+    for (let y = Math.floor(Y0 / 3) * 3; y < Y1; y += 3) box(g, X0, y, X1 - X0, c.px * 1.5, line);       // the faintest courses
+    for (let y = Math.floor(Y0); y < Y1; y++) for (let x = Math.floor(X0); x < X1; x++) {
+      if (!c.solid(x, y)) continue;
+      if (!c.solid(x - 1, y)) box(g, x, y, 0.07, 1, edge);
+      if (!c.solid(x + 1, y)) box(g, x + 0.93, y, 0.07, 1, edge);
+      if (!c.solid(x, y - 1)) box(g, x, y, 1, 0.07, edge);
+      if (!c.solid(x, y + 1)) { box(g, x, y + 0.72, 1, 0.28, mix(body, rim, 0.22)); box(g, x, y + 0.86, 1, 0.14, rim); }
+    }
+    fittings(g, p.fit, c, c.T.T);
+  },
   // A stack of container homes, `ch` tiles a row from `base`. Each row is cut into containers of two lengths.
   containers(g, p, c) {
     const [X0, Y0, X1, Y1] = c.view, base = p.base ?? p.rect[1], ch = p.ch || 3, seed = p.seed || 1;
@@ -552,7 +567,7 @@ export function drawParts(g, room, parts, pal, rect, px) {
       g.clip();
       // does a w x h shape at (x, y) lie wholly on this part's own wall, with a margin?
       const fits = (x, y, w, h, m = 0.25) => { for (let cy = Math.floor(y - m); cy < y + h + m; cy++) for (let cx = Math.floor(x - m); cx < x + w + m; cx++) if (!own(cx, cy)) return false; return true; };
-      KIND[p.kind](g, p, { T, pal, px, fits, view, id });
+      KIND[p.kind](g, p, { T, pal, px, fits, view, id, solid: S });
     }
     g.restore();
   });

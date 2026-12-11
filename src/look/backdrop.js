@@ -181,7 +181,7 @@ function drawShanty(L, [x0, y0, x1], pal, r, lights, z, G, o) {
   box(g, x0, y0, x1 - x0, G - y0, pal.dark);
   let last = null;
   for (let x = -34; x < x1;) {                                               // always from the same place, whatever the view
-    const w = r.chance(0.4) ? 12.2 : 6.1, tall = r.chance(0.25) ? r.int(7, 11) : r.int(2, 6), low = o.clear && x + w > o.clear[0] && x < o.clear[1];
+    const w = r.chance(0.4) ? 12.2 : 6.1, tall = o.rows ? r.int(o.rows[0], o.rows[1]) : r.chance(0.25) ? r.int(7, 11) : r.int(2, 6), low = o.clear && x + w > o.clear[0] && x < o.clear[1];
     const rows = low ? Math.min(tall, 2) : tall, top = G + rows * 3;
     for (let n = 0; n < rows; n++) {
       const y = G + n * 3, col = r.pick(cols), dk = mix(col, pal.dark, 0.5), bx = x + (n ? r.range(-0.5, 0.5) : 0);

@@ -3,6 +3,11 @@
 R2 is the Stacks, the first room of Relay Town (`design/locations.md`): container homes stacked in the steel frame
 at the foot of the relay mast, on the roof of an older building.
 
+The room's placeholder was rebuilt after its first painting, to be read at a glance: solid ground is plain dark
+mass with a lit edge on every floor, floors are flat edges, and the town is the picture behind the air, in Relay
+Town's own warm, dry lantern light. `paint/room.webp` is the painting of the earlier placeholder and is due a
+repaint from the new sheet.
+
 What is in `paint/`:
 
 - `room.webp`: the whole room in one painting, by hand-off with GPT-6.2 Sol over the whole-room placeholder picture.
@@ -26,9 +31,13 @@ one sheet (x -1 to 62, y -1 to 41), exactly 3:2.
 - Size asked for: 3:2, as large as the model gives
 
 ```text
-Image 1 is a flat-colour blockout of a whole level of a 2D side-scrolling cyberpunk game, seen exactly side-on. It is a shanty town of shipping containers turned into homes, stacked five and six high on the flat concrete roof of an older building, under a steel truss roof that runs across the top. Each container is a different faded colour, with a door, lit windows, small awnings, air-conditioning units or its old shipping marks; strings of coloured bulbs hang between them and a painted banner reads RELAY TOWN. Along the bottom runs the lane the town stands on: the edge of the concrete roof, with a railing, water tanks, drums and crates, and a sunken cistern in the middle with a big steel water tank. On the left a gap between two stacks holds a zigzag steel staircase with washing hung across it, climbing to a walkway and a sign reading CONCOURSE. On the right a taller gap is open at the back: through it stand a lattice relay mast with dishes and, far off, the city. Signs read NOODLE, REPAIR and MAST. Through the gaps more container homes show across the lane, further back.
+Image 1 is a flat-colour blockout of a whole level of a 2D side-scrolling game, seen exactly side-on, in the manner of a hand-drawn metroidvania. The large dark areas are solid ground the player cannot enter; the thin pale line along the top of each one is a floor the player walks on. Everything else is open air, and behind the open air is the place itself: a shanty town of shipping containers turned into homes, stacked on each other, with lit windows, awnings, strings of coloured bulbs, water tanks, a zigzag steel staircase in the tall gap on the left and, in the big opening on the right, a lattice relay mast with dishes against a warm dusk sky. Signs read RELAY TOWN, CONCOURSE and MAST.
 
-Repaint the whole picture as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the floors and walls exact: every wall edge, floor edge, ledge, step and opening must stay precisely where it is, because the player walks on these edges. Keep every window, door, sign, pipe and column where it is. Do not add to the picture at any side and do not change its shape. The stepped stripes beside a wall or a floor are its top, its underside or its side seen going back in depth: paint them as that surface, not as stairs.
+Repaint it as one finished painting. Keep EVERY shape exactly where it is, the same size and the same outline. Most of all keep the dark solid areas exact: every edge of them must stay precisely where it is, because the player walks on these edges. Do not add to the picture at any side and do not change its shape.
 
-Look: match the style, palette and mood of image 2 (the finished look of the game; do not copy its content). High-end painterly matte painting, night, very dark overall with deep blue-black shadows and teal undertones. The town is dry under its roof and lit warm from inside: amber and orange windows, small coloured bulbs on the strings, a red neon NOODLE sign and an amber REPAIR sign, with soft light spilling on the corrugated steel. The containers are dented, rust-streaked and patched, their paint faded; tarps and awnings are worn cloth. The concrete roof slab underfoot is stained and cracked. Rain falls only beyond the roof: the mast and the city in the open gap are wet, blue-grey and soft in the rain haze, with red warning lights on the mast. Keep the sign lettering as it is in the layout. No people, no characters, no extra vehicles or objects, no UI, no watermark, no black outlines.
+Paint the solid areas as quiet, very dark mass: rough dark steel and concrete in near-black, with only faint texture, no windows, no lights, no signs and no bright detail anywhere on them. Along the top of every solid area keep a thin, clean, bright edge, as if lit from above, so every floor reads at a glance. Do not paint the floors as surfaces going back in depth: each floor is a flat edge.
+
+Paint everything behind the open air as the background: softer, a little hazy and lower in contrast than the solid areas' bright edges, so it sits clearly behind them. This is where all the colour and light of the picture lives.
+
+Look: high-end painterly matte painting for a 2D game. Dry, warm night: no rain, no wet reflections. The signature of this place is lantern light: amber, orange and gold from windows and bulbs, faded container paint in warm rust, ochre, dusty teal and plum, a deep amber-brown dusk sky behind the mast. Keep the sign lettering as it is in the layout. No people, no characters, no UI, no watermark, no black outlines.
 ```

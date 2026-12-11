@@ -32,6 +32,11 @@ function guidePalette(accent) {
 
 // A place whose sky is not the city's rain: the scrapyard lies under a flat brown haze.
 const SKIES = {
+  // Relay Town is lantern light under a roof: warm amber dusk, not the city's blue rain.
+  'relay-town': {
+    guide: { skyTop: '#3a2a22', skyMid: '#5a3e28', skyLow: '#8a5c30', skyGlow: '#c08a40', haze: '#b98a52' },
+    game: { skyTop: '#0c0806', skyMid: '#1a100a', skyLow: '#2c1a0c', skyGlow: '#3e2610', haze: '#3a2a18' },
+  },
   driftyard: {
     guide: { skyTop: '#2a2a30', skyMid: '#3a3836', skyLow: '#4b4640', skyGlow: '#5a5148', haze: '#8f8577' },
     game: { skyTop: '#08080a', skyMid: '#141312', skyLow: '#231f1b', skyGlow: '#2e2620', haze: '#3a322a' },
