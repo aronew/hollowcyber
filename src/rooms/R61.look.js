@@ -6,8 +6,10 @@
 //    the Trunkways) through the press shed.
 //  - Two gaps between the stacks drop from the top to the bottom: the west one to the low yard, the middle one to
 //    the press shed.
-// It is open to the sky everywhere but the shed, and the sky is a flat brown haze, not rain. Behind the gaps: more
-// stacks, then loose heaps and the great magnet crane, then cranes in the haze.
+// It is open to the sky everywhere but the shed. Behind the gaps: more stacks, then loose heaps and the great magnet
+// crane, then cranes in the haze.
+// The plan gives the Driftyard a dry haze (design/locations.md). The room's painting came back as a wet, rainy
+// night, and the room rains to match it until that is settled.
 import { still } from './still.js';
 export { default as grid } from '../../world/rooms/R61.json';
 
@@ -16,7 +18,7 @@ export const spawn = [2, TOP];
 export const eye = [25, 20];
 const { wx, wy } = still(eye);
 
-export const weather = 'haze';
+export const weather = 'rain';
 export const ground = 8;
 // The great magnet crane stands where its cable drops down the middle gap.
 export const backdrop = { far: 'yardFar', mid: 'yardMid', near: 'yardNear', crane: [-2, 50, 82.5] };

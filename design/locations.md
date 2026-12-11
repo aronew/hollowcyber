@@ -297,12 +297,12 @@ more than one sheet.
 
 | Location | First room to paint | Why this one |
 |---|---|---|
-| Trunkways | R12 (painted), then R5 (placeholder ready) | a street, two buildings and a viaduct in one room; R5 is the inside of the Trunk 4 station next door |
-| Relay Town | R2 (placeholder ready), then R1 | the Stacks: container homes under the truss, with the mast in view. R1, the mast itself, is 115x70 tiles: too big for one painting |
+| Trunkways | R12 (painted), then R5 (painted) | a street, two buildings and a viaduct in one room; R5 is the inside of the Trunk 4 station next door |
+| Relay Town | R2 (painted), then R1 | the Stacks: container homes under the truss, with the mast in view. R1, the mast itself, is 115x70 tiles: too big for one painting |
 | The Intake | R0 | the start of the game |
 | Fiberwood | R30 | the way in from the hub, with a dock |
 | Saltworks | R48 | the sump hall |
-| Driftyard | R61 (placeholder ready) | the way in, an arena: scrap bales, stacked transit cars, the gantry crane, the press shed |
+| Driftyard | R61 (painted) | the way in, an arena: scrap bales, stacked transit cars, the gantry crane, the press shed. Its painting is a wet, rainy night and not the dry haze planned above: one of the two has to give |
 | The Galleria | R72 | the great atrium |
 | Coldsink | R93 | the line 2 station |
 | Chargeworks | R107 | the long hall with the Pile Driver |

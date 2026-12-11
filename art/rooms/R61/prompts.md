@@ -1,16 +1,29 @@
-# R61 paintings: what to ask for
+# R61 paintings: what was asked for
 
 R61 is the way into the Driftyard (`design/locations.md`): a scrap tip under a gantry crane, where everything
 solid is stacked scrap.
 
-Nothing is painted yet. The room is painted in one go, like R12: send `guides/upload/room.png` with the prompt
-below and R12's painting (`art/rooms/R12/paint/room.webp`) as the second image, save the result as `paint/room.png`
-(or `.webp`), then run `python3 tools/paint/fit.py R61` and `python3 tools/paint/apply.py R61`. After a change
-to the room's look, regenerate the sheet first (`tools/paint/export-guides.cjs`, then `tools/paint/compose.py`).
+What is in `paint/`:
+
+- `room.webp`: the whole room in one painting, by hand-off with GPT-6.2 Sol over the whole-room placeholder picture.
+  It is the room's scene in the game. It is 1448 x 1086 pixels, 26 to a tile: enough for the pixel look (22 to a
+  tile), a little soft in the smooth one (32). `room.json` (from `tools/paint/fit.py`) records where it sits: it
+  covers the sheet to within a twentieth of a tile.
+
+The painting came back as a wet, rainy night, not the dry haze of the plan and of the prompt below. The game rains
+in this room to match the painting.
+
+Nothing else is painted, so the layers look (the L key) still shows this room's placeholder shapes.
+
+To repaint: send `guides/upload/room.png` with the prompt below and R12's painting
+(`art/rooms/R12/paint/room.webp`) as the second image, save the result as `paint/room.png` (or `.webp`), then run
+`python3 tools/paint/fit.py R61` and `python3 tools/paint/apply.py R61`. After a change to the room's look,
+regenerate the sheet first (`tools/paint/export-guides.cjs`, then `tools/paint/compose.py`).
 
 ## room
 
-The whole room on one sheet (x -3 to 53, y -1 to 41), exactly 4:3.
+The prompt used for `paint/room.webp` is not recorded here; this one describes the same sheet. The whole room on
+one sheet (x -3 to 53, y -1 to 41), exactly 4:3.
 
 - Guide: `guides/upload/room.png`; style reference: `art/rooms/R12/paint/room.webp`
 - Size asked for: 4:3, as large as the model gives

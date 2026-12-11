@@ -26,7 +26,8 @@ def edges(im):
 P = Image.open(src).convert('L'); G = Image.open(A / 'guides' / 'upload' / 'room.png').convert('L')
 
 # The sheet laid over the painting: `gw` wide (so a scale across), stretched by `tall` up and down, moved by dx, dy.
-# A coarse pass at a small size finds it; a second pass at twice the size settles it to about a twentieth of a tile.
+# A coarse pass at a small size finds it; two more passes, each at twice the size and only around the last answer,
+# settle it to about a twentieth of a tile.
 def search(W, gws, talls, shifts):
     Ps = P.resize((W, round(P.height * W / P.width)), Image.LANCZOS); px, py = edges(Ps); PH = Ps.height; best = None
     for gw in gws:
@@ -39,12 +40,14 @@ def search(W, gws, talls, shifts):
                 hit = np.minimum(px[y0:y1, x0:x1], ex[y0 - dy:y1 - dy, x0 - dx:x1 - dx]).sum() + np.minimum(py[y0:y1, x0:x1], ey[y0 - dy:y1 - dy, x0 - dx:x1 - dx]).sum()
                 if best is None or hit / total > best[0]: best = (hit / total, gw, gh, dx, dy, tall)
     return best, PH
+around = lambda c, n: lambda gw, gh, PH: ((dx, dy) for dy in range(c[4] * 2 - n, c[4] * 2 + n + 1) for dx in range(c[3] * 2 - n, c[3] * 2 + n + 1))
+W = 400
+c, _ = search(W, range(round(W * 0.94), round(W * 1.06) + 1, 2), np.arange(0.97, 1.0301, 0.01),
+              lambda gw, gh, PH: ((dx, dy) for dy in range(min(0, PH - gh) - 3, max(0, PH - gh) + 4) for dx in range(min(0, W - gw) - 2, max(0, W - gw) + 3)))
 W = 800
-c, _ = search(W, range(round(W * 0.94), round(W * 1.06) + 1, 3), np.arange(0.97, 1.0301, 0.005),
-              lambda gw, gh, PH: ((dx, dy) for dy in range(min(0, PH - gh) - 5, max(0, PH - gh) + 6) for dx in range(min(0, W - gw) - 4, max(0, W - gw) + 5, 2)))
+c, _ = search(W, range(c[1] * 2 - 3, c[1] * 2 + 4), np.arange(c[5] - 0.01, c[5] + 0.0101, 0.005), around(c, 3))
 W = 1600
-best, PH = search(W, range(c[1] * 2 - 4, c[1] * 2 + 5), np.arange(c[5] - 0.005, c[5] + 0.0051, 0.00125),
-                  lambda gw, gh, PH: ((dx, dy) for dy in range(c[4] * 2 - 4, c[4] * 2 + 5) for dx in range(c[3] * 2 - 3, c[3] * 2 + 4)))
+best, PH = search(W, range(c[1] * 2 - 4, c[1] * 2 + 5), np.arange(c[5] - 0.005, c[5] + 0.0051, 0.00125), around(c, 4))
 best = best[:5]
 score, gw, gh, dx, dy = best
 tx, ty = (gx1 - gx0) / gw, (gy1 - gy0) / gh                 # tiles per working pixel

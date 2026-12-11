@@ -37,22 +37,23 @@ The room is painted in one go: `art/rooms/R12/paint/room.webp` is one picture of
 placeholder sheet `guides/upload/room.png`. (It was first painted as bare concrete slabs, which read as a cave and
 not a place; those paintings are set aside in `art/rooms/R12/paint/earlier/`.)
 
-Three more rooms are built the same way and wait for their paintings. Each has a look file, a whole-room
-placeholder sheet (`art/rooms/<room>/guides/upload/room.png`) and a prompt for it (`art/rooms/<room>/prompts.md`).
-Until a room is painted the game shows its placeholder shapes. The N key steps through the rooms.
+Three more rooms are built and painted the same way. Each has a look file, a whole-room placeholder sheet
+(`art/rooms/<room>/guides/upload/room.png`), a prompt for it (`art/rooms/<room>/prompts.md`) and its painting
+(`art/rooms/<room>/paint/room.webp`). The N key steps through the rooms. Only R12 has paintings for the layers look;
+in the other rooms that look still shows the placeholder shapes.
 
-![The three rooms to paint](docs/look-new-rooms.jpg)
+![The three new rooms in the game](docs/look-new-rooms.jpg)
 
 | Room | Place | What it is | Sheet |
 |---|---|---|---|
 | R12 | Trunkways | a street under the Trunk 4 viaduct (painted) | 87x29 tiles, 3:1 |
-| R5 | Trunkways | the inside of the Trunk 4 station, east of R12: escalator hall, the train that never left, ticket hall, cable vault | 77x33, 7:3 |
-| R2 | Relay Town | the Stacks: container homes under the mast's truss, the mast seen through the yard | 63x42, 3:2 |
-| R61 | Driftyard | the way in: walls of scrap bales and stacked transit cars under a gantry crane, a press shed | 56x42, 4:3 |
+| R5 | Trunkways | the inside of the Trunk 4 station, east of R12: escalator hall, the train that never left, ticket hall, cable vault (painted) | 77x33, 7:3 |
+| R2 | Relay Town | the Stacks: container homes under the mast's truss, the mast seen through the yard (painted) | 63x42, 3:2 |
+| R61 | Driftyard | the way in: walls of scrap bales and stacked transit cars under a gantry crane, a press shed (painted) | 56x42, 4:3 |
 
 A whole-room sheet is the room and a tile of margin, grown to the nearest shape an image model gives back unchanged
-(3:1, 21:9, 2:1, 16:9, 3:2, 4:3, 1:1 and the upright ones). R12's painting came back 2000 pixels wide, 23 to a tile.
-At that size a room of up to about 2,500 square tiles fits one painting; the big landmark rooms (the Intake's R0,
+(3:1, 21:9, 2:1, 16:9, 3:2, 4:3, 1:1 and the upright ones). The four paintings came back 1,450 to 2,000 pixels
+wide, 23 to 26 to a tile. At that size a room of up to about 2,500 square tiles fits one painting; the big landmark rooms (the Intake's R0,
 the mast room R1, the concourse R4) do not, and need a larger picture from the model or more than one sheet.
 
 The game can put a room's paintings on screen in two ways, and the L key swaps between them:
@@ -112,7 +113,7 @@ or, joined in that order, `#R5-painted-layers-galleria`; that is what the N, P, 
 
 1. **Shapes.** `src/rooms/<room>.look.js` says what each solid block is (`parts`), what is behind the air inside a
    building (`interiors`), and places simple shapes at set depths over the room's collision grid. It also names the
-   room's grid, what stands behind the room (`backdrop`), its weather (`weather`: `dry` indoors, `beyond` under a
+   room's grid, what stands behind the room (`backdrop`), its weather (`weather`: `rain`, `dry` indoors, `beyond` under a
    roof with rain seen through the openings, `haze`) and the point its still picture is seen from (`eye`). Every
    look file in the folder is a room the game can show. The kinds of block (building fronts, decks, container
    stacks, trusses, scrap bales, stacked cars, crane girders) and the fittings on them are in
