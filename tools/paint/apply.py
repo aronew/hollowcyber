@@ -67,6 +67,40 @@ def whole_room():
     return big.crop((left, top, left + (X1 - X0) * q, top + (Y1 - Y0) * q)), [X0, Y0, X1, Y1], q
 ROOM = whole_room()
 
+# Reading the room at a glance. paint/treat.json, if there, changes the whole-room painting along the collision grid:
+#   "air":  what is behind open air is pushed back: blended toward `haze` by `amount`, with `sat` of its colour and
+#           `dark` of its brightness kept, and blurred by `blur` pixels of the game's smooth look
+#   "rim":  every floor gets a lit edge `width` tiles thick in `color`, and a `glow` of that colour fading up from it
+#   "mass": solid ground is darkened to `dark` of its brightness
+def treat():
+    global ROOM
+    tf = P / 'treat.json'
+    if not ROOM or not tf.exists(): return
+    import numpy as np
+    t = json.loads(tf.read_text()); pic, (X0, Y0, X1, Y1), q = ROOM
+    grid = json.loads((ROOT / 'world' / 'rooms' / f'{room}.json').read_text()); rows, w, h = grid['grid'], grid['w'], grid['h']
+    solid = lambda x, y: not (0 <= x < w and 0 <= y < h) or rows[h - 1 - y][x] == '#'
+    M = np.array([[solid(x, y) for x in range(X0, X1)] for y in range(Y1 - 1, Y0 - 1, -1)], bool)
+    m = np.kron(M, np.ones((q, q), bool))[..., None]
+    rgb = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
+    a = np.asarray(pic, np.float32) / 255; lum = lambda c: (c * [0.299, 0.587, 0.114]).sum(-1, keepdims=True)
+    out = a
+    if 'air' in t:
+        o = t['air']; b = np.asarray(pic.filter(ImageFilter.GaussianBlur(o.get('blur', 0) * q / 32)), np.float32) / 255
+        b = (lum(b) + (b - lum(b)) * o.get('sat', 1)) * o.get('dark', 1); b = b + (rgb(o.get('haze', '#202838')) - b) * o.get('amount', 0)
+        out = np.where(m, out, b)
+    if 'mass' in t: out = np.where(m, a * t['mass'].get('dark', 1), out)
+    if 'rim' in t:
+        o = t['rim']; col = rgb(o.get('color', '#eaf4ff')); n = max(2, round(o.get('width', 0.12) * q)); gl = round(o.get('glow', 0) * q)
+        e = np.zeros(m.shape[:2], np.float32); top = M & ~np.vstack([np.zeros((1, M.shape[1]), bool), M[:-1]])
+        for cy, cx in zip(*np.nonzero(top)):
+            y, x = cy * q, cx * q
+            e[y:y + n, x:x + q] = 1
+            if gl and y >= gl: e[y - gl:y, x:x + q] = np.maximum(e[y - gl:y, x:x + q], np.linspace(0, o.get('glowAmount', 0.3), gl)[:, None] ** 2 / max(1e-6, o.get('glowAmount', 0.3)))
+        out = out + (col - out) * e[..., None]
+    ROOM = (Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)), [X0, Y0, X1, Y1], q)
+treat()
+
 for name, piece in layout['pieces'].items():
     src = painting(name)
     if piece['kind'] == 'room': continue                     # used by `scene`, below

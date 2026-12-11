@@ -1,0 +1,5 @@
+{
+ "air": {"haze": "#3a2c20", "amount": 0.26, "sat": 0.75, "dark": 0.72, "blur": 1.1},
+ "mass": {"dark": 0.75},
+ "rim": {"color": "#ffe9c0", "width": 0.16, "glow": 0.9, "glowAmount": 0.22}
+}
