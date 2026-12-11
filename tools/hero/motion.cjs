@@ -77,6 +77,9 @@ const SHEETS = [
     // lean: degrees prep.py tips the painted frames forward, for a sheet painted too upright. The sheet in use was
     // painted from this card and needs none.
     anims: [anim('run', true, [3, 3, 3, 3, 3, 3, 3, 3])], grounded: 'all', lean: 0,
+    // pin: her neck is held this many px ahead of the cell's centre in every frame. lift: frames (1-based) raised off
+    // the ground by this many px, the two where both boots are in the air.
+    pin: 36, lift: { 4: 14, 8: 14 },
     ...frames('TASK: her run, a seamless loop of two strides, strict side view facing right. A flat-out sprint. THE LEAN: her whole torso tips forward about 35 degrees from upright and stays there in every frame, the hood leading. THE STRIDE: long and low; at each contact her two boots are about 300 px apart (nearly her own height). THE LEGS MUST SWAP: she has a NEAR leg (the one closer to the viewer, drawn in the normal suit colour, overlapping the other) and a FAR leg (behind it, drawn clearly darker, with a darker boot). Frames 1–4 are the stride where the NEAR leg lands in front; frames 5–8 are the other stride, where the FAR leg lands in front. Frames 5–8 are NOT copies of frames 1–4: the legs and the arms have changed places. In frames 3 and 7 the two knees pass each other directly under her hips: this passing pose is what makes the swap read, do not skip it. The arms pump opposite the legs: when the near leg is forward the near arm is back. Her head stays almost level. She runs on the spot in the middle of the cell.', [
       'Contact, near leg: the NEAR leg reaching far ahead, almost straight, heel touching the ground line; the FAR leg stretched far behind with only the toe down; the boots about 300 px apart; the near arm driven back, the far arm forward.',
       'Down, near leg: the weight on the NEAR leg, its knee bent deep under her chest, the body at its lowest; the FAR leg behind her with the heel kicked up high.',

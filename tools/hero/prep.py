@@ -10,7 +10,7 @@ art/hero/sol/<file>.png (or <file>_a.png and <file>_b.png for a sheet made in tw
   1. squares the canvas to the exact grid of 512-px cells,
   2. removes a flat background if the picture has no transparency (the colour of its corners),
   3. rescales her so she stands 320 px tall in a 512 cell, whatever size she was drawn (measured on the idle sheet),
-  4. places each drawing: soles on the ground line in grounded cells and in tall air poses, tucked and flat poses
+  4. places each drawing (a sheet can also pin her neck to one spot and lift its flight frames): soles on the ground line in grounded cells and in tall air poses, tucked and flat poses
      hung at hip height, wall poses with the hand on the wall line,
   5. shrinks every cell 8 times and snaps each pixel to her palette (art/hero/palette.json; made from the sheets the
      first time, and again with --palette),
@@ -138,6 +138,13 @@ def cells_of(sheet, k):
         if an in ('wallCatch', 'wallSlide') or (an == 'kick' and i == 0): c, dx = place(cell, k, 'wall')
         elif an == 'kick': c, _ = place(cell, k, 'hips', dx)
         else: c, _ = place(cell, k, 'ground' if n + 1 in sheet['grounded'] else 'air', lean=sheet.get('lean', 0))
+        if sheet.get('pin') is not None:
+            # hold her neck still from frame to frame: the painter centres each pose in its cell, so the body would
+            # lurch forward and back as the legs open and close
+            ys, xs = np.where(scarf_red(c[..., :3].astype(np.float32)) & (c[..., 3] > 128))
+            if len(xs) > 20: c = np.roll(c, int(round(MOTION['centre'] + sheet['pin'] - xs.mean())), axis=1)
+        up = sheet.get('lift', {}).get(str(n + 1), 0)
+        if up: c = np.roll(c, -up, axis=0)
         out.append(c)
     return out
 

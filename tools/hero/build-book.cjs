@@ -57,7 +57,7 @@ const sheets = M.SHEETS.filter(s => !s.reference).map(s => {
   const anims = s.anims.map(a => { const o = { ...a, first, count: a.ticks.length }; first += a.ticks.length; return o; });
   if (first !== cells || s.list.length !== cells) throw new Error(`${s.id}: ${first} ticks and ${s.list.length} frames for ${cells} cells`);
   const grounded = s.grounded === 'all' ? Array.from({ length: cells }, (_, i) => i + 1) : s.grounded || [];
-  return { id: s.id, file: s.file, cols: s.size.cols, rows: s.size.rows, grounded, lean: s.lean || 0, anims };
+  return { id: s.id, file: s.file, cols: s.size.cols, rows: s.size.rows, grounded, lean: s.lean || 0, pin: s.pin, lift: s.lift, anims };
 });
 fs.mkdirSync(path.join(ROOT, 'art', 'hero'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'art', 'hero', 'motion.json'), JSON.stringify({ cell: M.CELL, ground: M.GROUND, centre: M.CENTRE, shrink: M.SHRINK, palette: M.PALETTE, sheets }, null, 1) + '\n');
