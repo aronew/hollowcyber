@@ -97,16 +97,16 @@ Fists and feet, no weapon yet. Attack is C or J; down is S or the down arrow. Th
 | H10 `hero_spinkick` | kick3 |
 | H11 `hero_riser` | riser, airKick |
 | H12 `hero_dive_slide` | dive, diveLand, slide |
-| H13 `hero_gun` | shoot, charge, blast (not painted yet) |
-| H14 `hero_gun_run` | gunRun (not painted yet) |
-| H15 `hero_gun_air` | airShoot, airBlast, wallShoot (not painted yet) |
+| H13 `hero_gun` | shoot, charge, blast |
+| H14 `hero_gun_run` | gunRun |
+| H15 `hero_gun_air` | airShoot, airBlast, wallShoot |
 
 A finished sheet goes in `art/hero/sol/` under its card's file name; `python3 -I tools/hero/prep.py` cuts it, resizes
 her to her standing height (measured on the idle sheet), sets each frame down in its cell, shrinks it 8 times, snaps
 it to her colours (`art/hero/palette.json`) and writes `public/hero/`. The game shows each animation from its sheet as soon
-as the sheet is there, and the stand-in figure until then. Sheets H2 to H12 are all in.
+as the sheet is there, and the stand-in figure until then. Sheets H2 to H15 are all in.
 
-Not drawn yet: the three gun sheets, getting hurt, resting at a bench, the sword, the later abilities.
+Not drawn yet: getting hurt, resting at a bench, the sword, the later abilities.
 
 ## The gun
 
@@ -123,5 +123,6 @@ An arc pistol that throws bolts of the same pink light as her soles. Shoot is V 
 The gun never adds reach: the recoil is slower than her run, points away from where she aims and never lifts her,
 so the rooms the kit proved passable or locked stay that way. She aims level only; there is no up or down shot yet.
 
-Until H13 to H15 are painted, the standing shot shows her punch, and running, air and wall shots show the plain
-run, jump and wall slide with the gun's light in front of them.
+The bolt starts at the tip of the barrel as it is drawn in each pose (`muzzle()` in `src/hero.js`): shoulder height
+standing, a little lower running and in the air. Standing shots pass over anything under about 1.3 tiles tall; the
+slide shot is the low one.

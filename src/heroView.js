@@ -109,7 +109,7 @@ export class HeroView {
       else if (e === 'pogo') { fx.ring(X, Y, 8, 60, { sy: 0.3, w: 6, col: 'white', life: 10 }); this.ghost(); }
       else if (e === 'slide') fx.dashStart(X, Y, h.facing, true, Y - 0.3 * TILE);
       else if (e === 'dashEnd' || e === 'dashEndAir') { shot = e; fx.dashEnd(X, mid, h.facing); }
-      else if (e === 'shot' || e === 'blast') { const z = h.muzzle(); fx.muzzle(z.x * TILE, (this.scene.room.h - z.y) * TILE, h.gunDir, e === 'blast', h.onGround ? Y : undefined); this.refire = true; if (e === 'blast') this.ghost(); }
+      else if (e === 'shot' || e === 'blast') { const z = h.lastMuzzle; fx.muzzle(z.x * TILE, (this.scene.room.h - z.y) * TILE, h.gunDir, e === 'blast', h.onGround ? Y : undefined); this.refire = true; if (e === 'blast') this.ghost(); }
       else if (e === 'charged') { const z = h.muzzle(); fx.charged(z.x * TILE, (this.scene.room.h - z.y) * TILE); }
       else if (e === 'dry') { const z = h.muzzle(); fx.dry(z.x * TILE, (this.scene.room.h - z.y) * TILE, z.dir); this.dryT = 14; }
       else if (e === 'cellUp') this.cellT = 8;

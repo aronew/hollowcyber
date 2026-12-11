@@ -57,7 +57,7 @@ const sheets = M.SHEETS.filter(s => !s.reference).map(s => {
   const anims = s.anims.map(a => { const o = { ...a, first, count: a.ticks.length }; first += a.ticks.length; return o; });
   if (first !== cells || s.list.length !== cells) throw new Error(`${s.id}: ${first} ticks and ${s.list.length} frames for ${cells} cells`);
   const grounded = s.grounded === 'all' ? Array.from({ length: cells }, (_, i) => i + 1) : s.grounded || [];
-  return { id: s.id, file: s.file, cols: s.size.cols, rows: s.size.rows, grounded, lean: s.lean || 0, pin: s.pin, lift: s.lift, anims };
+  return { id: s.id, file: s.file, cols: s.size.cols, rows: s.size.rows, grounded, lean: s.lean || 0, pin: s.pin, feet: s.feet, lift: s.lift, anims };
 });
 fs.mkdirSync(path.join(ROOT, 'art', 'hero'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'art', 'hero', 'motion.json'), JSON.stringify({ cell: M.CELL, ground: M.GROUND, centre: M.CENTRE, shrink: M.SHRINK, palette: M.PALETTE, sheets }, null, 1) + '\n');
@@ -71,7 +71,7 @@ const GROUPS = [
   ['ground', 'On the ground', 'Idle and run', 'She is at full speed the instant the stick moves and stops dead when it is let go. The start, stop and turn frames dress those changes without slowing them.'],
   ['air', 'In the air', 'Jump, dash, wall and second jump', 'Every one of these answers on the tick the button goes down, so none of them starts with a wind-up on the ground.'],
   ['fight', 'Fighting', 'Fists and feet', 'Three presses are jab, cross and a spinning back kick. Down with attack is a rising kick on the ground and a dive kick in the air; attack alone in the air is a flying side kick; down with dash is the slide. Every hit lands within a tenth of a second of the press, and the game adds the arcs, sparks and freeze.'],
-  ['gun', 'Shooting', 'The arc pistol', 'A tap fires one fast bolt: standing, running, in the air, sliding or off a wall. Holding the button after a shot gathers a blast that goes through what it hits and shoves her back. The gun holds six shots, refills on its own, and every blow she lands with fists or feet puts one back. These three sheets are the only ones where she holds anything. Until they are painted the game shows her punching pose and her plain run in their place.'],
+  ['gun', 'Shooting', 'The arc pistol', 'A tap fires one fast bolt: standing, running, in the air, sliding or off a wall. Holding the button after a shot gathers a blast that goes through what it hits and shoves her back. The gun holds six shots, refills on its own, and every blow she lands with fists or feet puts one back. These three sheets are the only ones where she holds anything.'],
 ];
 const total = sheets.reduce((n, s) => n + s.cols * s.rows, 0);
 const card = s => {

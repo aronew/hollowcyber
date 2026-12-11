@@ -239,7 +239,8 @@ const SHEETS = [
   {
     id: 'H13', group: 'gun', file: 'hero_gun', title: 'Shot, charge and blast, standing', size: EIGHT, attach: ['Your approved H1', 'A'], character: GUN_CHARACTER,
     about: 'Frames 1–3: a quick shot; the bolt leaves on the tick the button goes down, so frame 1 is already firing. 4–5: holding the charge (a loop). 6–8: the blast, which shoves her back.',
-    anims: [anim('shoot', false, [2, 3, 4]), anim('charge', true, [4, 4]), anim('blast', false, [3, 4, 5])], grounded: 'all',
+    // feet: prep.py centres her boots this far (px) from the middle of the cell, so raising the gun does not slide her
+    anims: [anim('shoot', false, [2, 3, 4]), anim('charge', true, [4, 4]), anim('blast', false, [3, 4, 5])], grounded: 'all', feet: 0,
     ...frames('TASK: her pistol on the ground, strict side view facing right. Both boots on the ground line. In frames 1, 3, 4 and 5 the pistol is level and its muzzle tip is at about x = 423, y = 246 (chest height, at arm\'s length): the game starts its bolt there. No muzzle flash, bolt, glow, smoke or shell: the game adds them.', [
       'Shot, firing: a side-on duellist\'s stance, feet about 150 px apart, knees soft, the near arm locked straight out with the pistol level, the far hand tucked at her chest, the head low behind the sights, the hood level.',
       'Shot, kick: the pistol kicked up about 20 degrees, the elbow giving a little, the near shoulder rocked back, the hood nodding back, the jacket hem swinging forward.',
@@ -269,7 +270,8 @@ const SHEETS = [
   {
     id: 'H15', group: 'gun', file: 'hero_gun_air', title: 'Shooting in the air and off a wall', size: EIGHT, attach: ['Your approved H1', 'Your approved H7 (the wall)', 'A'], character: GUN_CHARACTER,
     about: 'Frames 1–3: a shot in the air (the last holds). 4–5: the blast in the air (the last holds). 6–8: a shot from the wall slide, fired away from the wall (the last holds). The game flips the sheet for walls on her left.',
-    anims: [anim('airShoot', false, [2, 3, 4]), anim('airBlast', false, [4, 8]), anim('wallShoot', false, [2, 3, 4])],
+    // pin by frame: where prep.py holds her neck (px from the middle of the cell) in the air frames
+    anims: [anim('airShoot', false, [2, 3, 4]), anim('airBlast', false, [4, 8]), anim('wallShoot', false, [2, 3, 4])], pin: { 1: 0, 2: -8, 3: -8, 4: -44, 5: -60 },
     ...frames('TASK: her pistol off the ground, strict side view. Frames 1–5: in the air, facing right, her hips at about y = 290. Frames 6–8: sliding down a wall that is a vertical line at x = ' + WALL + ', just right of her body, as in the attached sheet H7: do NOT draw the wall, but her far hand and both boot soles touch exactly that line; her body faces the wall and she fires to the LEFT, away from it. No muzzle flash, bolt, glow or smoke: the game adds them.', [
       'Air shot, firing: the knees loosely tucked, one higher than the other, the near arm locked straight out with the pistol level at chest height, the far arm thrown back for balance, the head behind the sights.',
       'Air shot, kick: the pistol kicked up about 20 degrees, the shoulders rocked back, the legs swinging a little forward under her.',

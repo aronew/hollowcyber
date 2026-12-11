@@ -21,7 +21,9 @@ export const GUN = {
 export class Bolts {
   constructor() { this.list = []; this.ids = 1e6; }
   reset() { this.list.length = 0; }
-  spawn(s) { this.list.push({ kind: s.kind, g: GUN[s.kind], x: s.x, y: s.y, x0: s.x, dir: s.dir, left: GUN[s.kind].range, id: ++this.ids, dead: false }); }
+  // The bolt is seen from the muzzle (x0), but it is checked from just in front of her body, so something standing
+  // inside her reach is still hit.
+  spawn(s) { const back = s.back || 0; this.list.push({ kind: s.kind, g: GUN[s.kind], x: s.x - s.dir * back, y: s.y, x0: s.x, dir: s.dir, left: GUN[s.kind].range + back, id: ++this.ids, dead: false }); }
 
   // on.hit(bolt, target), on.wall(bolt), on.fade(bolt), on.fly(bolt)
   step(room, targets, on) {
@@ -36,7 +38,7 @@ export class Bolts {
         const d = Math.min(0.25, go); go -= d; b.x += b.dir * d; b.left -= d;
         if (b.left <= 0 || b.x < -1 || b.x > room.w + 1) { b.dead = true; on.fade(b); }
       }
-      if (!b.dead) on.fly(b);
+      if (!b.dead && (b.x - b.x0) * b.dir >= 0) on.fly(b);
     }
     this.list = this.list.filter(b => !b.dead);
   }

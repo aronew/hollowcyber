@@ -138,11 +138,18 @@ def cells_of(sheet, k):
         if an in ('wallCatch', 'wallSlide', 'wallShoot') or (an == 'kick' and i == 0): c, dx = place(cell, k, 'wall')
         elif an == 'kick': c, _ = place(cell, k, 'hips', dx)
         else: c, _ = place(cell, k, 'ground' if n + 1 in sheet['grounded'] else 'air', lean=sheet.get('lean', 0))
-        if sheet.get('pin') is not None:
+        pin = sheet.get('pin')
+        if isinstance(pin, dict): pin = pin.get(str(n + 1))          # one value for the sheet, or one per frame
+        if pin is not None:
             # hold her neck still from frame to frame: the painter centres each pose in its cell, so the body would
             # lurch forward and back as the legs open and close
             ys, xs = np.where(scarf_red(c[..., :3].astype(np.float32)) & (c[..., 3] > 128))
-            if len(xs) > 20: c = np.roll(c, int(round(MOTION['centre'] + sheet['pin'] - xs.mean())), axis=1)
+            if len(xs) > 20: c = np.roll(c, int(round(MOTION['centre'] + pin - xs.mean())), axis=1)
+        if sheet.get('feet') is not None:
+            # or hold her feet still: a stance with an arm held out is centred on the arm too, which would slide
+            # her back every time she raised it
+            xs = np.where((c[GROUND - 28:GROUND, :, 3] > 128).any(axis=0))[0]
+            if len(xs): c = np.roll(c, int(round(MOTION['centre'] + sheet['feet'] - (xs.min() + xs.max()) / 2)), axis=1)
         up = sheet.get('lift', {}).get(str(n + 1), 0)
         if up: c = np.roll(c, -up, axis=0)
         out.append(c)

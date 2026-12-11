@@ -58,16 +58,20 @@ export class Hero {
   }
 
   // Where the bolt leaves the gun, in tiles. Off a wall she fires away from it.
-  muzzle() {
-    const dir = this.wall ? -this.wall : this.facing;
-    return { x: this.x + dir * 0.95, y: this.y + (this.sliding > 0 ? 0.4 : this.onGround ? 1.15 : 1.05), dir };
+  // The offsets are where the barrel's tip is in her drawings (sheets H13 to H15), pose by pose.
+  muzzle(kind) {
+    const dir = this.wall ? -this.wall : this.facing, blast = kind === 'blast', still = Math.abs(this.vx) < 0.1;
+    const o = this.sliding > 0 ? [1.0, 0.4] : this.wall ? [1.45, 1.1] : !this.onGround ? (blast ? [0.8, 1.05] : [0.95, 1.25])
+      : !still ? [1.0, 1.23] : blast ? [0.8, 1.48] : this.charge >= GUN.chargeFrom ? [1.1, 1.4] : [0.9, 1.48];
+    return { x: this.x + dir * o[0], y: this.y + o[1], dir, reach: o[0] };
   }
 
   fire(kind) {
-    const g = GUN[kind], mz = this.muzzle();
+    const g = GUN[kind], mz = this.muzzle(kind);
     if (this.atk) { this.atk = null; this.chainT = CHAIN_KEEP; }
     this.cell -= g.cost; this.regenT = GUN.regenWait; this.regenC = 0; this.gunCd = g.cd; this.gunPose = g.pose; this.gunKind = kind; this.gunDir = mz.dir;
-    this.shots.push({ kind, x: mz.x, y: mz.y, dir: mz.dir });
+    this.shots.push({ kind, x: mz.x, y: mz.y, dir: mz.dir, back: mz.reach - 0.3 });
+    this.lastMuzzle = mz;
     if (g.recoil && !this.wall) { this.recoilT = g.recoilSteps; this.recoilDir = -mz.dir; }
     this.events.push(kind);
   }

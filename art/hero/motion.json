@@ -510,6 +510,7 @@
     8
    ],
    "lean": 0,
+   "feet": 0,
    "anims": [
     {
      "name": "shoot",
@@ -592,6 +593,13 @@
    "rows": 2,
    "grounded": [],
    "lean": 0,
+   "pin": {
+    "1": 0,
+    "2": -8,
+    "3": -8,
+    "4": -44,
+    "5": -60
+   },
    "anims": [
     {
      "name": "airShoot",
