@@ -75,7 +75,6 @@ Fists and feet, no weapon yet. Attack is C or J; down is S or the down arrow. Th
   considered, so a slide could reach somewhere a room's lock meant to keep shut. Rooms need a check for one-tile
   gaps before this ships; set `SLIDE.ht` to her full height to make the slide a move that only looks low.
 - There is a training post near where she starts in each room, to hit.
-- Until sheets H9 to H12 are painted, one frame of a nearby animation stands in for each attack.
 
 `?abil=0` to `?abil=3` sets what she has: nothing, the dash, the wall, the second jump. The look test gives her all.
 
@@ -102,6 +101,6 @@ Fists and feet, no weapon yet. Attack is C or J; down is S or the down arrow. Th
 A finished sheet goes in `art/hero/sol/` under its card's file name; `python3 -I tools/hero/prep.py` cuts it, resizes
 her to her standing height (measured on the idle sheet), sets each frame down in its cell, shrinks it 8 times, snaps
 it to her colours (`art/hero/palette.json`) and writes `public/hero/`. The game shows each animation from its sheet as soon
-as the sheet is there, and the stand-in figure until then. Sheets H2 to H8 are in; H9 to H12 are not painted yet.
+as the sheet is there, and the stand-in figure until then. Sheets H2 to H12 are all in.
 
 Not drawn yet: getting hurt, resting at a bench, weapons, the later abilities.
