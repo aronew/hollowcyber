@@ -77,15 +77,15 @@ const SHEETS = [
     // lean: degrees prep.py tips the painted frames forward, for a sheet painted too upright. The sheet in use was
     // painted from this card and needs none.
     anims: [anim('run', true, [3, 3, 3, 3, 3, 3, 3, 3])], grounded: 'all', lean: 0,
-    ...frames('TASK: her run, a seamless loop of two strides, strict side view facing right. A flat-out sprint. THE LEAN: her whole torso tips forward about 35 degrees from upright and stays there in every frame, the hood leading, her head ahead of her hips, her hips ahead of her back foot. THE STRIDE: long and low; at each contact her two boots are about 300 px apart (nearly her own height), the front leg reaching far out ahead and the back leg stretched far out behind, almost a split. Between contacts the back heel kicks up high behind her. The arms pump hard opposite the legs with loose fists, the back elbow high. Her head stays almost level: the bounce is in the hips. She runs on the spot in the middle of the cell.', [
-      'Contact: the near leg reaching far ahead, almost straight, heel touching the ground line; the far leg stretched far behind with only the toe down; the boots about 300 px apart; the near arm driven back, the far arm forward.',
-      'Down: the weight landing on the near leg, the knee bent deep, the body at its lowest and still leaning; the far heel kicking up high behind her.',
-      'Passing: the far knee swinging forward under her, the near leg pushing straight back; the arms crossing at her sides.',
-      'Push-off: driving off the near toe with the leg stretched long behind, the far knee punching high and forward, both boots off the ground, the body stretched along its lean.',
-      'Contact: the far leg reaching far ahead, heel touching the ground line; the near leg stretched far behind; the boots about 300 px apart; the arms swapped.',
-      'Down: the weight landing on the far leg, the body at its lowest; the near heel kicking up high behind her.',
-      'Passing: the near knee swinging forward under her; the arms crossing.',
-      'Push-off: driving off the far toe, the near knee punching high, both boots off the ground: it leads back into frame 1.',
+    ...frames('TASK: her run, a seamless loop of two strides, strict side view facing right. A flat-out sprint. THE LEAN: her whole torso tips forward about 35 degrees from upright and stays there in every frame, the hood leading. THE STRIDE: long and low; at each contact her two boots are about 300 px apart (nearly her own height). THE LEGS MUST SWAP: she has a NEAR leg (the one closer to the viewer, drawn in the normal suit colour, overlapping the other) and a FAR leg (behind it, drawn clearly darker, with a darker boot). Frames 1–4 are the stride where the NEAR leg lands in front; frames 5–8 are the other stride, where the FAR leg lands in front. Frames 5–8 are NOT copies of frames 1–4: the legs and the arms have changed places. In frames 3 and 7 the two knees pass each other directly under her hips: this passing pose is what makes the swap read, do not skip it. The arms pump opposite the legs: when the near leg is forward the near arm is back. Her head stays almost level. She runs on the spot in the middle of the cell.', [
+      'Contact, near leg: the NEAR leg reaching far ahead, almost straight, heel touching the ground line; the FAR leg stretched far behind with only the toe down; the boots about 300 px apart; the near arm driven back, the far arm forward.',
+      'Down, near leg: the weight on the NEAR leg, its knee bent deep under her chest, the body at its lowest; the FAR leg behind her with the heel kicked up high.',
+      'Passing, near leg standing: the NEAR leg under her hips, pushing; the FAR knee swinging forward and passing right beside the near knee, the far foot tucked up under her; both knees together under the hips; the arms crossing at her sides.',
+      'Flight: the NEAR leg now stretched long BEHIND her after the push, toe pointed; the FAR knee punched high and FORWARD; both boots off the ground; the far arm back, the near arm forward.',
+      'Contact, far leg: the FAR (darker) leg reaching far ahead, almost straight, heel touching the ground line; the NEAR leg stretched far behind, overlapping nothing, with only the toe down; the far arm driven back, the near arm forward. The mirror of frame 1 with the legs and arms exchanged.',
+      'Down, far leg: the weight on the FAR leg, its knee bent deep; the NEAR leg behind her with the heel kicked up high, in front of the far leg in the drawing.',
+      'Passing, far leg standing: the FAR leg under her hips, pushing; the NEAR knee swinging forward and passing right beside it, the near foot tucked up; both knees together under the hips; the arms crossing.',
+      'Flight: the FAR leg stretched long BEHIND her; the NEAR knee punched high and FORWARD; both boots off the ground: it leads back into frame 1.',
     ]),
   },
   {
