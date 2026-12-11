@@ -22,7 +22,7 @@ export class Hero {
     this.wall = 0; this.wallStick = 0; this.wallCoyote = 0; this.wallSide = 0;   // wall: -1 left, 1 right, 0 none
     this.kick = 0; this.kickDir = 0;
     this.doubled = false; this.doubling = false; this.ds = 0;
-    this.atk = null; this.atkBuffer = 0; this.chain = null; this.chainT = 0; this.swings = 0;   // atk: { m, t, id, hit }
+    this.atk = null; this.atkBuffer = 0; this.downT = 0; this.chain = null; this.chainT = 0; this.swings = 0;   // atk: { m, t, id, hit }
     this.sliding = 0; this.ht = M.HT;
     this.landed = 0;                             // steps since landing (drives the squash)
     this.falling = 0;                            // steps spent falling, for the hard landing
@@ -64,6 +64,9 @@ export class Hero {
     if (inp.jumpPressed) this.buffer = M.BUFFER + 1;
     if (inp.dashPressed) this.dashBuffer = M.DASH_BUFFER + 1;
     if (inp.attackPressed) this.atkBuffer = ATTACK_BUFFER + 1;
+    // down counts for a few steps after it is let go, so down + attack need not land on the same step
+    if (inp.down) this.downT = 5; else if (this.downT > 0) this.downT--;
+    const dn = this.downT > 0;
     if (this.chainT > 0 && --this.chainT === 0) this.chain = null;
 
     // attacks. A move can be left for a jump or a dash once it has hit or its active part is over.
@@ -74,13 +77,16 @@ export class Hero {
       const a = this.atk, next = a && a.t > a.m.startup + a.m.active + 1 ? this.chain : null;
       if (!a || next) {
         if (inp.dir) this.facing = inp.dir;
-        this.startAttack(!this.onGround ? (inp.down ? 'dive' : 'airKick') : inp.down ? 'riser' : next || (this.chainT > 0 && this.chain) || 'jab1');
+        this.startAttack(!this.onGround ? (dn ? 'dive' : 'airKick') : dn ? 'riser' : next || (this.chainT > 0 && this.chain) || 'jab1');
       }
     }
+    // attack a moment before down: a jab or air kick still in its wind-up turns into the riser or the dive
+    const a1 = this.atk;
+    if (a1 && inp.down && a1.t <= 2 && !a1.hit && (a1.m.name === 'jab1' || a1.m.name === 'airKick')) { if (ev.length && ev[ev.length - 1].startsWith('swing:')) ev.pop(); this.startAttack(this.onGround ? 'riser' : 'dive'); }
     if (this.atkBuffer > 0) this.atkBuffer--;
 
     // slide: down + dash on the ground. Lower while it lasts; it runs on until there is room to stand.
-    if (ABIL >= 1 && inp.down && this.dashBuffer > 0 && this.onGround && this.sliding === 0 && this.dashing === 0 && this.dashCd <= 0 && (!this.atk || open)) {
+    if (ABIL >= 1 && dn && this.dashBuffer > 0 && this.onGround && this.sliding === 0 && this.dashing === 0 && this.dashCd <= 0 && (!this.atk || open)) {
       this.sliding = SLIDE.steps; this.slideId = ++this.swings; this.facing = inp.dir || this.facing; this.dashBuffer = 0; this.dashCd = M.DASH_CD;
       this.atk = null; this.ht = SLIDE.ht; ev.push('slide');
     }
