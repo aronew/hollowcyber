@@ -195,9 +195,9 @@ export class Glow {
         for (let i = 0; i < 3; i++) this.puff(X(rand(20, 60)), p.y - 3 * u, f * rand(0.5, 2.5), rand(-1.4, -0.2), rand(8, 14));
         break;
       case 'slash3':
-        this.arc(X(20), cy - 10 * u, 168, A(-2.5), A(1.35), { w: 56, col: 'neon', life: 18, follow, core: 0.6 });
-        this.arc(X(20), cy - 10 * u, 146, A(-2.3), A(1.2), { w: 26, col: 'purple', life: 24, follow, core: 0, grow: 30 });
-        this.arc(X(20), cy - 10 * u, 186, A(-1.6), A(1.1), { w: 10, col: 'white', life: 10, follow, core: 0 });
+        this.arc(X(20), cy - 10 * u, 152, A(-2.5), A(1.35), { w: 42, col: 'neon', life: 16, follow, core: 0.45 });
+        this.arc(X(20), cy - 10 * u, 134, A(-2.3), A(1.2), { w: 22, col: 'purple', life: 24, follow, core: 0, grow: 30 });
+        this.arc(X(20), cy - 10 * u, 168, A(-1.6), A(1.1), { w: 8, col: 'white', life: 10, follow, core: 0 });
         this.sparkBurst(X(150), p.y - 6 * u, A(-0.5), 0.9, 18, 6, 22, { cols: ['white', 'rose', 'neon', 'yellow'] });
         this.lineBurst(X(120), p.y - 10 * u, 6, { ang: A(0), spread: 0.25, d0: 18, scale: 0.8 });
         this.emberBurst(X(130), p.y - 30 * u, 10, 5); this.ring(X(150), p.y, 10, 120, { sy: 0.22, w: 8, col: 'white', life: 14 });

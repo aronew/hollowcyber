@@ -100,17 +100,17 @@ Fists and feet, no weapon yet. Attack is C or J; down is S or the down arrow. Th
 | H13 `hero_gun` | shoot, charge, blast |
 | H14 `hero_gun_run` | gunRun |
 | H15 `hero_gun_air` | airShoot, airBlast, wallShoot |
-| H16 `hero_sword` | slash1, slash2 (not painted yet) |
-| H17 `hero_sword_finish` | slash3 (not painted yet) |
-| H18 `hero_sword_air` | airSlash, dashSlash (not painted yet) |
+| H16 `hero_sword` | slash1, slash2 |
+| H17 `hero_sword_finish` | slash3 |
+| H18 `hero_sword_air` | airSlash, dashSlash |
 | H19 `hero_grapple` | grapThrow, grapReel, grapHang, fling (not painted yet) |
 
 A finished sheet goes in `art/hero/sol/` under its card's file name; `python3 -I tools/hero/prep.py` cuts it, resizes
 her to her standing height (measured on the idle sheet), sets each frame down in its cell, shrinks it 8 times, snaps
 it to her colours (`art/hero/palette.json`) and writes `public/hero/`. The game shows each animation from its sheet as soon
-as the sheet is there, and the stand-in figure until then. Sheets H2 to H15 are all in.
+as the sheet is there, and the stand-in figure until then. Sheets H2 to H18 are all in.
 
-Not drawn yet: the three sword sheets, the grapple sheet, getting hurt, resting at a bench, the later abilities.
+Not drawn yet: the grapple sheet, getting hurt, resting at a bench, the later abilities.
 
 ## The gun
 
@@ -147,8 +147,6 @@ Fists are fast and refill the gun; the sword is slower, reaches about twice as f
 and does not refill the gun. A sword press cuts in on a jab or cross (not on a finisher), and a punch can cut in on
 the first two sword cuts the same way. The dash cut leaves the dash exactly as it was (same speed, same 5.2 tiles),
 so it adds no reach.
-
-Until H16 to H18 are painted, her punches and kicks stand in under the blade's arcs.
 
 ## The grapple
 

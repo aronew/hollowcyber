@@ -134,6 +134,10 @@ def cells_of(sheet, k):
     out, dx = [], 0
     for n in range(sheet['cols'] * sheet['rows']):
         cell = a[(n // sheet['cols']) * CELL:(n // sheet['cols'] + 1) * CELL, (n % sheet['cols']) * CELL:(n % sheet['cols'] + 1) * CELL]
+        # drop stray specks the painter left: an opaque pixel with almost nothing opaque around it
+        op = (cell[..., 3] > 128).astype(np.int32); ii = np.pad(op, ((17, 16), (17, 16))).cumsum(0).cumsum(1)
+        near = ii[33:, 33:] - ii[:-33, 33:] - ii[33:, :-33] + ii[:-33, :-33]
+        if ((op > 0) & (near < 60)).any(): cell = cell.copy(); cell[(op > 0) & (near < 60), 3] = 0
         an, i = name[n]
         if an in ('wallCatch', 'wallSlide', 'wallShoot') or (an == 'kick' and i == 0): c, dx = place(cell, k, 'wall')
         elif an == 'kick': c, _ = place(cell, k, 'hips', dx)
@@ -148,7 +152,11 @@ def cells_of(sheet, k):
         if sheet.get('feet') is not None:
             # or hold her feet still: a stance with an arm held out is centred on the arm too, which would slide
             # her back every time she raised it
-            xs = np.where((c[GROUND - 28:GROUND, :, 3] > 128).any(axis=0))[0]
+            # (her boots are found by their grey, so a blade resting on the ground is not taken for a foot)
+            low = c[GROUND - 40:GROUND].astype(np.int32); r, g, b = low[..., 0], low[..., 1], low[..., 2]
+            grey = (low[..., 3] > 128) & (abs(r - g) < 22) & (b >= r - 4) & (b - r < 40) & (r > 70) & (r < 175)
+            xs = np.where(grey.sum(axis=0) >= 3)[0]
+            if len(xs) < 12: xs = np.where((low[..., 3] > 128).any(axis=0))[0]
             if len(xs): c = np.roll(c, int(round(MOTION['centre'] + sheet['feet'] - (xs.min() + xs.max()) / 2)), axis=1)
         up = sheet.get('lift', {}).get(str(n + 1), 0)
         if up: c = np.roll(c, -up, axis=0)

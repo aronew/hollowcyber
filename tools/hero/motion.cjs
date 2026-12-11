@@ -305,7 +305,7 @@ const SHEETS = [
   {
     id: 'H17', group: 'sword', file: 'hero_sword_finish', title: 'The finishing cut', size: EIGHT, attach: ['Your approved H1', 'A'], character: SWORD_CHARACTER,
     about: 'The third cut: a leaping overhead cut that carries her more than a tile forward and lands on tick 6. One animation of 8 drawings, 21 ticks.',
-    anims: [anim('slash3', false, [2, 3, 2, 2, 3, 3, 3, 3])], grounded: [1, 4, 5, 6, 7, 8], feet: 0,
+    anims: [anim('slash3', false, [2, 3, 2, 2, 3, 3, 3, 3])], grounded: [1, 4, 5, 6, 7, 8], feet: 0, lift: { 2: 36, 3: 44 },
     ...frames('TASK: her finishing sword cut, strict side view facing right. A short leap forward with the blade coming over the top in both hands and down to the ground in front of her. The game moves her forward: draw every frame in the middle of its cell. No trails, arcs, flashes or ground cracks: the game adds them.', [
       'Winding up: both hands on the hilt above her far shoulder, the blade pointing up and back, the knees bent, the weight on the back foot, the hood up, eyes on the target.',
       'Leaping: both boots just off the ground (about 30 px), the knees tucked, the arms lifting the blade straight up overhead, the body arched back like a drawn bow.',
