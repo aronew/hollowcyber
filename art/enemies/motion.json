@@ -1308,6 +1308,1317 @@
      "count": 1
     }
    ]
+  },
+  {
+   "id": "E21",
+   "file": "enemy_sump_pilgrim",
+   "name": "Sump Pilgrim",
+   "type": "Passive walker",
+   "home": "saltworks",
+   "also": [
+    "trunkways",
+    "blackout"
+   ],
+   "tough": 3,
+   "size": [
+    230,
+    400
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "walk",
+     "loop": true,
+     "ticks": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "bristle",
+     "loop": true,
+     "ticks": [
+      6,
+      6
+     ],
+     "first": 4,
+     "count": 2
+    },
+    {
+     "name": "swing",
+     "loop": false,
+     "ticks": [
+      5
+     ],
+     "first": 6,
+     "count": 1
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E22",
+   "file": "enemy_latch_widow",
+   "name": "Latch Widow",
+   "type": "Climber",
+   "home": "chargeworks",
+   "also": [
+    "trunkways",
+    "furnace-rim"
+   ],
+   "tough": 3,
+   "size": [
+    400,
+    260
+   ],
+   "air": false,
+   "wall": true,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "crawl",
+     "loop": true,
+     "ticks": [
+      7,
+      7,
+      7,
+      7
+     ],
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "reach",
+     "loop": false,
+     "ticks": [
+      8
+     ],
+     "first": 4,
+     "count": 1
+    },
+    {
+     "name": "snap",
+     "loop": false,
+     "ticks": [
+      3,
+      7
+     ],
+     "first": 5,
+     "count": 2
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E23",
+   "file": "enemy_ribbon_leech",
+   "name": "Ribbon Leech",
+   "type": "Floater",
+   "home": "saltworks",
+   "also": [
+    "blackout",
+    "coldsink"
+   ],
+   "tough": 3,
+   "size": [
+    300,
+    380
+   ],
+   "air": true,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "drift",
+     "loop": true,
+     "ticks": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "bite",
+     "loop": true,
+     "ticks": [
+      5,
+      5
+     ],
+     "first": 4,
+     "count": 2
+    },
+    {
+     "name": "struck",
+     "loop": false,
+     "ticks": [
+      6
+     ],
+     "first": 6,
+     "count": 1
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E24",
+   "file": "enemy_saw_shrike",
+   "name": "Saw Shrike",
+   "type": "Air swooper",
+   "home": "driftyard",
+   "also": [
+    "furnace-rim",
+    "saltworks"
+   ],
+   "tough": 3,
+   "size": [
+    380,
+    300
+   ],
+   "air": true,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "hover",
+     "loop": true,
+     "ticks": [
+      5,
+      5,
+      5
+     ],
+     "first": 0,
+     "count": 3
+    },
+    {
+     "name": "rear",
+     "loop": false,
+     "ticks": [
+      10
+     ],
+     "first": 3,
+     "count": 1
+    },
+    {
+     "name": "dive",
+     "loop": true,
+     "ticks": [
+      4,
+      4
+     ],
+     "first": 4,
+     "count": 2
+    },
+    {
+     "name": "climb",
+     "loop": false,
+     "ticks": [
+      8
+     ],
+     "first": 6,
+     "count": 1
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E25",
+   "file": "enemy_balloon_sniper",
+   "name": "Balloon Sniper",
+   "type": "Air shooter",
+   "home": "driftyard",
+   "also": [
+    "fiberwood",
+    "galleria"
+   ],
+   "tough": 2,
+   "size": [
+    330,
+    400
+   ],
+   "air": true,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "hover",
+     "loop": true,
+     "ticks": [
+      6,
+      6,
+      6
+     ],
+     "first": 0,
+     "count": 3
+    },
+    {
+     "name": "inhale",
+     "loop": false,
+     "ticks": [
+      8,
+      8
+     ],
+     "first": 3,
+     "count": 2
+    },
+    {
+     "name": "fire",
+     "loop": false,
+     "ticks": [
+      3,
+      8
+     ],
+     "first": 5,
+     "count": 2
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E26",
+   "file": "enemy_rivet_rat",
+   "name": "Rivet Rat",
+   "type": "Ground chaser",
+   "home": "trunkways",
+   "also": [
+    "chargeworks",
+    "driftyard"
+   ],
+   "tough": 4,
+   "size": [
+    400,
+    230
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "run",
+     "loop": true,
+     "ticks": [
+      5,
+      5,
+      5,
+      5
+     ],
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "rear",
+     "loop": false,
+     "ticks": [
+      9
+     ],
+     "first": 4,
+     "count": 1
+    },
+    {
+     "name": "pounce",
+     "loop": false,
+     "ticks": [
+      3,
+      8
+     ],
+     "first": 5,
+     "count": 2
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E27",
+   "file": "enemy_hookstep",
+   "name": "Hookstep",
+   "type": "Lunger",
+   "home": "trunkways",
+   "also": [
+    "galleria",
+    "relay-town"
+   ],
+   "tough": 5,
+   "size": [
+    300,
+    330
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "step",
+     "loop": true,
+     "ticks": [
+      8,
+      8,
+      8
+     ],
+     "first": 0,
+     "count": 3
+    },
+    {
+     "name": "windup",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 3,
+     "count": 1
+    },
+    {
+     "name": "thrust",
+     "loop": false,
+     "ticks": [
+      3,
+      10
+     ],
+     "first": 4,
+     "count": 2
+    },
+    {
+     "name": "recover",
+     "loop": false,
+     "ticks": [
+      10
+     ],
+     "first": 6,
+     "count": 1
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E28",
+   "file": "enemy_traffic_witch",
+   "name": "Traffic Witch",
+   "type": "Ground shooter",
+   "home": "trunkways",
+   "also": [
+    "galleria",
+    "relay-town"
+   ],
+   "tough": 4,
+   "size": [
+    330,
+    320
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "walk",
+     "loop": true,
+     "ticks": [
+      8,
+      8,
+      8
+     ],
+     "first": 0,
+     "count": 3
+    },
+    {
+     "name": "plant",
+     "loop": false,
+     "ticks": [
+      14
+     ],
+     "first": 3,
+     "count": 1
+    },
+    {
+     "name": "fire",
+     "loop": false,
+     "ticks": [
+      3,
+      8
+     ],
+     "first": 4,
+     "count": 2
+    },
+    {
+     "name": "settle",
+     "loop": false,
+     "ticks": [
+      8
+     ],
+     "first": 6,
+     "count": 1
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E29",
+   "file": "enemy_lift_fang",
+   "name": "Lift Fang",
+   "type": "Ambusher",
+   "home": "proving-stack",
+   "also": [
+    "trunkways",
+    "chargeworks",
+    "coldsink"
+   ],
+   "tough": 6,
+   "size": [
+    340,
+    380
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "hide",
+     "loop": false,
+     "ticks": [
+      50
+     ],
+     "first": 0,
+     "count": 1
+    },
+    {
+     "name": "unfold",
+     "loop": false,
+     "ticks": [
+      5,
+      5
+     ],
+     "first": 1,
+     "count": 2
+    },
+    {
+     "name": "bite",
+     "loop": false,
+     "ticks": [
+      8,
+      4
+     ],
+     "first": 3,
+     "count": 2
+    },
+    {
+     "name": "shuffle",
+     "loop": true,
+     "ticks": [
+      8,
+      8
+     ],
+     "first": 5,
+     "count": 2
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E30",
+   "file": "enemy_jackhammer_hare",
+   "name": "Jackhammer Hare",
+   "type": "Hopper",
+   "home": "furnace-rim",
+   "also": [
+    "chargeworks",
+    "proving-stack"
+   ],
+   "tough": 3,
+   "size": [
+    300,
+    330
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "sit",
+     "loop": true,
+     "ticks": [
+      12,
+      12
+     ],
+     "first": 0,
+     "count": 2
+    },
+    {
+     "name": "crouch",
+     "loop": false,
+     "ticks": [
+      10
+     ],
+     "first": 2,
+     "count": 1
+    },
+    {
+     "name": "rise",
+     "loop": false,
+     "ticks": [
+      6
+     ],
+     "first": 3,
+     "count": 1
+    },
+    {
+     "name": "top",
+     "loop": false,
+     "ticks": [
+      6
+     ],
+     "first": 4,
+     "count": 1
+    },
+    {
+     "name": "fall",
+     "loop": false,
+     "ticks": [
+      6
+     ],
+     "first": 5,
+     "count": 1
+    },
+    {
+     "name": "land",
+     "loop": false,
+     "ticks": [
+      8
+     ],
+     "first": 6,
+     "count": 1
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E31",
+   "file": "enemy_prism_nail",
+   "name": "Prism Nail",
+   "type": "Turret",
+   "home": "coldsink",
+   "also": [
+    "null-core",
+    "proving-stack",
+    "galleria"
+   ],
+   "tough": 6,
+   "size": [
+    380,
+    300
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "idle",
+     "loop": true,
+     "ticks": [
+      14,
+      14
+     ],
+     "first": 0,
+     "count": 2
+    },
+    {
+     "name": "charge",
+     "loop": false,
+     "ticks": [
+      8,
+      8
+     ],
+     "first": 2,
+     "count": 2
+    },
+    {
+     "name": "fire",
+     "loop": false,
+     "ticks": [
+      3
+     ],
+     "first": 4,
+     "count": 1
+    },
+    {
+     "name": "vent",
+     "loop": false,
+     "ticks": [
+      8,
+      8
+     ],
+     "first": 5,
+     "count": 2
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E32",
+   "file": "enemy_vault_snail",
+   "name": "Vault Snail",
+   "type": "Shielded",
+   "home": "galleria",
+   "also": [
+    "coldsink",
+    "saltworks"
+   ],
+   "tough": 7,
+   "size": [
+    420,
+    330
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "walk",
+     "loop": true,
+     "ticks": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "brace",
+     "loop": false,
+     "ticks": [
+      10
+     ],
+     "first": 4,
+     "count": 1
+    },
+    {
+     "name": "shove",
+     "loop": false,
+     "ticks": [
+      4,
+      10
+     ],
+     "first": 5,
+     "count": 2
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E33",
+   "file": "enemy_matchstick_kid",
+   "name": "Matchstick Kid",
+   "type": "Exploder",
+   "home": "furnace-rim",
+   "also": [
+    "blackout",
+    "chargeworks"
+   ],
+   "tough": 1,
+   "size": [
+    250,
+    360
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "run",
+     "loop": true,
+     "ticks": [
+      4,
+      4,
+      4,
+      4
+     ],
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "swell",
+     "loop": false,
+     "ticks": [
+      8,
+      8,
+      8
+     ],
+     "first": 4,
+     "count": 3
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E34",
+   "file": "enemy_patchwork_eel",
+   "name": "Patchwork Eel",
+   "type": "Splitter",
+   "home": "blackout",
+   "also": [
+    "saltworks",
+    "coldsink"
+   ],
+   "tough": 5,
+   "size": [
+    420,
+    280
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "slide",
+     "loop": true,
+     "ticks": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "split",
+     "loop": false,
+     "ticks": [
+      10
+     ],
+     "first": 4,
+     "count": 1
+    },
+    {
+     "name": "small",
+     "loop": true,
+     "ticks": [
+      6,
+      6
+     ],
+     "first": 5,
+     "count": 2
+    },
+    {
+     "name": "smallDead",
+     "loop": false,
+     "ticks": [
+      10
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E35",
+   "file": "enemy_egg_exchange",
+   "name": "Egg Exchange",
+   "type": "Spawner",
+   "home": "driftyard",
+   "also": [
+    "blackout",
+    "saltworks"
+   ],
+   "tough": 9,
+   "size": [
+    460,
+    330
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "pulse",
+     "loop": true,
+     "ticks": [
+      14,
+      14,
+      14
+     ],
+     "first": 0,
+     "count": 3
+    },
+    {
+     "name": "birth",
+     "loop": false,
+     "ticks": [
+      8,
+      8
+     ],
+     "first": 3,
+     "count": 2
+    },
+    {
+     "name": "grub",
+     "loop": true,
+     "ticks": [
+      8,
+      8
+     ],
+     "first": 5,
+     "count": 2
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      14
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E36",
+   "file": "enemy_staple_flea",
+   "name": "Staple Flea",
+   "type": "Swarm",
+   "home": "galleria",
+   "also": [
+    "trunkways",
+    "relay-town",
+    "chargeworks"
+   ],
+   "tough": 1,
+   "size": [
+    150,
+    130
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "hop",
+     "loop": true,
+     "ticks": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "spring",
+     "loop": false,
+     "ticks": [
+      4,
+      6
+     ],
+     "first": 4,
+     "count": 2
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      5,
+      8
+     ],
+     "first": 6,
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "E37",
+   "file": "enemy_keg_lobster",
+   "name": "Keg Lobster",
+   "type": "Lobber",
+   "home": "saltworks",
+   "also": [
+    "driftyard",
+    "furnace-rim"
+   ],
+   "tough": 5,
+   "size": [
+    400,
+    300
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "shuffle",
+     "loop": true,
+     "ticks": [
+      9,
+      9,
+      9
+     ],
+     "first": 0,
+     "count": 3
+    },
+    {
+     "name": "scoop",
+     "loop": false,
+     "ticks": [
+      8,
+      8
+     ],
+     "first": 3,
+     "count": 2
+    },
+    {
+     "name": "lob",
+     "loop": false,
+     "ticks": [
+      3,
+      9
+     ],
+     "first": 5,
+     "count": 2
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E38",
+   "file": "enemy_mirror_runner",
+   "name": "Mirror Runner",
+   "type": "Teleporter",
+   "home": "null-core",
+   "also": [
+    "proving-stack",
+    "galleria",
+    "blackout"
+   ],
+   "tough": 4,
+   "size": [
+    260,
+    400
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "stand",
+     "loop": true,
+     "ticks": [
+      12,
+      12
+     ],
+     "first": 0,
+     "count": 2
+    },
+    {
+     "name": "vanish",
+     "loop": false,
+     "ticks": [
+      4,
+      4
+     ],
+     "first": 2,
+     "count": 2
+    },
+    {
+     "name": "aim",
+     "loop": false,
+     "ticks": [
+      10
+     ],
+     "first": 4,
+     "count": 1
+    },
+    {
+     "name": "throw",
+     "loop": false,
+     "ticks": [
+      3,
+      9
+     ],
+     "first": 5,
+     "count": 2
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      12
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "E39",
+   "file": "enemy_puff_relay",
+   "name": "Puff Relay",
+   "type": "Bounce target",
+   "home": "proving-stack",
+   "also": [
+    "fiberwood",
+    "saltworks",
+    "galleria",
+    "null-core"
+   ],
+   "tough": 0,
+   "size": [
+    260,
+    300
+   ],
+   "air": true,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "bob",
+     "loop": true,
+     "ticks": [
+      14,
+      14,
+      14,
+      14
+     ],
+     "first": 0,
+     "count": 4
+    },
+    {
+     "name": "squash",
+     "loop": false,
+     "ticks": [
+      3,
+      4
+     ],
+     "first": 4,
+     "count": 2
+    },
+    {
+     "name": "rebound",
+     "loop": false,
+     "ticks": [
+      6,
+      10
+     ],
+     "first": 6,
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "E40",
+   "file": "enemy_bellows_bull",
+   "name": "Bellows Bull",
+   "type": "Dormant brute",
+   "home": "proving-stack",
+   "also": [
+    "furnace-rim",
+    "chargeworks",
+    "trunkways"
+   ],
+   "tough": 10,
+   "size": [
+    470,
+    380
+   ],
+   "air": false,
+   "wall": false,
+   "cols": 4,
+   "rows": 2,
+   "anims": [
+    {
+     "name": "sleep",
+     "loop": true,
+     "ticks": [
+      40
+     ],
+     "first": 0,
+     "count": 1
+    },
+    {
+     "name": "wake",
+     "loop": false,
+     "ticks": [
+      8,
+      8
+     ],
+     "first": 1,
+     "count": 2
+    },
+    {
+     "name": "charge",
+     "loop": true,
+     "ticks": [
+      9,
+      9
+     ],
+     "first": 3,
+     "count": 2
+    },
+    {
+     "name": "rear",
+     "loop": false,
+     "ticks": [
+      14
+     ],
+     "first": 5,
+     "count": 1
+    },
+    {
+     "name": "stamp",
+     "loop": false,
+     "ticks": [
+      4
+     ],
+     "first": 6,
+     "count": 1
+    },
+    {
+     "name": "dead",
+     "loop": false,
+     "ticks": [
+      14
+     ],
+     "first": 7,
+     "count": 1
+    }
+   ]
   }
  ]
 }

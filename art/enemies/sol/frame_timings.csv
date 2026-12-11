@@ -1,0 +1,113 @@
+enemy,file,frame_1_based,row_1_based,column_1_based,ticks,milliseconds,pose
+chrome_duelist,chrome_duelist.png,1,1,1,8,160,Step forward
+chrome_duelist,chrome_duelist.png,2,1,2,8,160,Feet close; taller
+chrome_duelist,chrome_duelist.png,3,1,3,8,160,Step forward; sink
+chrome_duelist,chrome_duelist.png,4,1,4,12,240,Wind-up warning
+chrome_duelist,chrome_duelist.png,5,2,1,3,60,Thrust
+chrome_duelist,chrome_duelist.png,6,2,2,10,200,Thrust held
+chrome_duelist,chrome_duelist.png,7,2,3,10,200,Vulnerable recovery
+chrome_duelist,chrome_duelist.png,8,2,4,12,240,Death
+ash_broker,ash_broker.png,1,1,1,8,160,Near boot forward
+ash_broker,ash_broker.png,2,1,2,8,160,Passing step
+ash_broker,ash_broker.png,3,1,3,8,160,Far boot forward
+ash_broker,ash_broker.png,4,1,4,14,280,Plant warning
+ash_broker,ash_broker.png,5,2,1,3,60,Fire
+ash_broker,ash_broker.png,6,2,2,8,160,Recoil
+ash_broker,ash_broker.png,7,2,3,8,160,Work action; settle
+ash_broker,ash_broker.png,8,2,4,12,240,Death
+snack_mimic,snack_mimic.png,1,1,1,50,1000,Hidden machine
+snack_mimic,snack_mimic.png,2,1,2,5,100,Unfolding
+snack_mimic,snack_mimic.png,3,1,3,5,100,Unfolded
+snack_mimic,snack_mimic.png,4,1,4,8,160,Open-jaw warning
+snack_mimic,snack_mimic.png,5,2,1,4,80,Bite shut
+snack_mimic,snack_mimic.png,6,2,2,8,160,Near leg shuffle
+snack_mimic,snack_mimic.png,7,2,3,8,160,Far leg shuffle
+snack_mimic,snack_mimic.png,8,2,4,12,240,Death
+springgut,springgut.png,1,1,1,12,240,Sit; throat puffed
+springgut,springgut.png,2,1,2,12,240,Sit; throat drawn in
+springgut,springgut.png,3,1,3,10,200,Crouch warning
+springgut,springgut.png,4,1,4,6,120,Launch
+springgut,springgut.png,5,2,1,6,120,Jump apex
+springgut,springgut.png,6,2,2,6,120,Falling spread
+springgut,springgut.png,7,2,3,8,160,Landing squash
+springgut,springgut.png,8,2,4,12,240,Death
+pipe_organ,pipe_organ.png,1,1,1,14,280,Idle quarter gauge
+pipe_organ,pipe_organ.png,2,1,2,14,280,Idle third gauge
+pipe_organ,pipe_organ.png,3,1,3,8,160,Charging
+pipe_organ,pipe_organ.png,4,1,4,8,160,Fully charged warning
+pipe_organ,pipe_organ.png,5,2,1,3,60,Fire
+pipe_organ,pipe_organ.png,6,2,2,8,160,Vent open
+pipe_organ,pipe_organ.png,7,2,3,8,160,Vent closing
+pipe_organ,pipe_organ.png,8,2,4,12,240,Death
+doorbreaker,doorbreaker.png,1,1,1,10,200,Near boot forward
+doorbreaker,doorbreaker.png,2,1,2,10,200,Weight forward
+doorbreaker,doorbreaker.png,3,1,3,10,200,Far boot forward
+doorbreaker,doorbreaker.png,4,1,4,10,200,Weight over
+doorbreaker,doorbreaker.png,5,2,1,10,200,Brace warning
+doorbreaker,doorbreaker.png,6,2,2,4,80,Shove
+doorbreaker,doorbreaker.png,7,2,3,10,200,Exposed recovery
+doorbreaker,doorbreaker.png,8,2,4,12,240,Death
+boil_runner,boil_runner.png,1,1,1,4,80,Near leg contact
+boil_runner,boil_runner.png,2,1,2,4,80,Passing flight
+boil_runner,boil_runner.png,3,1,3,4,80,Far leg contact
+boil_runner,boil_runner.png,4,1,4,4,80,Flight; boil squash
+boil_runner,boil_runner.png,5,2,1,8,160,Swelling 125 percent
+boil_runner,boil_runner.png,6,2,2,8,160,Swelling 150 percent
+boil_runner,boil_runner.png,7,2,3,8,160,Full swelling warning
+boil_runner,boil_runner.png,8,2,4,12,240,Deflated remains
+gel_choir,gel_choir.png,1,1,1,10,200,Tall ooze
+gel_choir,gel_choir.png,2,1,2,10,200,Forward slump
+gel_choir,gel_choir.png,3,1,3,10,200,Low spread
+gel_choir,gel_choir.png,4,1,4,10,200,Rise
+gel_choir,gel_choir.png,5,2,1,10,200,Split
+gel_choir,gel_choir.png,6,2,2,6,120,Small slime squash
+gel_choir,gel_choir.png,7,2,3,6,120,Small slime hop
+gel_choir,gel_choir.png,8,2,4,10,200,Small slime death
+motherboard,motherboard.png,1,1,1,14,280,Rest pulse
+motherboard,motherboard.png,2,1,2,14,280,Swollen pulse
+motherboard,motherboard.png,3,1,3,14,280,Thin pulse
+motherboard,motherboard.png,4,1,4,8,160,Birth warning
+motherboard,motherboard.png,5,2,1,8,160,Grub emerging
+motherboard,motherboard.png,6,2,2,8,160,Grub stretched
+motherboard,motherboard.png,7,2,3,8,160,Grub hump
+motherboard,motherboard.png,8,2,4,14,280,Nest death
+glass_gnat,glass_gnat.png,1,1,1,2,40,Wings up
+glass_gnat,glass_gnat.png,2,1,2,2,40,Wings back
+glass_gnat,glass_gnat.png,3,1,3,2,40,Wings level
+glass_gnat,glass_gnat.png,4,1,4,2,40,Wings forward
+glass_gnat,glass_gnat.png,5,2,1,4,80,Dart warning
+glass_gnat,glass_gnat.png,6,2,2,6,120,Dart
+glass_gnat,glass_gnat.png,7,2,3,5,100,Break apart
+glass_gnat,glass_gnat.png,8,2,4,8,160,Shards
+vatback,vatback.png,1,1,1,9,180,Near foot waddle
+vatback,vatback.png,2,1,2,9,180,High passing
+vatback,vatback.png,3,1,3,9,180,Far foot waddle
+vatback,vatback.png,4,1,4,8,160,Gulp
+vatback,vatback.png,5,2,1,8,160,Full gulp warning
+vatback,vatback.png,6,2,2,3,60,Spit
+vatback,vatback.png,7,2,3,9,180,Recovery
+vatback,vatback.png,8,2,4,12,240,Death
+null_saint,null_saint.png,1,1,1,12,240,Float
+null_saint,null_saint.png,2,1,2,12,240,Higher float
+null_saint,null_saint.png,3,1,3,4,80,Pinched vanish
+null_saint,null_saint.png,4,1,4,4,80,Sliver vanish
+null_saint,null_saint.png,5,2,1,10,200,Raised blade warning
+null_saint,null_saint.png,6,2,2,3,60,Strike
+null_saint,null_saint.png,7,2,3,9,180,Vulnerable recovery
+null_saint,null_saint.png,8,2,4,12,240,Empty robe death
+jelly_float,jelly_float.png,1,1,1,14,280,Rest bob
+jelly_float,jelly_float.png,2,1,2,14,280,Higher bob
+jelly_float,jelly_float.png,3,1,3,14,280,Rest; tendrils left
+jelly_float,jelly_float.png,4,1,4,14,280,Lower bob
+jelly_float,jelly_float.png,5,2,1,3,60,Squash
+jelly_float,jelly_float.png,6,2,2,4,80,Deep squash
+jelly_float,jelly_float.png,7,2,3,6,120,Rebound
+jelly_float,jelly_float.png,8,2,4,10,200,Settle
+kiln_sleeper,kiln_sleeper.png,1,1,1,40,800,Sleeping boulder
+kiln_sleeper,kiln_sleeper.png,2,1,2,8,160,Waking
+kiln_sleeper,kiln_sleeper.png,3,1,3,8,160,Awake
+kiln_sleeper,kiln_sleeper.png,4,1,4,11,220,Near fist walk
+kiln_sleeper,kiln_sleeper.png,5,2,1,11,220,Far fist walk
+kiln_sleeper,kiln_sleeper.png,6,2,2,14,280,Rearing warning
+kiln_sleeper,kiln_sleeper.png,7,2,3,4,80,Slam
+kiln_sleeper,kiln_sleeper.png,8,2,4,14,280,Death

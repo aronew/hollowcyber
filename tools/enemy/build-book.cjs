@@ -61,13 +61,14 @@ fs.writeFileSync(path.join(ROOT, 'art', 'enemies', 'motion.json'), JSON.stringif
 
 // ---- design/enemies.md ---------------------------------------------------------------------------------------
 const byPlace = places.map(b => [b, M.ENEMIES.filter(e => e.home === b.id), M.ENEMIES.filter(e => e.also.includes(b.id))]);
+const painted = e => fs.existsSync(path.join(ROOT, 'art', 'enemies', 'sol', e.slug + '.png'));
 const md = `# Enemies
 
 Built by \`tools/enemy/build-book.cjs\` from \`tools/enemy/roster.cjs\`. Change the roster there, not here.
 
-Twenty enemies, one for each way an enemy can behave. The concept art is in \`art/enemies/concept/\` (three sheets
-and one cut-out picture per enemy). The animation prompts are in \`docs/enemy-motion-book.html\`. None of them is in
-the game yet.
+${M.ENEMIES.length} enemies, two for each way an enemy can behave. The concept art is in \`art/enemies/concept/\` (six sheets
+and one cut-out picture per enemy). The animation prompts are in \`docs/enemy-motion-book.html\`. Painted sheets are
+in \`art/enemies/sol/\`: ${M.ENEMIES.filter(painted).length} of ${M.ENEMIES.length} so far, and those are in the game.
 
 **Who they are.** What grew in the city after its governing machine went silent: things half creature and half
 hardware, made from what each district left lying about (cable, vending machines, train doors, vats, server racks).
@@ -115,7 +116,7 @@ const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const thumb = e => { const p = path.join(ROOT, 'art', 'enemies', 'thumb', e.slug + '.jpg'); return fs.existsSync(p) ? 'data:image/jpeg;base64,' + fs.readFileSync(p).toString('base64') : ''; };
 const colour = id => places.find(b => b.id === id).color;
 const card = e => `<article class="card" id="${e.id}">
-  <header><span class="id">${e.id}</span><h3>${esc(e.name)}</h3><span class="type">${esc(e.type)}</span><span class="save">Save as <code>enemy_${e.slug}.png</code></span></header>
+  <header><span class="id">${e.id}</span><h3>${esc(e.name)}</h3><span class="type">${esc(e.type)}</span>${painted(e) ? '<span class="save done">Painted · in the game</span>' : `<span class="save">Save as <code>enemy_${e.slug}.png</code></span>`}</header>
   <div class="row">${thumb(e) ? `<img src="${thumb(e)}" alt="${esc(e.name)} concept">` : ''}<div>
   <p>${esc(e.does)}</p>
   <dl><dt>Lives in</dt><dd><span class="sw" style="background:${colour(e.home)}"></span>${esc(placeName(e.home))}${e.also.length ? '; also ' + e.also.map(placeName).map(esc).join(', ') : ''}</dd>
@@ -163,11 +164,12 @@ const html = `<!doctype html>
   pre { white-space: pre-wrap; word-break: break-word; background:#0a090d; border:1px solid var(--line); border-radius: 8px; padding: 12px; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; color:#d8d3e2; max-height: 460px; overflow:auto; }
   ol, ul { padding-left: 22px; } li { margin: 5px 0; }
   .fix { border-top: 1px solid var(--line); padding: 10px 0; } .fix strong { display:block; } .fix button { margin-top: 6px; background:none; border:1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor:pointer; min-height: 36px; }
+  .save.done { color: #7fe0a8; }
   .sw { display:inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border:1px solid #0006; }
 </style></head><body><main>
 <div class="eyebrow">Hollowcyber · prompt book</div>
 <h1>The enemy book</h1>
-<p class="lead">${M.ENEMIES.length} enemies from your concept sheets, one animation sheet each: ${M.ENEMIES.length * 8} drawings. Each card has the enemy's picture to attach and a prompt to copy. The timings are set so a finished sheet can go straight into the game.</p>
+<p class="lead">${M.ENEMIES.length} enemies from your concept sheets, one animation sheet each. ${M.ENEMIES.filter(painted).length} are painted and in the game; ${M.ENEMIES.filter(e => !painted(e)).length} are left to paint (E21 to E40). Each card has the enemy's picture to attach and a prompt to copy. The timings are set so a finished sheet can go straight into the game.</p>
 <nav><a href="#rules">The rules</a><a href="#table">The roster</a><a href="#where">Who lives where</a><a href="#workflow">How to use it</a><a href="#cards">The cards</a><a href="#fixes">If Sol falls short</a></nav>
 
 <h2 id="rules">The rules</h2>
