@@ -1,7 +1,7 @@
 # hollowcyber
 
 A 2D interconnected metroidvania in a cyber setting. This repository so far holds the world design, a blockout tile
-grid for every room, and a one-room look test:
+grid for every room, the whole world walkable in one simple style, and an older one-room look test:
 
 | Path | What it is |
 |---|---|
@@ -14,7 +14,8 @@ grid for every room, and a one-room look test:
 | `world/rooms/` | the tile grid of every room, one file each, proven by the kit's movement search |
 | `world/rooms-report.json` | seed, tries, lock geometry and proof result for every room |
 | `docs/world-rooms.png` | the map with every room's grid drawn in, 1 pixel per tile |
-| `src/` | the look test: rooms R12, R5, R2 and R61 running in Phaser 4, with a placeholder hero |
+| `src/` | the game in Phaser 4: the world walk (`scenes/WorldScene.js`, `world/`) and the street look test (`scenes/RoomScene.js`, `look/`, `rooms/`) |
+| `public/world/pack.json` | every room packed for the game, written by `node tools/pack-world.js` |
 | `design/hero.md` | the hero: how she looks, how she moves, her animations |
 | `docs/hero-motion-book.html` | the prompts for her animation sheets, built by `tools/hero/build-book.cjs` |
 | `tools/hero/` | her animation cards, the book builder, and `prep.py`, which turns a painted sheet into game sprites |
@@ -24,7 +25,48 @@ grid for every room, and a one-room look test:
 
 ![World map](world/map.svg)
 
+## The world
+
+![Twelve of the thirteen places](docs/world-places.jpg)
+
+The page opens on the world: all 188 rooms, drawn from their tile grids in one simple style and joined through
+their gates. The style is the one of the approved painting of R2: dark rock outside, a crust of chunky blocks with a
+lit rim along every edge, flat haze inside with faint silhouettes, and a little furniture (lamps, brackets, chains,
+cables, plates at the gates).
+
+Each of the thirteen places has its own colours, furniture and weather, set in one table (`src/world/biomes.js`),
+so one glance says where you are:
+
+| Place | Rooms | Signature | Air | What marks it |
+|---|---|---|---|---|
+| The Intake | 1 | steel grey | grey, rain | louvre banks, white work lamps |
+| Relay Town | 3 | amber | dusty purple, lantern motes | amber lamps and bulbs, brass plates, lit windows |
+| Trunkways | 31 | blue | deep blue, rain | truss viaducts, blue tube lights, signals |
+| Fiberwood | 21 | green | dark teal, drifting spores | glowing fibre strands, moss on every top, sprouts |
+| Saltworks | 19 | bone white | pale grey, falling flakes | salt on every top, icicles, battery racks |
+| Driftyard | 11 | tan | brown, blown dust | scrap heaps, hooks and chains, bale walls |
+| The Galleria | 27 | hot pink | magenta, rain | neon tubes, kiosks, shopfront floors |
+| Coldsink | 12 | cyan | dark cyan, drips | frost, pipes, coolant that lights the room |
+| Chargeworks | 20 | yellow | olive, sparks | crystals, capacitor banks |
+| Blackout | 15 | violet | near black | dark away from her; unlit rooms are black beyond her light |
+| Furnace Rim | 11 | orange | red-brown, embers | glowing vents, molten pools, chimney stacks |
+| Null Core | 8 | periwinkle | pale blue, rising motes | clean blocks, monoliths, nothing else |
+| Proving Stack | 9 | red | dark crimson, scan lines | hazard stripes, striped posts, steel plate |
+
+Coming into a new place shows its name, tier and the ability that opens it; the corner always names the place and
+the room; every gate has a plate naming where it leads, framed in that place's colour; M shows the map.
+
+Walk out through a gate to change room, press down at a door to enter a side room. N steps to the next room, B to
+the next place, and the chips at the top jump to a place. `#R57` in the address starts in that room.
+
+What is not there yet: enemies are not drawn, locks are drawn but stand open (the walk is for seeing every room),
+and grapple anchors are hung by a rule, not by hand. Everything is drawn by code from the room's seed; a place's
+pieces can later be replaced by painted ones, and a hand-painted room can replace its drawn one.
+
 ## The look test
+
+The street look test is the older one-room study with depth, rain and paintings. It is at `#street`
+(`#street-R5-painted`, or `?room=R2`).
 
 ![Room R12 in the look test](docs/look-R12.png)
 

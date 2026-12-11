@@ -487,7 +487,7 @@ export class RoomScene extends Phaser.Scene {
 // The room's street: the ground height with the most floor, and where it runs.
 function roomStreet(room) { return roadOf(room, surfaces(room)); }
 
-function heroTexture(scene, pal, key, pose) {
+export function heroTexture(scene, pal, key, pose) {
   const L = layer(key, [0, 0, 1.25, 2.0], TILE), g = L.g;
   const legs = { a: [[0.44, 0], [0.66, 0]], b: [[0.34, 0.05], [0.76, 0]], j: [[0.4, 0.2], [0.7, 0.1]] }[pose];
   for (const [lx, ly] of legs) box(g, lx, ly, 0.17, 0.48 - ly, pal.heroDark);

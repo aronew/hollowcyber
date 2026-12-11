@@ -4,6 +4,12 @@ const q = new URLSearchParams(location.search);
 // them: "#R5", "#painted", "#layers", "#galleria", or several joined in that order: "#R5-painted-layers-galleria".
 // What the '#' part names wins over ?room=, ?px=, ?scene= and ?biome=.
 let hashRest = decodeURIComponent(location.hash.slice(1));
+// Two things live on this page. The world (default): every room, drawn in the simple style, walked through gate by
+// gate; "#R57" starts in that room. The street look test, the older one-room study with depth, rain and paintings:
+// "#street", "#street-R5-painted", or any of its own query words (?room=, ?guide, ?look=street).
+const hashStreet = /^street(-|$)/.test(hashRest);
+if (hashStreet) hashRest = hashRest.slice(7);
+export const WORLD = !hashStreet && !['guide', 'room', 'biome', 'scene', 'paint'].some(k => q.has(k)) && q.get('look') !== 'street';
 const hashRoom = (hashRest.match(/^R\d+(?=-|$)/) || [''])[0];
 if (hashRoom) hashRest = hashRest.slice(hashRoom.length + 1);
 const take = word => { const hit = hashRest === word || hashRest.startsWith(word + '-'); if (hit) hashRest = hashRest.slice(word.length + 1); return hit; };
@@ -15,7 +21,7 @@ export const GUIDE = q.has('guide');   // flat clay colours, no weather or light
 //  pixel (default): the game is drawn at 640 x 360 and scaled up with hard pixels; every painting is redrawn on that
 //    grid with one shared palette. 22 px per tile keeps the kit's view (29.1 x 16.4 tiles; the kit measured 29.2 x 16.6).
 //  painted (?px=0): 960 x 540 with the paintings shown smooth.
-export const PIXEL = !hashPainted && q.get('px') !== '0' && !GUIDE;
+export const PIXEL = WORLD ? q.get('px') !== '0' : !hashPainted && q.get('px') !== '0' && !GUIDE;
 const clampTile = v => Math.max(16, Math.min(64, v));
 export const TILE = clampTile(+q.get('tile') || (PIXEL ? 22 : 32));    // pixels per tile in the render buffer
 const GW = PIXEL ? 640 : Math.round(30 * TILE), GH = PIXEL ? 360 : Math.round(16.875 * TILE);
@@ -53,7 +59,7 @@ export function reopen({ pixel = PIXEL, biome = BIOME, scene = !noScene, room = 
   const u = new URL(location.href), keys = ['px', 'biome', 'scene', 'room'];
   const inQuery = keys.some(k => u.searchParams.has(k));
   for (const k of keys) u.searchParams.delete(k);
-  u.hash = [room === 'R12' ? '' : room, pixel ? '' : 'painted', scene ? '' : 'layers', biome].filter(Boolean).join('-');
+  u.hash = ['street', room === 'R12' ? '' : room, pixel ? '' : 'painted', scene ? '' : 'layers', biome].filter(Boolean).join('-');
   if (inQuery) { location.href = u.toString(); return; }
   location.hash = u.hash; location.reload();
 }

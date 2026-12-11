@@ -1,0 +1,280 @@
+// The whole world, one room at a time. Every room is drawn from its tile grid in the simple style (src/world/paint.js)
+// in the colours and furniture of its place (src/world/biomes.js). Walk out through a gate and the next room is built.
+import * as Phaser from 'phaser';
+import { TILE, W, H, VIEW_TW, VIEW_TH, MOVE, CAM, QUERY } from '../config.js';
+import { Room } from '../room.js';
+import { Hero } from '../hero.js';
+import { HeroView, preloadHero } from '../heroView.js';
+import { Bolts } from '../gun.js';
+import { demoAnchors, AnchorView } from '../grapple.js';
+import { makeInput } from '../input.js';
+import { palette, num } from '../look/palette.js';
+import { heroTexture } from './RoomScene.js';
+import { styleOf } from '../world/biomes.js';
+import { paintRoom, paintBackdrop } from '../world/paint.js';
+import { text, textWidth } from '../world/font.js';
+
+const ADD = Phaser.BlendModes.ADD, CHUNK = 1024;
+const unpack = row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n));
+
+// Locks stand open here: the walk-through is for seeing every room, so barriers are drawn but do not stop her.
+class WorldRoom extends Room {
+  solid(x, y) { const c = this.ch(x, y); return c === null ? !this.gateAt(x, y) : c === '#' || c === 'p'; }
+}
+
+export class WorldScene extends Phaser.Scene {
+  constructor() { super('world'); }
+
+  preload() { preloadHero(this); this.load.json('pack', 'world/pack.json'); }
+
+  create() {
+    const pack = this.pack = this.cache.json.get('pack');
+    this.places = Object.fromEntries(pack.biomes.map(b => [b.id, b]));
+    this.ids = Object.keys(pack.rooms).sort((a, b) => a.slice(1) - b.slice(1));
+    this.cache2 = {}; this.built = []; this.keys = []; this.lights = []; this.seen = new Set();
+
+    const glow = document.createElement('canvas'); glow.width = glow.height = 128;
+    const gg = glow.getContext('2d'), gr = gg.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.15, 'rgba(255,255,255,0.6)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    gg.fillStyle = gr; gg.fillRect(0, 0, 128, 128); this.textures.addCanvas('w_glow', glow);
+    const dark = document.createElement('canvas'); dark.width = W * 2; dark.height = H * 2;
+    const dg = dark.getContext('2d'), dr = dg.createRadialGradient(W, H, TILE * 1.5, W, H, TILE * 7.5);
+    dr.addColorStop(0, 'rgba(0,0,0,0)'); dr.addColorStop(0.55, 'rgba(0,0,0,0.6)'); dr.addColorStop(1, 'rgba(0,0,0,1)');
+    dg.fillStyle = dr; dg.fillRect(0, 0, W * 2, H * 2); this.textures.addCanvas('w_dark', dark);
+    this.dark = this.add.image(0, 0, 'w_dark').setScrollFactor(0).setDepth(150).setVisible(false);
+
+    this.sky = this.add.image(0, 0, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(0);
+    this.far = this.add.tileSprite(0, 0, W, H, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(1);
+    this.near = this.add.tileSprite(0, 0, W, H, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(2);
+    this.air = this.add.graphics().setScrollFactor(0).setDepth(5);            // behind the rock, so nothing drifts across solid ground
+    this.card = this.add.image(W / 2, Math.round(H * 0.3), '__WHITE').setScrollFactor(0).setDepth(210).setVisible(false);
+    this.label = this.add.image(6, H - 6, '__WHITE').setOrigin(0, 1).setScrollFactor(0).setDepth(205).setVisible(false);
+    this.mapG = this.add.graphics().setScrollFactor(0).setDepth(300).setVisible(false);
+
+    const id = (location.hash.match(/R\d+/) || [QUERY.get('at') || pack.start])[0];
+    this.room = this.roomOf(pack.rooms[id] ? id : pack.start);
+    const pal = palette('trunkways');
+    this.hero = new Hero(this.room, 2, 2);
+    for (const pose of ['a', 'b', 'j']) heroTexture(this, pal, 'hero_' + pose, pose);
+    this.heroView = new HeroView(this, this.hero, { a: 'hero_a', b: 'hero_b', j: 'hero_j' });
+    this.bolts = new Bolts(); this.hitstop = 0; this.acc = 0; this.lookX = 0; this.lookY = 0;
+    this.input2 = makeInput(this);
+    this.input.keyboard.on('keydown-N', () => this.step(1));
+    this.input.keyboard.on('keydown-B', () => this.nextPlace(1));
+    this.input.keyboard.on('keydown-M', () => this.toggleMap());
+    this.chips();
+    this.enter(this.room.id, null);
+  }
+
+  roomOf(id) {
+    if (this.cache2[id]) return this.cache2[id];
+    const p = this.pack.rooms[id];
+    return this.cache2[id] = new WorldRoom({ ...p, id, grid: p.grid.map(unpack), objects: p.objects });
+  }
+
+  // ---- building a room ---------------------------------------------------------------------------------------
+  enter(id, gateId) {
+    const room = this.room = this.roomOf(id), S = this.style = styleOf(room.zone), place = this.places[room.zone], T = TILE;
+    for (const o of this.built) o.destroy();
+    for (const k of this.keys) if (this.textures.exists(k)) this.textures.remove(k);
+    this.built = []; this.keys = []; this.lights = [];
+    const tex = (key, canvas) => { if (this.textures.exists(key)) this.textures.remove(key); this.textures.addCanvas(key, canvas); return key; };
+
+    // the air: a still gradient, and two strips of silhouettes that slide a little as she moves
+    if (this.zone !== room.zone) {
+      const sky = document.createElement('canvas'); sky.width = 4; sky.height = H;
+      const sg = sky.getContext('2d'), grad = sg.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, S.haze[0]); grad.addColorStop(1, S.haze[1]); sg.fillStyle = grad; sg.fillRect(0, 0, 4, H);
+      this.sky.setTexture(tex('w_sky', sky)).setDisplaySize(W, H);
+      this.far.setTexture(tex('w_far', paintBackdrop(S, 0, 3)));
+      this.near.setTexture(tex('w_near', paintBackdrop(S, 1, 5)));
+      this.motes = null;
+    }
+    this.cameras.main.setBackgroundColor(S.rock);
+
+    // the room itself, cut into pieces a graphics card will take; plain rock is one flat rectangle
+    const { canvas, lights, deep } = paintRoom(room, S, T, this.places, rid => this.pack.rooms[rid]?.zone);
+    const per = CHUNK - CHUNK % T;                                    // whole tiles to a piece
+    for (let y = 0, j = 0; y < canvas.height; y += per, j++) for (let x = 0, i = 0; x < canvas.width; x += per, i++) {
+      const cw = Math.min(per, canvas.width - x), ch = Math.min(per, canvas.height - y);
+      if (deep(x / T, y / T, (x + cw) / T, (y + ch) / T)) { this.built.push(this.add.rectangle(x, y, cw, ch, num(S.rock)).setOrigin(0).setDepth(10)); continue; }
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch; c.getContext('2d').drawImage(canvas, -x, -y);
+      const key = `w_room_${i}_${j}`; this.textures.addCanvas(key, c); this.keys.push(key);
+      this.built.push(this.add.image(x, y, key).setOrigin(0).setDepth(10));
+    }
+    const unlit = room.dark, gloom = unlit ? 0.93 : S.gloom || 0;
+    for (const l of lights) {
+      const im = this.add.image(l.x, l.y, 'w_glow').setBlendMode(ADD).setTint(num(l.col)).setAlpha(l.a).setDisplaySize(l.r * 2, l.r * 2).setDepth(gloom ? 151 : 20);
+      im.base = l.a; im.ph = (l.x * 0.37 + l.y * 0.11) % 6.28; this.built.push(im); this.lights.push(im);
+    }
+    this.dark.setVisible(gloom > 0).setAlpha(gloom);
+
+    // her, where she came in
+    const h = this.hero, at = this.arrive(room, gateId);
+    h.room = room; h.spawn = [at.x, at.y]; h.anchors = demoAnchors(room, h.spawn);
+    h.reset(); h.facing = at.facing || 1; if (at.vy) h.vy = at.vy;
+    this.safe = [at.x, at.y];
+    this.heroView.reset(); this.bolts.reset(); this.acc = 0; this.hitstop = 0; this.lookY = 0;
+    if (this.anchorView) for (const o of this.anchorView.objects) o.destroy();
+    this.anchorView = new AnchorView(this, h.anchors);
+    const t = this.camTarget(); this.cx = t.x; this.cy = t.y;
+    this.cameras.main.fadeIn(220, 0, 0, 0);
+
+    // where she is: a card when the place changes, a label in the corner always
+    const fresh = this.zone !== room.zone; this.zone = room.zone;
+    this.setLabel(place, room);
+    if (fresh) this.showCard(place);
+    try { history.replaceState(null, '', '#' + id); } catch (e) { /* a hosted frame may not allow it */ }
+    for (const b of document.querySelectorAll('#chips button[data-zone]')) b.classList.toggle('on', b.dataset.zone === room.zone);
+    if (this.mapG.visible) this.drawMap();
+    window.__hc = { scene: this, hero: h, room, roomId: id, style: S };
+  }
+
+  // Where she stands when she comes in through a gate (or starts in a room with no gate named).
+  arrive(room, gateId) {
+    const g = room.gates.find(x => x.id === gateId), stand = (x, y) => room.solid(Math.floor(x), Math.floor(y) - 1) && !room.boxHit(x - 0.3, y, x + 0.3, y + 1.4);
+    const near = (x, y, reach = 8) => {
+      let best = null;
+      for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+        const sx = Math.floor(x) + dx + 0.5, sy = Math.floor(y) + dy, far = Math.abs(dx) + Math.abs(dy) * 1.5;
+        if (sx > 1 && sx < room.w - 1 && sy >= 0 && sy < room.h - 2 && stand(sx, sy) && !room.hazard(Math.floor(sx), sy) && (!best || far < best.far)) best = { x: sx, y: sy, far };
+      }
+      return best;
+    };
+    if (!g) { const r = room.respawns?.[0]; return (r && near(r[0], r[1], 3)) || near(room.w / 2, room.h / 2, 40) || { x: 2, y: 2 }; }
+    const [x0, y0, x1, y1] = g.box;
+    if (g.side === 'L') return { x: 0.9, y: y0, facing: 1 };
+    if (g.side === 'R') return { x: room.w - 0.9, y: y0, facing: -1 };
+    if (g.side === 'T') return { x: (x0 + x1) / 2, y: room.h - 1.6, vy: -4 };
+    if (g.side === 'B') return near(x0 - 1, 2, 7) || near((x0 + x1) / 2, 3, 12) || { x: (x0 + x1) / 2, y: 1 };
+    return { x: (x0 + x1) / 2, y: y0 };
+  }
+
+  // ---- the corner label, the place card, the map and the chips ---------------------------------------------------
+  plate(key, lines) {                                                // lines: [text, scale, colour]
+    const pad = 4, w = Math.max(...lines.map(([s, k]) => textWidth(s, k))) + pad * 2, hgt = lines.reduce((a, [, k]) => a + 5 * k + 3, 0) + pad * 2 - 3;
+    const c = document.createElement('canvas'); c.width = w; c.height = hgt; const g = c.getContext('2d');
+    let y = pad;
+    for (const [s, k, col, centre] of lines) { text(g, s, centre ? Math.round((w - textWidth(s, k)) / 2) + 1 : pad + 1, y + 1, k, 'rgba(0,0,0,0.7)'); text(g, s, centre ? Math.round((w - textWidth(s, k)) / 2) : pad, y, k, col); y += 5 * k + 3; }
+    if (this.textures.exists(key)) this.textures.remove(key);
+    this.textures.addCanvas(key, c); return key;
+  }
+
+  setLabel(place, room) {
+    const k = Math.max(1, Math.round(TILE / 22)) * 2, what = room.interior ? ' SIDE ROOM' : room.station ? ' LINE ' + room.station : room.terminus ? ' TERMINUS' : '';
+    this.label.setTexture(this.plate('w_label', [[place.name, k, place.color], [room.id + what + (room.dark ? ' UNLIT' : ''), k / 2, '#aab4c4']])).setVisible(true);
+  }
+
+  showCard(place) {
+    const k = Math.max(1, Math.round(TILE / 22)), opens = place.opensWith ? 'OPENS WITH ' + this.pack.abilities[place.opensWith] : 'OPEN FROM THE START';
+    this.card.setTexture(this.plate('w_card', [[place.name, 6 * k, place.color, true], [`TIER ${place.tier}  -  ${place.rooms} ROOM${place.rooms > 1 ? 'S' : ''}  -  ${opens}`, 2 * k, '#d8dee8', true]])).setVisible(true).setAlpha(0);
+    this.tweens.killTweensOf(this.card);
+    this.tweens.add({ targets: this.card, alpha: 1, duration: 300, hold: 1900, yoyo: true, onComplete: () => this.card.setVisible(false) });
+  }
+
+  step(n) { const i = this.ids.indexOf(this.room.id); this.enter(this.ids[(i + n + this.ids.length) % this.ids.length], null); }
+  firstRoom(zone) { return this.ids.find(id => this.pack.rooms[id].zone === zone && !this.pack.rooms[id].interior) || this.ids.find(id => this.pack.rooms[id].zone === zone); }
+  nextPlace(n) { const b = this.pack.biomes, i = b.findIndex(x => x.id === this.room.zone); this.enter(this.firstRoom(b[(i + n + b.length) % b.length].id), null); }
+
+  chips() {
+    const el = document.getElementById('chips'); if (!el) return; el.innerHTML = '';
+    for (const b of this.pack.biomes) {
+      const bt = document.createElement('button'); bt.textContent = b.name; bt.dataset.zone = b.id; bt.style.setProperty('--c', b.color);
+      bt.onclick = () => { this.enter(this.firstRoom(b.id), null); bt.blur(); }; el.appendChild(bt);
+    }
+    for (const [name, fn] of [['next room', () => this.step(1)], ['map', () => this.toggleMap()]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = () => { fn(); bt.blur(); }; el.appendChild(bt); }
+    const help = document.getElementById('help');
+    if (help) help.innerHTML = 'move ← → / A D · jump Z / Space · dash X / Shift · attack C / J · sword E / I · grapple Q / U · shoot V / F · down S / ↓<br>walk out through a gate to change room · ↓ at a door to go in · N next room · B next place · M map · R back to the last safe spot';
+  }
+
+  toggleMap() { this.mapG.setVisible(!this.mapG.visible); if (this.mapG.visible) this.drawMap(); }
+  drawMap() {
+    const g = this.mapG, R = this.pack.rooms, all = this.ids.filter(id => !R[id].interior);
+    const x0 = Math.min(...all.map(i => R[i].map[0])), x1 = Math.max(...all.map(i => R[i].map[0] + R[i].w)), y0 = Math.min(...all.map(i => R[i].map[1])), y1 = Math.max(...all.map(i => R[i].map[1] + R[i].h));
+    const s = Math.min((W - 24) / (x1 - x0), (H - 24) / (y1 - y0)), ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
+    g.clear(); g.fillStyle(0x04060a, 0.9); g.fillRect(0, 0, W, H);
+    for (const id of all) {
+      const r = R[id], c = num(this.places[r.zone].color), x = ox + (r.map[0] - x0) * s, y = oy + (y1 - r.map[1] - r.h) * s, here = id === this.room.id;
+      g.fillStyle(c, here ? 1 : this.seen.has(id) ? 0.6 : 0.3); g.fillRect(x, y, Math.max(1, r.w * s - 1), Math.max(1, r.h * s - 1));
+      if (here) { g.lineStyle(1, 0xffffff, 1); g.strokeRect(x - 1.5, y - 1.5, r.w * s + 2, r.h * s + 2); }
+    }
+  }
+
+  // ---- every frame ---------------------------------------------------------------------------------------------
+  camTarget() {
+    const h = this.hero, r = this.room, hx = VIEW_TW / 2, hy = VIEW_TH / 2;
+    return { x: Phaser.Math.Clamp(h.x + this.lookX, hx, r.w - hx), y: Phaser.Math.Clamp(h.y + CAM.LIFT - this.lookY, hy, r.h - hy) };
+  }
+
+  respawn() {
+    const h = this.hero; h.spawn = this.safe.slice(); h.reset(); this.heroView.reset(); this.bolts.reset(); this.lookY = 0; this.acc = 0;
+    const t = this.camTarget(); this.cx = t.x; this.cy = t.y; this.cameras.main.fadeIn(200, 0, 0, 0);
+  }
+
+  update(time, delta) {
+    const dt = Math.min(delta, 100) / 1000, h = this.hero, inp = this.input2, room = this.room;
+    if (inp.respawn) { inp.respawn = false; this.respawn(); }
+    this.acc += dt;
+    while (this.acc >= MOVE.DT) {
+      this.acc -= MOVE.DT;
+      if (this.hitstop > 0) { this.hitstop--; continue; }
+      const s = inp.sample(), wasDown = this.wasDown; this.wasDown = s.down;
+      h.step(s);
+      const v = this.heroView;
+      for (const b of h.shots) this.bolts.spawn(b);
+      h.shots.length = 0;
+      this.bolts.step(room, [], { fly: b => v.boltFly(b), wall: b => v.boltEnd(b, 'wall'), fade: b => v.boltEnd(b, 'fade'), hit: b => v.boltEnd(b, 'hit') });
+      v.step();
+      if (h.exit) { if (h.exit.to) this.enter(h.exit.to, h.exit.entry); else this.respawn(); break; }
+      // a hazard sends her back to the last safe ground
+      let hurt = false;
+      for (let y = Math.floor(h.y + 0.15); y <= Math.floor(h.y + h.ht - 0.1) && !hurt; y++) for (let x = Math.floor(h.x - MOVE.HW); x <= Math.floor(h.x + MOVE.HW); x++) if (room.hazard(x, y)) { hurt = true; break; }
+      if (hurt) { this.cameras.main.flash(120, 255, 80, 80); this.respawn(); break; }
+      if (h.onGround && !h.dashing && !room.hazard(Math.floor(h.x), Math.floor(h.y)) && !room.hazard(Math.floor(h.x) - 2, Math.floor(h.y) - 1) && !room.hazard(Math.floor(h.x) + 2, Math.floor(h.y) - 1)) this.safe = [h.x, h.y];
+      // a door to a side room: stand at it and press down
+      if (s.down && !wasDown && h.onGround) {
+        const dgate = room.gates.find(g => g.side === 'D' && h.x >= g.box[0] - 0.3 && h.x <= g.box[2] + 0.3 && Math.abs(h.y - g.box[1]) < 0.6);
+        if (dgate) { this.enter(dgate.to, dgate.entry); break; }
+      }
+    }
+    this.seen.add(room.id);
+    const a = this.acc / MOVE.DT, x = h.px + (h.x - h.px) * a, y = h.py + (h.y - h.py) * a;
+    this.lookX += (h.facing * CAM.LOOK_X - this.lookX) * Math.min(1, dt * 2.2);
+    this.lookY += ((!h.onGround && h.vy <= -MOVE.FALL * 0.9 ? CAM.FALL_LOOK : 0) - this.lookY) * Math.min(1, dt * 3);
+    const t = this.camTarget(), e = 1 - Math.exp(-dt / CAM.DAMP), cap = CAM.MAX * dt;
+    this.cx += Phaser.Math.Clamp((t.x - this.cx) * e, -cap, cap);
+    this.cy += Phaser.Math.Clamp((t.y - this.cy) * e, -cap, cap);
+    const cam = this.cameras.main, sx = Math.round(this.cx * TILE - W / 2), sy = Math.round((room.h - this.cy) * TILE - H / 2), k = this.heroView.fx.shakeOffset();
+    const dsx = sx - (this.psx ?? sx), dsy = sy - (this.psy ?? sy); this.psx = sx; this.psy = sy;
+    cam.setScroll(sx + k.x, sy + k.y);
+    this.far.setTilePosition(Math.round(sx * 0.18), Math.round(sy * 0.18));
+    this.near.setTilePosition(Math.round(sx * 0.4) + 137, Math.round(sy * 0.4) + 61);
+    for (const l of this.lights) l.setAlpha(l.base * (0.9 + 0.1 * Math.sin(time / 420 + l.ph)));
+    if (this.dark.visible) this.dark.setPosition(x * TILE - sx, (room.h - y - 0.8) * TILE - sy);
+    this.weather(dt, Math.abs(dsx) > W ? 0 : dsx, Math.abs(dsy) > H ? 0 : dsy, time);
+
+    this.heroView.draw(x, y, a, time);
+    this.anchorView.draw(time, h.aim, h.grap && h.grap.phase !== 'throw' ? h.grap.a : null);
+  }
+
+  // What drifts through the air of each place. It lives on the screen and slides against the camera.
+  weather(dt, dsx, dsy, time) {
+    const f = this.style.fx, g = this.air, u = Math.max(1, Math.round(TILE / 22)); g.clear();
+    if (!f) return;
+    if (!this.motes) this.motes = Array.from({ length: f.n }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, p: Math.random() * 6.28, s: 0.6 + Math.random() * 0.8, i }));
+    const K = { rain: [-50, 520, 0.42], mote: [6, f.up ? -9 : 5, 0.75], ember: [10, -42, 0.9], dust: [150, 12, 0.4], flake: [-8, 26, 0.8], spark: [0, 60, 1], drip: [0, 380, 0.6], scan: [0, 22, 0.1] }[f.kind];
+    const col = num(f.col), q = TILE / 22;
+    for (const m of this.motes) {
+      const wob = f.kind === 'mote' || f.kind === 'flake' || f.kind === 'ember' ? Math.sin(time / 900 * m.s + m.p) * 14 : 0;
+      m.x += (K[0] * m.s + wob) * q * dt - dsx * 0.8; m.y += K[1] * m.s * q * dt - dsy * 0.8;
+      m.x = ((m.x % W) + W) % W; m.y = ((m.y % H) + H) % H;
+      const tw = 0.6 + 0.4 * Math.sin(time / 300 * m.s + m.p), X = Math.round(m.x), Y = Math.round(m.y);
+      if (f.kind === 'rain') { g.fillStyle(col, K[2] * m.s * 0.7); g.fillRect(X, Y, u, 7 * u); g.fillRect(X - u, Y + 7 * u, u, 5 * u); }
+      else if (f.kind === 'drip') { if (m.i % 2) { g.fillStyle(col, K[2]); g.fillRect(X, Y, u, 5 * u); } }
+      else if (f.kind === 'dust') { g.fillStyle(col, K[2] * tw); g.fillRect(X, Y, (3 + (m.i % 4)) * u, u); }
+      else if (f.kind === 'spark') { if (Math.sin(time / 130 + m.p * 9) > 0.86) { g.fillStyle(col, 1); g.fillRect(X, Y, 2 * u, 2 * u); g.fillRect(X + 2 * u, Y + 2 * u, u, 3 * u); } }
+      else if (f.kind === 'scan') { g.fillStyle(col, K[2]); g.fillRect(0, Y, W, u); }
+      else { g.fillStyle(col, K[2] * tw); g.fillRect(X, Y, (m.i % 3 === 0 ? 2 : 1) * u, (m.i % 3 === 0 ? 2 : 1) * u); }
+    }
+  }
+}

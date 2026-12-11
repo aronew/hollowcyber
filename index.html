@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hollowcyber look test</title>
-<meta name="claude:search" content="A one-room look test for a 2D side-scrolling metroidvania platformer in a cyberpunk setting. You run, jump and dash through a rainy night-time transit deck and switch single parts of the look on and off with the number keys or the chips at the top. It is dark pixel art with amber street lamps, blue neon signs, a wet road that mirrors the scene, parallax city layers behind the hero and silhouetted layers in front.">
+<meta name="claude:search" content="A walk through all 188 rooms and 13 places of a 2D side-scrolling metroidvania platformer in a cyberpunk setting. You run, jump, dash, fight and grapple from room to room through gates; each place has its own signature colour, furniture and weather, and a map shows where you are. An older one-room street look test is kept behind #street. It is dark pixel art with amber street lamps, blue neon signs, a wet road that mirrors the scene, parallax city layers behind the hero and silhouetted layers in front.">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <style>
   html, body { margin: 0; height: 100%; background: #030406; overflow: hidden; color: #9aa7b8;
@@ -14,6 +14,8 @@
   #chips { position: fixed; right: 8px; top: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 60vw; z-index: 3; }
   #chips button { all: unset; cursor: pointer; padding: 3px 7px; border: 1px solid #2b3545; border-radius: 3px; background: #0b0f16cc; color: #6d7a8c; }
   #chips button.on { color: #ffd9a0; border-color: #6b5330; }
+  #chips button[data-zone] { color: var(--c); border-color: color-mix(in srgb, var(--c) 35%, #0b0f16); opacity: .7; }
+  #chips button[data-zone].on { opacity: 1; border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, #0b0f16); }
   #help { position: fixed; right: 8px; bottom: 8px; text-align: right; opacity: .7; z-index: 3; pointer-events: none; }
   #pad { position: fixed; inset: auto 0 0 0; height: 0; z-index: 4; display: none; }
   #pad button { all: unset; position: absolute; bottom: 14px; width: 64px; height: 64px; border-radius: 50%; border: 1px solid #3a475a;
