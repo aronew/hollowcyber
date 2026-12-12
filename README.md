@@ -121,6 +121,12 @@ the place's gradient map: each layer sits part of the way from the place's deep 
 mist toward the bottom, and its white marks become lights (opposite the air's colour indoors, beside it outdoors).
 The layers slide sideways at different speeds. `?plain` shows the two code-drawn strips instead.
 
+Not every room looks out on that distance. `enclosed` in `src/world/biomes.js` marks most rooms of the indoor
+places (all but the great halls) and the smallest rooms outdoors, and those get a wall close behind the playfield
+(`paintWall`: blocks or steel plates in the place's deep colour, with windows and a breach where the distance still
+shows). `?open` removes it. Mist drifts through each place by the amount in `MIST`, and the camera has a lens:
+bloom from the bright pixels and a vignette (`?nolens` turns it off).
+
 The painted dressing goes on top of that outline. `python3 -I tools/dressing/prep.py` shrinks the sheets in
 `art/dressing/sol/` eight times into `public/dressing/` (a mask and a lights picture for each place, and
 `manifest.json`). `paintRoom` lays ground pieces on flat floor, hanging pieces under flat ceiling with room to

@@ -126,4 +126,13 @@ export const styleOf = id => { const S = STYLE[id] || STYLE.trunkways; return FL
 // The colour of the small lights in a place's painted backdrop: indoors the opposite of the air's colour, which
 // closes a space in; outdoors a neighbour of it, which gives distance.
 const INDOOR = new Set(['intake', 'trunkways', 'saltworks', 'galleria', 'coldsink', 'chargeworks', 'furnace-rim', 'proving-stack']);
+// Which rooms are enclosed, with a wall close behind them instead of open distance. Indoors most rooms are, apart
+// from the great halls; outdoors only the small ones. `wallPlates` says which places build in steel, not blocks.
+export const enclosed = (zone, room, id) => {
+  const area = room.w * room.h, n = parseInt(String(id).replace(/\D/g, ''), 10) || 0;
+  return INDOOR.has(zone) ? area < 9000 && n % 5 !== 0 : area <= 1500;
+};
+export const wallPlates = zone => ['intake', 'chargeworks', 'proving-stack', 'null-core', 'coldsink', 'trunkways'].includes(zone);
+// How much mist hangs in each place (0 to 1).
+export const MIST = { fiberwood: 0.6, driftyard: 0.7, coldsink: 0.6, saltworks: 0.35, 'furnace-rim': 0.45, blackout: 0.35, galleria: 0.3, trunkways: 0.3, 'relay-town': 0.25, intake: 0.2, chargeworks: 0.15, 'null-core': 0.4, 'proving-stack': 0.15 };
 export const backLight = id => { const [h] = toHsl(styleOf(id).haze[0]); return INDOOR.has(id) ? fromHsl(h + 180, 0.95, 0.62) : fromHsl(h + 40, 0.9, 0.78); };

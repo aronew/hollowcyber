@@ -436,3 +436,46 @@ export function tintBackdrop(img, S, layer, body, lightCol) {
   g.globalCompositeOperation = 'source-over';
   return cv;
 }
+
+// The back wall of an enclosed room: one repeating piece of wall, close behind the playfield, in the place's deep
+// colour. It is built of blocks or of plates (`plates`), stands on piers and ledges, and has openings cut through it
+// (tall windows, a slot, a porthole, a breach) where the painted distance still shows.
+export function paintWall(S, plates, seed = 1) {
+  const T = 22, CW = 32, CH = 24, cv = document.createElement('canvas'), w = cv.width = CW * T, h = cv.height = CH * T, g = cv.getContext('2d'), rand = hash(seed * 53 + 11);
+  const deep = mix(S.haze[1], '#000000', 0.62), base = mix(deep, S.haze[1], 0.62), joint = mix(base, '#000000', 0.3), lite = mix(base, S.haze[1], 0.3), dim = mix(base, '#000000', 0.16), frame = mix(base, '#000000', 0.42);
+  const box = (x, y, bw, bh, c) => { g.fillStyle = c; g.fillRect(x, y, bw, bh); };
+  box(0, 0, w, h, base);
+  if (plates) {                                    // steel plates with seams and rivets
+    const pw = 4 * T, ph = 3 * T;
+    for (let r = 0; r < CH / 3; r++) for (let c = 0; c < CW / 4; c++) {
+      const x = c * pw, y = r * ph, q = rand(c, r, 1);
+      if (q < 0.16) box(x, y, pw, ph, lite); else if (q < 0.34) box(x, y, pw, ph, dim);
+      box(x, y, pw, 1, joint); box(x, y, 1, ph, joint);
+      for (const [dx, dy] of [[4, 4], [pw - 6, 4], [4, ph - 6], [pw - 6, ph - 6]]) box(x + dx, y + dy, 2, 2, joint);
+      if (rand(c, r, 2) < 0.2) for (let k = 0; k < 4; k++) box(x + 14, y + 14 + k * 6, pw - 28, 2, joint);     // a vent
+    }
+  } else {                                         // blocks in courses, every other course shifted
+    const bw = 2 * T, bh = T;
+    for (let r = 0; r < CH; r++) for (let c = -1; c < CW / 2; c++) {
+      const x = c * bw + (r % 2 ? T : 0), y = r * bh, q = rand(c + 40, r, 3);
+      if (q < 0.13) box(x, y, bw, bh, lite); else if (q < 0.3) box(x, y, bw, bh, dim);
+      box(x, y, bw, 1, joint); box(x, y, 1, bh, joint);
+      if (x + bw > w) { if (q < 0.13) box(x - w, y, bw, bh, lite); else if (q < 0.3) box(x - w, y, bw, bh, dim); box(x - w, y, bw, 1, joint); }
+    }
+  }
+  for (const c of [0, 16]) { box(c * T, 0, 2 * T, h, dim); box(c * T, 0, 2, h, joint); box(c * T + 2 * T - 2, 0, 2, h, joint); }     // piers
+  for (const r of [0, 12]) { box(0, r * T, w, 8, frame); box(0, r * T + 8, w, 3, lite); }                                            // ledges
+  // openings: [left, top, width, height, kind] in tiles
+  const hole = (x, y, bw, bh) => g.clearRect(x, y, bw, bh);
+  for (const [c, r, cw, ch, kind] of [[4, 2, 3, 7, 'arch'], [9, 3, 3, 6, 'arch'], [20, 2, 8, 3, 'slot'], [23, 7, 3, 3, 'round'], [5, 14, 4, 6, 'arch'], [19, 15, 9, 6, 'breach'], [12, 16, 2, 4, 'slot']]) {
+    const x = c * T, y = r * T, bw = cw * T, bh = ch * T;
+    if (kind === 'breach') { for (let k = 0; k < bw; k += 11) { const a = Math.round(rand(k, 5, 4) * T * 1.5), b = Math.round(rand(k, 6, 4) * T * 1.5); box(x + k - 2, y + a - 2, 15, bh - a - b + 4, frame); } for (let k = 0; k < bw; k += 11) { const a = Math.round(rand(k, 5, 4) * T * 1.5), b = Math.round(rand(k, 6, 4) * T * 1.5); hole(x + k, y + a, 11, bh - a - b); } continue; }
+    box(x - 4, y - 4, bw + 8, bh + 8, frame); box(x - 6, y + bh + 4, bw + 12, 4, lite);
+    if (kind === 'round') { for (let yy = 0; yy < bh; yy += 2) { const d = Math.sqrt(Math.max(0, 1 - ((yy + 1 - bh / 2) / (bh / 2)) ** 2)) * bw / 2; hole(Math.round(x + bw / 2 - d), y + yy, Math.round(d * 2), 2); } }
+    else if (kind === 'arch') { const rad = bw / 2; for (let yy = 0; yy < rad; yy += 2) { const d = Math.sqrt(Math.max(0, 1 - ((rad - yy - 1) / rad) ** 2)) * rad; hole(Math.round(x + rad - d), y + yy, Math.round(d * 2), 2); } hole(x, y + rad, bw, bh - rad); }
+    else hole(x, y, bw, bh);
+    if (kind !== 'round') for (let k = 1; k * 2 * T < bw + 1 && cw > 2; k++) if (k * 2 * T < bw) box(x + k * 2 * T - 2, y, 4, bh, frame);   // bars
+    if (kind === 'arch') box(x, y + Math.round(bh * 0.55), bw, 3, frame);
+  }
+  return cv;
+}

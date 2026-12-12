@@ -10,8 +10,8 @@ import { AnchorView } from '../grapple.js';
 import { makeInput } from '../input.js';
 import { palette, num } from '../look/palette.js';
 import { heroTexture } from './RoomScene.js';
-import { styleOf, backLight } from '../world/biomes.js';
-import { paintRoom, paintBackdrop, tintBackdrop } from '../world/paint.js';
+import { styleOf, backLight, enclosed, wallPlates, MIST } from '../world/biomes.js';
+import { paintRoom, paintBackdrop, tintBackdrop, paintWall } from '../world/paint.js';
 import { text, textWidth } from '../world/font.js';
 import { Enemies, preloadEnemies, HEALTH, INVULN } from '../enemies.js';
 import { Loot } from '../loot.js';
@@ -57,6 +57,19 @@ export class WorldScene extends Phaser.Scene {
     this.far = this.add.tileSprite(0, 0, W, H, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(1);
     this.mid = this.add.tileSprite(0, 0, W, H, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(1.5).setVisible(false);
     this.near = this.add.tileSprite(0, 0, W, H, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(2);
+    this.wall = this.add.tileSprite(0, 0, W, H, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(3).setVisible(false);
+    const mist = document.createElement('canvas'); mist.width = 256; mist.height = 64;
+    const mg = mist.getContext('2d'), mr = mg.createRadialGradient(128, 32, 0, 128, 32, 128);
+    mr.addColorStop(0, 'rgba(255,255,255,0.5)'); mr.addColorStop(0.5, 'rgba(255,255,255,0.18)'); mr.addColorStop(1, 'rgba(255,255,255,0)');
+    mg.setTransform(1, 0, 0, 0.25, 0, 24); mg.fillStyle = mr; mg.fillRect(0, -96, 256, 256); this.textures.addCanvas('w_mist', mist);
+    this.mists = Array.from({ length: 5 }, (_, i) => this.add.image(0, 0, 'w_mist').setScrollFactor(0).setDepth(6).setBlendMode(ADD).setVisible(false));
+    // the lens: bloom from the bright pixels, then a vignette (`?nolens` turns it off)
+    if (!FLAGS.has('nolens')) try {
+      const cam = this.cameras.main, pf = cam.filters.internal.addParallelFilters();
+      pf.top.addThreshold(0.5, 1); pf.top.addBlur(1, 2, 2, 1.3, 0xffffff, 4);
+      pf.blend.blendMode = ADD; pf.blend.amount = 0.55;
+      cam.filters.external.addVignette(0.5, 0.5, 0.88, 0.3);
+    } catch (e) { console.warn('lens filters unavailable', e); }
     this.air = this.add.graphics().setScrollFactor(0).setDepth(5);            // behind the rock, so nothing drifts across solid ground
     this.card = this.add.image(W / 2, Math.round(H * 0.3), '__WHITE').setScrollFactor(0).setDepth(210).setVisible(false);
     this.label = this.add.image(6, H - 6, '__WHITE').setOrigin(0, 1).setScrollFactor(0).setDepth(205).setVisible(false);
@@ -107,7 +120,11 @@ export class WorldScene extends Phaser.Scene {
       else { this.far.setTexture(tex('w_far', paintBackdrop(S, 0, 3))); this.near.setTexture(tex('w_near', paintBackdrop(S, 1, 5))); }
       this.mid.setVisible(painted); this.backSlack = painted ? B.h - H : 0;
       this.motes = null;
+      this.wall.setTexture(tex('w_wall', paintWall(S, wallPlates(room.zone), 7)));
+      const amt = MIST[room.zone] || 0;
+      this.mists.forEach((m, i) => m.setVisible(amt > 0 && !FLAGS.has('nomist')).setTint(num(S.haze[0])).setAlpha(amt * (0.5 + 0.12 * i)).setDisplaySize(W * (0.9 + 0.25 * i), 60 + 26 * i));
     }
+    this.wall.setVisible(!FLAGS.has('open') && !FLAGS.has('flat') && enclosed(room.zone, room, id));
     this.cameras.main.setBackgroundColor(S.rock);
 
     // the room itself, cut into pieces a graphics card will take; plain rock is one flat rectangle
@@ -345,6 +362,8 @@ export class WorldScene extends Phaser.Scene {
     const cam = this.cameras.main, sx = Math.round(this.cx * TILE - W / 2), sy = Math.round((room.h - this.cy) * TILE - H / 2), k = this.heroView.fx.shakeOffset();
     const dsx = sx - (this.psx ?? sx), dsy = sy - (this.psy ?? sy); this.psx = sx; this.psy = sy;
     cam.setScroll(sx + k.x, sy + k.y);
+    if (this.wall.visible) this.wall.setTilePosition(Math.round(sx * 0.94), Math.round(sy * 0.94));
+    this.mists.forEach((m, i) => { if (!m.visible) return; const span = W * 2.4, x = (((time / 1000 * (5 + 3 * i) * (i % 2 ? -1 : 1) - sx * (0.5 + 0.1 * i) + i * 331) % span) + span) % span - W * 0.7; m.setPosition(Math.round(x), Math.round(H * (0.52 + 0.11 * i) + Math.sin(time / 2600 + i * 2) * 6)); });
     if (this.painted) {           // each layer slides sideways at its own speed; up and down they share the little the painting has to spare
       const fy = Phaser.Math.Clamp(sy / Math.max(1, room.h * TILE - H), 0, 1) * this.backSlack;
       this.far.setTilePosition(Math.round(sx * 0.1), Math.round(fy * 0.55 + this.backSlack * 0.45));
@@ -376,7 +395,7 @@ export class WorldScene extends Phaser.Scene {
   // What drifts through the air of each place. It lives on the screen and slides against the camera.
   weather(dt, dsx, dsy, time) {
     const f = this.style.fx, g = this.air, u = Math.max(1, Math.round(TILE / 22)); g.clear();
-    if (!f) return;
+    if (!f || (f.kind === 'rain' && this.wall.visible)) return;          // no rain under a roof
     if (!this.motes) this.motes = Array.from({ length: f.n }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, p: Math.random() * 6.28, s: 0.6 + Math.random() * 0.8, i }));
     const K = { rain: [-50, 520, 0.42], mote: [6, f.up ? -9 : 5, 0.75], ember: [10, -42, 0.9], dust: [150, 12, 0.4], flake: [-8, 26, 0.8], spark: [0, 60, 1], drip: [0, 380, 0.6], scan: [0, 22, 0.1] }[f.kind];
     const col = num(f.col), q = TILE / 22;
