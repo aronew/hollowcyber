@@ -32,6 +32,8 @@ export class WorldScene extends Phaser.Scene {
 
   preload() { preloadHero(this); preloadEnemies(this); this.load.json('pack', 'world/pack.json'); this.load.json('dress', 'dressing/manifest.json');
     this.load.json('terrain', 'terrain/manifest.json');
+    this.load.json('walls', 'walls/manifest.json');
+    this.load.once('filecomplete-json-walls', (k, t, m) => { for (const p in m.places) this.load.image(`wall_${p}`, `walls/${p}.png`); });
     this.load.json('back', 'backdrop/manifest.json');
     this.load.once('filecomplete-json-back', (k, t, m) => { for (const p of m.places) for (const l of ['far', 'mid', 'near']) this.load.image(`back_${p}_${l}`, `backdrop/${p}_${l}.png`); });
     this.load.once('filecomplete-json-terrain', (k, t, m) => { for (const n of Object.values(m.places).flat()) this.load.image('terrain_' + n, `terrain/${n}.png`); });
@@ -120,7 +122,8 @@ export class WorldScene extends Phaser.Scene {
       else { this.far.setTexture(tex('w_far', paintBackdrop(S, 0, 3))); this.near.setTexture(tex('w_near', paintBackdrop(S, 1, 5))); }
       this.mid.setVisible(painted); this.backSlack = painted ? B.h - H : 0;
       this.motes = null;
-      this.wall.setTexture(tex('w_wall', paintWall(S, wallPlates(room.zone), 7)));
+      const WF = this.cache.json.get('walls'), wf = WF && !FLAGS.has('bare') && WF.places[room.zone] && this.textures.exists('wall_' + room.zone);
+      this.wall.setTexture(tex('w_wall', paintWall(S, wallPlates(room.zone), 7, wf ? { img: this.textures.get('wall_' + room.zone).getSourceImage(), boxes: WF.places[room.zone], cw: WF.cw, ch: WF.ch, light: backLight(room.zone) } : null)));
       const amt = MIST[room.zone] || 0;
       this.mists.forEach((m, i) => m.setVisible(amt > 0 && !FLAGS.has('nomist')).setTint(num(S.haze[0])).setAlpha(amt * (0.5 + 0.12 * i)).setDisplaySize(W * (0.9 + 0.25 * i), 60 + 26 * i));
     }

@@ -134,7 +134,10 @@ is worth comes out as orbs that fly to her.
 Not every room looks out on that distance. `enclosed` in `src/world/biomes.js` marks most rooms of the indoor
 places (all but the great halls) and the smallest rooms outdoors, and those get a wall close behind the playfield
 (`paintWall`: blocks or steel plates in the place's deep colour, with windows and a breach where the distance still
-shows). `?open` removes it. Mist drifts through each place by the amount in `MIST`, and the camera has a lens:
+shows). `?open` removes it. The wall's features are painted: `python3 -I tools/walls/prep.py` shrinks the sheets in
+`art/walls/sol/` to 22 px a tile into `public/walls/`, and `paintWall` tints each place's eight pieces with the
+wall's own colours, cuts their cyan through to the distance and sets them two to a bay between painted piers
+(the wrong thing once in a run of 64 tiles; `?bare` goes back to the code-drawn openings). Mist drifts through each place by the amount in `MIST`, and the camera has a lens:
 bloom from the bright pixels and a vignette (`?nolens` turns it off).
 
 The painted dressing goes on top of that outline. `python3 -I tools/dressing/prep.py` shrinks the sheets in
