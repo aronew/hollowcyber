@@ -91,6 +91,10 @@ one kind and look at it. To add a painted sheet: save it as `art/enemies/sol/<na
 Gold caches (three blows), chests (one), loose pickups and what enemies drop add to the count under her health;
 shards restore health or the gun (`src/loot.js`). Nothing spends it yet.
 
+`M` turns the map over: first the caves around her as they are carved, with a mark for what each dead end holds
+(white a bench, blue someone to talk to or buy from, gold a cache or chest, pink a find), then the whole world as
+boxes, then away.
+
 The look follows one rule: what she walks on is a near-black silhouette with only its lit rim, the air behind it is
 a saturated gradient in the place's own hue, and enemies and shots are the brightest things on screen.
 `silhouette()` in `src/world/biomes.js` makes this from each place's colours; `?flat` shows them as written.

@@ -53,6 +53,7 @@ export class WorldScene extends Phaser.Scene {
     this.card = this.add.image(W / 2, Math.round(H * 0.3), '__WHITE').setScrollFactor(0).setDepth(210).setVisible(false);
     this.label = this.add.image(6, H - 6, '__WHITE').setOrigin(0, 1).setScrollFactor(0).setDepth(205).setVisible(false);
     this.mapG = this.add.graphics().setScrollFactor(0).setDepth(300).setVisible(false);
+    this.charts = {}; this.mapMode = 0; this.mapT = this.textures.createCanvas('w_map', W, H); this.mapI = this.add.image(0, 0, 'w_map').setOrigin(0).setScrollFactor(0).setDepth(300).setVisible(false);
 
     const id = (location.hash.match(/R\d+/) || [QUERY.get('at') || pack.start])[0];
     this.room = this.roomOf(pack.rooms[id] ? id : pack.start);
@@ -133,7 +134,7 @@ export class WorldScene extends Phaser.Scene {
     if (fresh) this.showCard(place);
     try { history.replaceState(null, '', '#' + id); } catch (e) { /* a hosted frame may not allow it */ }
     for (const b of document.querySelectorAll('#chips button[data-zone]')) b.classList.toggle('on', b.dataset.zone === room.zone);
-    if (this.mapG.visible) this.drawMap();
+    if (this.mapMode) this.drawMap();
     window.__hc = { scene: this, hero: h, room, roomId: id, style: S, foes: this.foes };
   }
 
@@ -191,12 +192,44 @@ export class WorldScene extends Phaser.Scene {
     }
     for (const [name, fn] of [['next room', () => this.step(1)], ['map', () => this.toggleMap()]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = () => { fn(); bt.blur(); }; el.appendChild(bt); }
     const help = document.getElementById('help');
-    if (help) help.innerHTML = 'move ← → / A D · jump Z / Space · dash X / Shift · attack C / J · sword E / I · grapple Q / U · shoot V / F · down S / ↓<br>walk out through a gate to change room · ↓ at a door to go in · N next room · B next place · M map · R back to the last safe spot<br>five health (white pips): enemies and spikes take one, a bench gives them all back · strike the gold caches and chests';
+    if (help) help.innerHTML = 'move ← → / A D · jump Z / Space · dash X / Shift · attack C / J · sword E / I · grapple Q / U · shoot V / F · down S / ↓<br>walk out through a gate to change room · ↓ at a door to go in · N next room · B next place · M map (caves, then the whole world) · R back to the last safe spot<br>five health (white pips): enemies and spikes take one, a bench gives them all back · strike the gold caches and chests';
   }
 
-  toggleMap() { this.mapG.setVisible(!this.mapG.visible); if (this.mapG.visible) this.drawMap(); }
+  // M turns the map over: the caves around her, then the whole world as boxes, then away.
+  toggleMap() { this.mapMode = ((this.mapMode || 0) + 1) % 3; this.mapG.setVisible(this.mapMode === 2); this.mapI.setVisible(this.mapMode === 1); this.drawMap(); }
+  // One room as the map shows it: half a pixel a tile, its air in the place's colour, and a mark for each thing
+  // worth the walk (white a bench, blue someone to talk to or buy from, gold a cache or chest, pink a find).
+  roomChart(id) {
+    if (this.charts[id]) return this.charts[id];
+    const r = this.pack.rooms[id], R = this.pack.rooms, rows = r.grid.map(unpack), w = Math.ceil(r.w / 2), h = Math.ceil(r.h / 2);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'), col = this.places[r.zone].color;
+    c.fillStyle = col; c.globalAlpha = 0.16; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
+    const air = (x, y) => { const row = rows[y]; return row && x < r.w && !'#pNC'.includes(row[x]); };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (air(2 * x, 2 * y) || air(2 * x + 1, 2 * y) || air(2 * x, 2 * y + 1) || air(2 * x + 1, 2 * y + 1)) c.fillRect(x, y, 1, 1);
+    const MARK = { bench: '#ffffff', shop: '#5fd0ff', 'map-seller': '#5fd0ff', npc: '#5fd0ff', stash: '#5fd0ff', rescue: '#5fd0ff', chest: '#ffc93c', 'currency-rock': '#ffc93c', ability: '#ff5fd0', charm: '#ff5fd0', 'health-shard': '#ff5fd0', 'energy-shard': '#ff5fd0' };
+    const dot = (kind, x, y) => { if (!MARK[kind]) return; const n = kind === 'currency-rock' ? 2 : 3, px = Math.round(x / 2 - n / 2), py = Math.round((r.h - y) / 2 - n); c.fillStyle = '#04060a'; c.fillRect(px - 1, py - 1, n + 2, n + 2); c.fillStyle = MARK[kind]; c.fillRect(px, py, n, n); };
+    for (const o of r.objects) dot(o[0], o[1], o[2]);
+    for (const g of r.gates) if (g.side === 'D' && R[g.to]) { const o = R[g.to].objects.find(q => MARK[q[0]]); if (o) dot(o[0], (g.box[0] + g.box[2]) / 2, g.box[1] + 1); }   // what waits behind a door
+    return (this.charts[id] = cv);
+  }
   drawMap() {
-    const g = this.mapG, R = this.pack.rooms, all = this.ids.filter(id => !R[id].interior);
+    const R = this.pack.rooms, all = this.ids.filter(id => !R[id].interior);
+    if (this.mapMode === 1) {
+      const c = this.mapT.context, here = this.room.interior ? null : this.room, h = this.hero;
+      if (here) this.mapAt = [here.map[0] + h.x, here.map[1] + h.y];
+      const [mx, my] = this.mapAt || [R[all[0]].map[0], R[all[0]].map[1]];
+      c.globalAlpha = 1; c.clearRect(0, 0, W, H); c.fillStyle = 'rgba(4,6,10,0.93)'; c.fillRect(0, 0, W, H); c.imageSmoothingEnabled = false;
+      for (const id of all) {
+        const r = R[id], x = Math.round(W / 2 + (r.map[0] - mx) / 2), y = Math.round(H / 2 - (r.map[1] + r.h - my) / 2), w = Math.ceil(r.w / 2), hh = Math.ceil(r.h / 2);
+        if (x > W || y > H || x + w < 0 || y + hh < 0) continue;
+        c.globalAlpha = id === this.room.id ? 1 : this.seen.has(id) ? 0.8 : 0.4; c.drawImage(this.roomChart(id), x, y);
+        if (id === this.room.id) { c.globalAlpha = 1; c.strokeStyle = '#ffffff'; c.lineWidth = 1; c.strokeRect(x - 1.5, y - 1.5, w + 3, hh + 3); }
+      }
+      if (here) { c.globalAlpha = 1; c.fillStyle = '#04060a'; c.fillRect(W / 2 - 2, H / 2 - 4, 5, 5); c.fillStyle = '#ff3b6b'; c.fillRect(W / 2 - 1, H / 2 - 3, 3, 3); }
+      this.mapT.refresh(); return;
+    }
+    if (this.mapMode !== 2) return;
+    const g = this.mapG;
     const x0 = Math.min(...all.map(i => R[i].map[0])), x1 = Math.max(...all.map(i => R[i].map[0] + R[i].w)), y0 = Math.min(...all.map(i => R[i].map[1])), y1 = Math.max(...all.map(i => R[i].map[1] + R[i].h));
     const s = Math.min((W - 24) / (x1 - x0), (H - 24) / (y1 - y0)), ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
     g.clear(); g.fillStyle(0x04060a, 0.9); g.fillRect(0, 0, W, H);
@@ -229,6 +262,7 @@ export class WorldScene extends Phaser.Scene {
 
   update(time, delta) {
     const dt = Math.min(delta, 100) / 1000, h = this.hero, inp = this.input2, room = this.room;
+    if (this.mapMode === 1 && (this.mapTick = (this.mapTick || 0) + 1) % 12 === 0) this.drawMap();
     if (inp.respawn) { inp.respawn = false; this.respawn(); }
     this.acc += dt;
     while (this.acc >= MOVE.DT) {
