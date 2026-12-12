@@ -53,7 +53,8 @@ export function paintRoom(room, S, T, places, zoneOf) {
   const shades = [S.crust, mix(S.crust, S.rim, 0.13), mix(S.crust, S.rock, 0.3)];
   const hi = shades.map(s => mix(s, S.rim, S.mass ? 0.06 : 0.3)), lo = shades.map(s => mix(s, S.rock, 0.6));
   const ink = mix(S.rock, S.crust, 0.55), steel = mix(S.crust, '#c8d0e0', 0.35), trimLo = mix(S.trim, S.rock, 0.5), trimHi = mix(S.trim, '#ffffff', 0.35);
-  const rimTop = S.rim, rimMid = mix(S.rim, S.crust, 0.45), rimSide = mix(S.rim, S.crust, 0.5), rimUnder = mix(S.rim, S.crust, 0.74);
+  // In the silhouette look the ground carries no light at all: it is read by its outline against the air.
+  const rimTop = S.mass ? shades[0] : S.rim, rimMid = S.mass ? shades[0] : mix(S.rim, S.crust, 0.45), rimSide = S.mass ? shades[2] : mix(S.rim, S.crust, 0.5), rimUnder = S.mass ? shades[2] : mix(S.rim, S.crust, 0.74);
   const box = (x, y, bw, bh, col) => { g.fillStyle = col; g.fillRect(R(x), R(y), R(bw), R(bh)); };
   const block = (x, y, bw, bh, k) => { x = R(x); y = R(y); bw = R(bw); bh = R(bh); box(x, y, bw, bh, shades[k]); box(x, y, bw, u, hi[k]); box(x, y + bh - u, bw, u, lo[k]); box(x + bw - u, y, u, bh, lo[k]); };
   const light = (x, y, r, col, a) => lights.push({ x, y, r: r * T, col, a });

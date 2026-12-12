@@ -24,6 +24,7 @@ grid for every room, the whole world walkable in one simple style, and an older 
 | `public/enemies/` | those sheets cut, scaled and stood on one ground line for the game, by `tools/enemy/prep.py`; `art/enemies/check.png` shows the result |
 | `src/enemies.js` | the enemies in the game: one behaviour per type, their shots, and how they hurt her |
 | `docs/enemy-motion-book.html` | the prompts for the enemies' animation sheets, built by `tools/enemy/build-book.cjs` from `tools/enemy/roster.cjs` |
+| `docs/dressing-book.html` | the prompts for the foliage, chains and props of every place, built by `tools/dressing/build-book.cjs` from `tools/dressing/roster.cjs`; `art/dressing/ref/` holds the screenshot each card attaches |
 | `tools/hero/` | her animation cards, the book builder, and `prep.py`, which turns a painted sheet into game sprites |
 | `art/rooms/<room>/` | a room's paint guides, the paintings made over them and the prompts used |
 | `public/paint/<room>/` | a room's paintings cut into game layers (written by `tools/paint/apply.py`) |
@@ -97,7 +98,7 @@ shards restore health or the gun (`src/loot.js`). Nothing spends it yet.
 (white a bench, blue someone to talk to or buy from, gold a cache or chest, pink a find), then the whole world as
 boxes, then away.
 
-The look follows one rule: what she walks on is a near-black mass with only its lit rim, the air behind it is a
+The look follows one rule: what she walks on is a near-black mass with no light on it, read by its outline, the air behind it is a
 saturated gradient in the place's own hue, and enemies and shots are the brightest things on screen.
 `silhouette()` in `src/world/biomes.js` makes this from each place's colours; `?flat` shows them as written. No
 edge of the ground is a ruled line: each side of an edge tile is cut in four pieces that are pushed out or bitten
