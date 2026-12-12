@@ -114,6 +114,13 @@ seed, so square and curved corners mix. Over that the game draws sparse patches 
 under the surface, a shade above the ground, kept clear of the outline. A place with no sheet of its own uses `common`. `?blocks` shows the edge
 cut by code instead, which is also what is drawn when no sheet loads.
 
+Behind the room are three painted backdrop layers for each place (far, middle, near), made with
+`docs/backdrop-book.html`. They are painted in flat greys; `python3 -I tools/backdrop/prep.py` shrinks the ones in
+`art/backdrop/sol/` to 640×427 in `public/backdrop/`, and `tintBackdrop` in `src/world/paint.js` colours them with
+the place's gradient map: each layer sits part of the way from the place's deep colour to its air, sinks into the
+mist toward the bottom, and its white marks become lights (opposite the air's colour indoors, beside it outdoors).
+The layers slide sideways at different speeds. `?plain` shows the two code-drawn strips instead.
+
 The painted dressing goes on top of that outline. `python3 -I tools/dressing/prep.py` shrinks the sheets in
 `art/dressing/sol/` eight times into `public/dressing/` (a mask and a lights picture for each place, and
 `manifest.json`). `paintRoom` lays ground pieces on flat floor, hanging pieces under flat ceiling with room to

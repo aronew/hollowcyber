@@ -10,8 +10,8 @@ import { AnchorView } from '../grapple.js';
 import { makeInput } from '../input.js';
 import { palette, num } from '../look/palette.js';
 import { heroTexture } from './RoomScene.js';
-import { styleOf } from '../world/biomes.js';
-import { paintRoom, paintBackdrop } from '../world/paint.js';
+import { styleOf, backLight } from '../world/biomes.js';
+import { paintRoom, paintBackdrop, tintBackdrop } from '../world/paint.js';
 import { text, textWidth } from '../world/font.js';
 import { Enemies, preloadEnemies, HEALTH, INVULN } from '../enemies.js';
 import { Loot } from '../loot.js';
@@ -19,6 +19,7 @@ import { GUN } from '../gun.js';
 
 const ADD = Phaser.BlendModes.ADD, CHUNK = 1024;
 const DRESS = ['common', 'intake', 'relay-town', 'trunkways', 'fiberwood', 'saltworks', 'driftyard', 'galleria', 'coldsink', 'chargeworks', 'blackout', 'furnace-rim', 'null-core', 'proving-stack'];
+const FLAGS = new URLSearchParams(location.search);
 const unpack = row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n));
 
 // Locks stand open here: the walk-through is for seeing every room, so barriers are drawn but do not stop her.
@@ -31,6 +32,8 @@ export class WorldScene extends Phaser.Scene {
 
   preload() { preloadHero(this); preloadEnemies(this); this.load.json('pack', 'world/pack.json'); this.load.json('dress', 'dressing/manifest.json');
     this.load.json('terrain', 'terrain/manifest.json');
+    this.load.json('back', 'backdrop/manifest.json');
+    this.load.once('filecomplete-json-back', (k, t, m) => { for (const p of m.places) for (const l of ['far', 'mid', 'near']) this.load.image(`back_${p}_${l}`, `backdrop/${p}_${l}.png`); });
     this.load.once('filecomplete-json-terrain', (k, t, m) => { for (const n of Object.values(m.places).flat()) this.load.image('terrain_' + n, `terrain/${n}.png`); });
     for (const id of DRESS) { this.load.image('dress_' + id, `dressing/${id}.png`); this.load.image('dress_' + id + '_l', `dressing/${id}_l.png`); } }
 
@@ -52,6 +55,7 @@ export class WorldScene extends Phaser.Scene {
 
     this.sky = this.add.image(0, 0, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(0);
     this.far = this.add.tileSprite(0, 0, W, H, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(1);
+    this.mid = this.add.tileSprite(0, 0, W, H, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(1.5).setVisible(false);
     this.near = this.add.tileSprite(0, 0, W, H, '__WHITE').setOrigin(0).setScrollFactor(0).setDepth(2);
     this.air = this.add.graphics().setScrollFactor(0).setDepth(5);            // behind the rock, so nothing drifts across solid ground
     this.card = this.add.image(W / 2, Math.round(H * 0.3), '__WHITE').setScrollFactor(0).setDepth(210).setVisible(false);
@@ -97,8 +101,11 @@ export class WorldScene extends Phaser.Scene {
       const sg = sky.getContext('2d'), grad = sg.createLinearGradient(0, 0, 0, H);
       grad.addColorStop(0, S.haze[0]); grad.addColorStop(1, S.haze[1]); sg.fillStyle = grad; sg.fillRect(0, 0, 4, H);
       this.sky.setTexture(tex('w_sky', sky)).setDisplaySize(W, H);
-      this.far.setTexture(tex('w_far', paintBackdrop(S, 0, 3)));
-      this.near.setTexture(tex('w_near', paintBackdrop(S, 1, 5)));
+      // three painted layers, tinted for the place (`?plain` or a place with none: two strips drawn by code)
+      const B = this.cache.json.get('back'), painted = this.painted = !!B && !FLAGS.has('plain') && !FLAGS.has('flat') && B.places.includes(room.zone);
+      if (painted) for (const l of ['far', 'mid', 'near']) this[l].setTexture(tex('w_' + l, tintBackdrop(this.textures.get(`back_${room.zone}_${l}`).getSourceImage(), S, l, B.body[l], backLight(room.zone))));
+      else { this.far.setTexture(tex('w_far', paintBackdrop(S, 0, 3))); this.near.setTexture(tex('w_near', paintBackdrop(S, 1, 5))); }
+      this.mid.setVisible(painted); this.backSlack = painted ? B.h - H : 0;
       this.motes = null;
     }
     this.cameras.main.setBackgroundColor(S.rock);
@@ -338,8 +345,15 @@ export class WorldScene extends Phaser.Scene {
     const cam = this.cameras.main, sx = Math.round(this.cx * TILE - W / 2), sy = Math.round((room.h - this.cy) * TILE - H / 2), k = this.heroView.fx.shakeOffset();
     const dsx = sx - (this.psx ?? sx), dsy = sy - (this.psy ?? sy); this.psx = sx; this.psy = sy;
     cam.setScroll(sx + k.x, sy + k.y);
-    this.far.setTilePosition(Math.round(sx * 0.18), Math.round(sy * 0.18));
-    this.near.setTilePosition(Math.round(sx * 0.4) + 137, Math.round(sy * 0.4) + 61);
+    if (this.painted) {           // each layer slides sideways at its own speed; up and down they share the little the painting has to spare
+      const fy = Phaser.Math.Clamp(sy / Math.max(1, room.h * TILE - H), 0, 1) * this.backSlack;
+      this.far.setTilePosition(Math.round(sx * 0.1), Math.round(fy * 0.55 + this.backSlack * 0.45));
+      this.mid.setTilePosition(Math.round(sx * 0.24) + 213, Math.round(fy * 0.8 + this.backSlack * 0.2));
+      this.near.setTilePosition(Math.round(sx * 0.42) + 427, Math.round(fy));
+    } else {
+      this.far.setTilePosition(Math.round(sx * 0.18), Math.round(sy * 0.18));
+      this.near.setTilePosition(Math.round(sx * 0.4) + 137, Math.round(sy * 0.4) + 61);
+    }
     for (const l of this.lights) l.setAlpha(l.base * (0.9 + 0.1 * Math.sin(time / 420 + l.ph)));
     if (this.dark.visible) this.dark.setPosition(x * TILE - sx, (room.h - y - 0.8) * TILE - sy);
     this.weather(dt, Math.abs(dsx) > W ? 0 : dsx, Math.abs(dsy) > H ? 0 : dsy, time);

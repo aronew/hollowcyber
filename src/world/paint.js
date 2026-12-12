@@ -405,3 +405,34 @@ export function paintBackdrop(S, depth, seed = 1) {
   else if (kind === 'void') col2(2, 5, 120, 260, (x, w, i) => { box(x, 0, w, N, col); for (let k = 0; k < 2; k++) win((x + 30 + rand(i, 10 + k) * 90) % N, rand(i, 20 + k) * N, 2, 2); });
   return cv;
 }
+
+// A painted backdrop layer (tools/backdrop) coloured for a place: the gradient map of Motion Twin's method. The
+// layer is grey, and its grey says how far away it is: each layer sits part of the way from the place's deep colour
+// to the air behind it, its lighter and darker planes a step either side, and everything sinks into the mist toward
+// the bottom, so no layer has a hard break with what is behind it. White marks are lights, in `lightCol`.
+export function tintBackdrop(img, S, layer, body, lightCol) {
+  const cv = document.createElement('canvas'), w = cv.width = img.width, h = cv.height = img.height, g = cv.getContext('2d');
+  g.drawImage(img, 0, 0); const px = g.getImageData(0, 0, w, h), q = px.data;
+  const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const top = rgb(S.haze[0]), low = rgb(S.haze[1]), deep = lerp(low, [0, 0, 0], 0.62), bright = lerp(top, [255, 255, 255], 0.22), lamp = rgb(lightCol);
+  const depth = { far: 0.74, mid: 0.5, near: 0.24 }[layer], lights = [];
+  for (let y = 0; y < h; y++) {
+    const t = Math.min(1, Math.max(0, (y - 33) / 360)), air = lerp(top, low, t), m = Math.min(1, Math.max(0, (y / h - 0.5) / 0.5)), mist = m * m * (3 - 2 * m);
+    const f = depth + (0.93 - depth) * mist, base = lerp(deep, air, f), face = lerp(base, bright, 0.17 * (1 - mist)), shade = lerp(base, deep, 0.22 * (1 - mist));
+    for (let x = 0; x < w; x++) {
+      const k = (y * w + x) * 4; if (!q[k + 3]) continue;
+      const v = q[k], c = v > 235 ? lamp : v > body + 9 ? face : v < body - 9 ? shade : base;
+      if (v > 235) lights.push(x, y);
+      q[k] = c[0]; q[k + 1] = c[1]; q[k + 2] = c[2];
+    }
+  }
+  g.putImageData(px, 0, 0);
+  g.globalCompositeOperation = 'lighter';                 // a little glow round each light
+  for (let i = 0; i < lights.length; i += 2) if (i % 6 === 0) {
+    const x = lights[i], y = lights[i + 1], r = layer === 'far' ? 5 : 8, gl = g.createRadialGradient(x, y, 0, x, y, r);
+    gl.addColorStop(0, lightCol + '1c'); gl.addColorStop(1, lightCol + '00'); g.fillStyle = gl; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  g.globalCompositeOperation = 'source-over';
+  return cv;
+}

@@ -122,3 +122,8 @@ function silhouette(S) {
 }
 const FLAT = typeof location !== 'undefined' && new URLSearchParams(location.search).has('flat'), made = {};
 export const styleOf = id => { const S = STYLE[id] || STYLE.trunkways; return FLAT ? S : made[id] || (made[id] = silhouette(S)); };
+
+// The colour of the small lights in a place's painted backdrop: indoors the opposite of the air's colour, which
+// closes a space in; outdoors a neighbour of it, which gives distance.
+const INDOOR = new Set(['intake', 'trunkways', 'saltworks', 'galleria', 'coldsink', 'chargeworks', 'furnace-rim', 'proving-stack']);
+export const backLight = id => { const [h] = toHsl(styleOf(id).haze[0]); return INDOOR.has(id) ? fromHsl(h + 180, 0.95, 0.62) : fromHsl(h + 40, 0.9, 0.78); };
