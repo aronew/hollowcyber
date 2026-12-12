@@ -92,4 +92,33 @@ export const STYLE = {
     fx: { kind: 'scan', n: 3, col: '#ff4d4d' }, plate: 0.3, clean: true,
   },
 };
-export const styleOf = id => STYLE[id] || STYLE.trunkways;
+
+// ---- the silhouette look -------------------------------------------------------------------------------------
+// The rule (after Motion Twin's notes on Dead Cells): what she can walk on must contrast as hard as possible with
+// what is behind it, the background's colours must run into each other without a break, and threats are the
+// brightest, most saturated things on screen. So the ground is a near-black silhouette that keeps only its lit
+// rim, and the air behind it is a saturated gradient in the place's own hue and its neighbours.
+// Each place's colours above are turned into that here; `?flat` in the address shows them as written.
+const toHsl = hex => {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, hi = Math.max(r, g, b), lo = Math.min(r, g, b), l = (hi + lo) / 2, d = hi - lo;
+  if (!d) return [0, 0, l];
+  const h = hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, d / (1 - Math.abs(2 * l - 1)), l];
+};
+const fromHsl = (h, s, l) => {
+  h = ((h % 360) + 360) % 360; const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(h / 60 % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + [r, g, b].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+};
+function silhouette(S) {
+  let [h, s] = toHsl(S.rim); if (s < 0.1) [h, s] = toHsl(S.glow);
+  const sat = Math.max(0.42, Math.min(0.78, s)), dim = S.gloom ? 0.55 : 1, ground = fromHsl(h, 0.42, 0.075);
+  const blend = (a, b, t) => { const [h1, s1, l1] = toHsl(a), [h2, s2, l2] = toHsl(b); return fromHsl(h1, s1 + (s2 - s1) * t, l1 + (l2 - l1) * t); };
+  return {
+    ...S, rock: fromHsl(h, 0.5, 0.022), crust: ground, trim: blend(S.trim, ground, 0.6),
+    haze: [fromHsl(h + 16, sat * 0.92, 0.43 * dim), fromHsl(h - 26, sat, 0.2 * dim)],     // neighbouring hues, lighter above
+    sil: fromHsl(h - 12, sat * 0.85, 0.1 * dim),
+  };
+}
+const FLAT = typeof location !== 'undefined' && new URLSearchParams(location.search).has('flat'), made = {};
+export const styleOf = id => { const S = STYLE[id] || STYLE.trunkways; return FLAT ? S : made[id] || (made[id] = silhouette(S)); };

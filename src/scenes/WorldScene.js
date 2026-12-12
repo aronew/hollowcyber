@@ -6,7 +6,7 @@ import { Room } from '../room.js';
 import { Hero } from '../hero.js';
 import { HeroView, preloadHero } from '../heroView.js';
 import { Bolts } from '../gun.js';
-import { demoAnchors, AnchorView } from '../grapple.js';
+import { AnchorView } from '../grapple.js';
 import { makeInput } from '../input.js';
 import { palette, num } from '../look/palette.js';
 import { heroTexture } from './RoomScene.js';
@@ -14,6 +14,8 @@ import { styleOf } from '../world/biomes.js';
 import { paintRoom, paintBackdrop } from '../world/paint.js';
 import { text, textWidth } from '../world/font.js';
 import { Enemies, preloadEnemies, HEALTH, INVULN } from '../enemies.js';
+import { Loot } from '../loot.js';
+import { GUN } from '../gun.js';
 
 const ADD = Phaser.BlendModes.ADD, CHUNK = 1024;
 const unpack = row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n));
@@ -58,7 +60,8 @@ export class WorldScene extends Phaser.Scene {
     this.hero = new Hero(this.room, 2, 2);
     for (const pose of ['a', 'b', 'j']) heroTexture(this, pal, 'hero_' + pose, pose);
     this.heroView = new HeroView(this, this.hero, { a: 'hero_a', b: 'hero_b', j: 'hero_j' });
-    this.foes = new Enemies(this); this.hp = HEALTH; this.inv = 0; this.grace = 0;     // her health, ticks she cannot be hurt, ticks after a bounce that touching is forgiven
+    this.foes = new Enemies(this); this.loot = new Loot(this); this.purse = this.add.image(0, 0, '__WHITE').setOrigin(0, 0).setScrollFactor(0).setDepth(201).setVisible(false); this.shown = -1;
+    this.hp = HEALTH; this.inv = 0; this.grace = 0;     // her health, ticks she cannot be hurt, ticks after a bounce that touching is forgiven
     this.hud = this.add.graphics().setScrollFactor(0).setDepth(201);
     this.bolts = new Bolts(); this.hitstop = 0; this.acc = 0; this.lookX = 0; this.lookY = 0;
     this.input2 = makeInput(this);
@@ -114,10 +117,10 @@ export class WorldScene extends Phaser.Scene {
 
     // her, where she came in
     const h = this.hero, at = this.arrive(room, gateId);
-    h.room = room; h.spawn = [at.x, at.y]; h.anchors = demoAnchors(room, h.spawn);
+    h.room = room; h.spawn = [at.x, at.y]; h.anchors = room.objects.filter(o => o[0] === 'anchor').map(o => ({ x: o[1], y: o[2] }));
     h.reset(); h.facing = at.facing || 1; if (at.vy) h.vy = at.vy;
     this.safe = [at.x, at.y]; this.cameFrom = gateId; this.inv = 0; this.grace = 50;       // a second's peace as she comes in
-    this.foes.enter(room, [at.x, at.y], gloom > 0, QUERY.get('foe'));
+    this.foes.enter(room, [at.x, at.y], gloom > 0, QUERY.get('foe')); this.loot.enter(room, S.glow, gloom > 0);
     this.heroView.reset(); this.bolts.reset(); this.acc = 0; this.hitstop = 0; this.lookY = 0;
     if (this.anchorView) for (const o of this.anchorView.objects) o.destroy();
     this.anchorView = new AnchorView(this, h.anchors);
@@ -188,7 +191,7 @@ export class WorldScene extends Phaser.Scene {
     }
     for (const [name, fn] of [['next room', () => this.step(1)], ['map', () => this.toggleMap()]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = () => { fn(); bt.blur(); }; el.appendChild(bt); }
     const help = document.getElementById('help');
-    if (help) help.innerHTML = 'move ← → / A D · jump Z / Space · dash X / Shift · attack C / J · sword E / I · grapple Q / U · shoot V / F · down S / ↓<br>walk out through a gate to change room · ↓ at a door to go in · N next room · B next place · M map · R back to the last safe spot<br>five health (white pips): enemies and spikes take one, a bench gives them all back';
+    if (help) help.innerHTML = 'move ← → / A D · jump Z / Space · dash X / Shift · attack C / J · sword E / I · grapple Q / U · shoot V / F · down S / ↓<br>walk out through a gate to change room · ↓ at a door to go in · N next room · B next place · M map · R back to the last safe spot<br>five health (white pips): enemies and spikes take one, a bench gives them all back · strike the gold caches and chests';
   }
 
   toggleMap() { this.mapG.setVisible(!this.mapG.visible); if (this.mapG.visible) this.drawMap(); }
@@ -252,10 +255,13 @@ export class WorldScene extends Phaser.Scene {
         if (m.name === 'dive') { this.grace = 14; if (e.brain === 'bounce') h.vy = 18; }
         if (got === 'block') { h.recoilT = 5; h.recoilDir = -box.dir; }
       }
-      this.bolts.step(room, this.foes.list, { fly: b => v.boltFly(b), wall: b => v.boltEnd(b, 'wall'), fade: b => v.boltEnd(b, 'fade'), hit: b => { v.boltEnd(b, 'hit'); this.hitstop = Math.max(this.hitstop, b.g.hitstop); } });
+      if (box) for (const o of this.loot.targets()) if (o.take(box)) { h.landedHit(box.m); this.hitstop = Math.max(this.hitstop, 2); }
+      this.bolts.step(room, this.foes.list.concat(this.loot.targets()), { fly: b => v.boltFly(b), wall: b => v.boltEnd(b, 'wall'), fade: b => v.boltEnd(b, 'fade'), hit: b => { v.boltEnd(b, 'hit'); this.hitstop = Math.max(this.hitstop, b.g.hitstop); } });
       v.step();
       // and they meet her
       const hit = this.foes.step(h);
+      this.loot.money += this.foes.bounty; this.foes.bounty = 0;
+      for (const kind of this.loot.step(h)) { if (kind === 'health-shard') { this.hp = HEALTH; this.cameras.main.flash(160, 255, 120, 150); } else if (kind === 'energy-shard') h.cell = GUN.cell; }
       if (this.inv > 0) this.inv--;
       if (this.grace > 0) this.grace--;
       if (hit && !this.inv && !this.grace && !(h.atk && h.atk.m.name === 'dashSlash')) { this.hurt(hit.dir); if (this.hp <= 0) { this.die(); break; } }
@@ -290,9 +296,11 @@ export class WorldScene extends Phaser.Scene {
 
     this.heroView.draw(x, y, a, time);
     this.heroView.sprite.setAlpha(this.inv > 0 && Math.floor(this.inv / 3) % 2 ? 0.3 : 1);
-    this.foes.draw(a, time);
-    // her health: a row of pips under the gun's
+    this.foes.draw(a, time); this.loot.draw(time);
+    // her health: a row of pips under the gun's; under them, what she carries
     const g = this.hud, p = Math.max(2, Math.round(TILE / 22 * 2)); g.clear();
+    if (this.shown !== this.loot.money + this.loot.charms * 1e6) { this.shown = this.loot.money + this.loot.charms * 1e6; this.purse.setTexture(this.plate('w_purse', [[String(this.loot.money) + (this.loot.charms ? '  +' + this.loot.charms : ''), p, '#e9c46a']])).setPosition(p * 8, p * 14 - 4).setVisible(true); }
+    g.fillStyle(0xe9c46a, 1); g.fillTriangle(p * 4, p * 18, p * 7, p * 18, p * 5.5, p * 14.5);
     for (let k = 0; k < HEALTH; k++) {
       const x0 = p * 4 + k * p * 5, y0 = p * 9;
       g.fillStyle(0x05060a, 0.7); g.fillRect(x0 - p / 2, y0 - p / 2, p * 5, p * 4);

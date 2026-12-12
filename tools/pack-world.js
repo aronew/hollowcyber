@@ -5,55 +5,161 @@ const fs = require('node:fs');
 const world = JSON.parse(fs.readFileSync('world/world.json', 'utf8'));
 const plan = JSON.parse(fs.readFileSync('design/biomes.json', 'utf8'));
 const rle = row => row.replace(/(.)\1+/g, (m, c) => m.length + c);
-const rooms = {}, count = {}, fixed = { dropped: 0, cut: 0, sealed: 0, moved: 0, lost: 0 };
+const rooms = {}, count = {}, fixed = { spikesCut: 0, pocketsFilled: 0, reasons: 0, chests: 0, enemies: 0, guards: 0, anchors: 0 };
 
-// The builder's rooms are blockouts, and three things in them read as mistakes once drawn. They are put right here,
-// so the room files stay as the builder made them:
-//   - hazards hanging in mid-air (a row of spikes across the mouth of a pit): they go down to the pit's floor, or
-//     are taken out where there is no pit under them
-//   - hazards and enemies in pockets of air that no gate connects to: hazards are taken out, enemies moved
-//   - enemy marks on top of each other, or beside a gate: moved to the nearest free floor at least 9 tiles from the
-//     next mark, or dropped if there is none
+// The builder's rooms are blockouts: right in their shape, careless in what they hold. Each room is finished here,
+// by rule, so the room files stay as the builder made them and every placed thing has a reason:
+//   spikes     ones hanging in mid-air are taken out
+//   pockets    air that no gate connects to is filled with rock
+//   dead ends  a branch off the way through a room, or a room with one gate, must hold something worth the walk.
+//              Where the builder left nothing, a cache of currency goes at its far end (a chest in the deep ones)
+//   enemies    the builder's marks are dropped. Encounters are set along the way through the room at a steady
+//              pace, each tagged with the ground it stands on (run, floor, perch, air, shaft, pit) so the game can
+//              pick a kind that suits it; rewards get a guard
+//   anchors    grapple points go only where they do something: over a gap, and above a ledge too tall to jump
+const REWARD = new Set(['bench', 'pickup', 'currency-rock', 'health-shard', 'energy-shard', 'charm', 'chest', 'stash', 'ability', 'arena', 'energy-totem', 'npc', 'map-seller', 'shop', 'rescue']);
+const GUARDED = new Set(['chest', 'charm', 'health-shard', 'energy-shard']);
 function tidy(r) {
   const W = r.w, H = r.h, g = r.grid.map(row => row.split(''));
+  let seed = (r.seed || 1) * 2654435761 >>> 0; const rand = () => ((seed = (seed ^ seed << 13) >>> 0, seed = (seed ^ seed >>> 17) >>> 0, seed = (seed ^ seed << 5) >>> 0) / 4294967296);
   const ch = (x, y) => (x < 0 || x >= W || y < 0 || y >= H ? '#' : g[H - 1 - y][x]), set = (x, y, c) => { g[H - 1 - y][x] = c; };
-  const solid = c => c === '#' || c === 'p', haz = c => c === '^' || c === '~';
-  // hazards with nothing under them and nothing over them
-  for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) {
-    if (!haz(ch(x, y)) || solid(ch(x, y - 1)) || haz(ch(x, y - 1)) || solid(ch(x, y + 1))) continue;
-    let x1 = x; while (x1 + 1 < W && haz(ch(x1 + 1, y)) && !solid(ch(x1 + 1, y - 1)) && !haz(ch(x1 + 1, y - 1)) && !solid(ch(x1 + 1, y + 1))) x1++;
-    const land = []; for (let i = x; i <= x1; i++) { let f = y - 1; while (f > 0 && !solid(ch(i, f - 1)) && !haz(ch(i, f))) f--; land.push(f); }
-    const low = Math.min(...land), pit = low > 0 && y - low >= 2 && y - low <= 16 && solid(ch(x - 1, low)) && solid(ch(x1 + 1, low));
-    for (let i = x; i <= x1; i++) { const c = ch(i, y); set(i, y, '.'); if (pit && ch(i, low) === '.') { set(i, low, c); fixed.dropped++; } else fixed.cut++; }
-    x = x1;
-  }
-  // the air a gate connects to
-  const open = new Uint8Array(W * H), todo = [];
+  const solid = c => c === '#' || c === 'p', haz = c => c === '^' || c === '~', at = (x, y) => y * W + x;
+  // spikes with nothing under them and nothing over them
+  for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) if (haz(ch(x, y)) && !solid(ch(x, y - 1)) && !haz(ch(x, y - 1)) && !solid(ch(x, y + 1))) { set(x, y, '.'); fixed.spikesCut++; }
+  // the air a gate connects to; the rest is filled
+  const open = new Uint8Array(W * H), todo = [], gateCells = [];
   for (const gt of r.gates) {
-    const [x0, y0, x1, y1] = gt.box;
-    if (gt.side === 'L' || gt.side === 'R') for (let y = Math.floor(y0); y < Math.ceil(y1); y++) todo.push([gt.side === 'L' ? 0 : W - 1, y]);
-    else if (gt.side === 'T' || gt.side === 'B') for (let x = Math.floor(x0); x < Math.ceil(x1); x++) todo.push([x, gt.side === 'T' ? H - 1 : 0]);
-    else todo.push([Math.floor((x0 + x1) / 2), Math.floor(y0)]);
+    const [x0, y0, x1, y1] = gt.box, cells = [];
+    if (gt.side === 'L' || gt.side === 'R') for (let y = Math.floor(y0); y < Math.ceil(y1); y++) cells.push([gt.side === 'L' ? 0 : W - 1, y]);
+    else if (gt.side === 'T' || gt.side === 'B') for (let x = Math.floor(x0); x < Math.ceil(x1); x++) cells.push([x, gt.side === 'T' ? H - 1 : 0]);
+    else cells.push([Math.floor((x0 + x1) / 2), Math.floor(y0)]);
+    gateCells.push(cells); todo.push(...cells);
   }
-  for (const rs of r.respawns || []) todo.push([Math.floor(rs[0]), Math.floor(rs[1])]);
-  while (todo.length) { const [x, y] = todo.pop(); if (x < 0 || x >= W || y < 0 || y >= H || open[y * W + x] || solid(ch(x, y))) continue; open[y * W + x] = 1; todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (haz(ch(x, y)) && !open[y * W + x]) { set(x, y, '.'); fixed.sealed++; }
-  // enemy marks: on open floor, apart from each other and from the gates
-  const floor = (x, y) => x > 1 && x < W - 2 && y > 0 && y < H - 3 && open[y * W + x] && ch(x, y) === '.' && solid(ch(x, y - 1)) && ch(x, y + 1) === '.' && ch(x, y + 2) === '.' && !haz(ch(x - 1, y)) && !haz(ch(x + 1, y));
-  const gates = r.gates.map(gt => [(gt.box[0] + gt.box[2]) / 2, (gt.box[1] + gt.box[3]) / 2]), kept = [];
-  const clear = (x, y) => gates.every(([gx, gy]) => Math.abs(gx - x) > 7 || Math.abs(gy - y) > 5) && kept.every(([kx, ky]) => Math.abs(kx - x) > 9 || Math.abs(ky - y) > 4);
-  const objects = [];
-  for (const o of r.objects) {
-    if (o.kind !== 'enemy') { objects.push(o); continue; }
-    let x = Math.floor(o.x), y = Math.floor(o.y);
-    while (y > 0 && y < H && !solid(ch(x, y - 1)) && !solid(ch(x, y))) y--;                // marks may hang in the air: stand them
-    if (!(floor(x, y) && clear(x, y))) {
-      let best = null;
-      for (let fy = 1; fy < H - 3; fy++) for (let fx = 2; fx < W - 2; fx++) { if (!floor(fx, fy) || !clear(fx, fy)) continue; const d = Math.abs(fx - x) + Math.abs(fy - y) * 2; if (!best || d < best[2]) best = [fx, fy, d]; }
-      if (!best || best[2] > 60) { fixed.lost++; continue; }
-      [x, y] = best; fixed.moved++;
+  while (todo.length) { const [x, y] = todo.pop(); if (x < 0 || x >= W || y < 0 || y >= H || open[at(x, y)] || solid(ch(x, y))) continue; open[at(x, y)] = 1; todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+  const flood = () => { while (todo.length) { const [x, y] = todo.pop(); if (x < 0 || x >= W || y < 0 || y >= H || open[at(x, y)] || solid(ch(x, y))) continue; open[at(x, y)] = 1; todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } };
+  // a gate walled off from the room proper (the builder left a few): cut the shortest way through the rock to it, 3 tall
+  for (let pass = 0; pass < 4; pass++) {
+    let reached = 0; for (let i = 0; i < W * H; i++) reached += open[i];
+    const seen = new Uint8Array(W * H); let big = null;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      if (seen[at(x, y)] || open[at(x, y)] || solid(ch(x, y))) continue;
+      const comp = [], st = [[x, y]];
+      while (st.length) { const [cx, cy] = st.pop(); if (cx < 0 || cx >= W || cy < 0 || cy >= H || seen[at(cx, cy)] || open[at(cx, cy)] || solid(ch(cx, cy))) continue; seen[at(cx, cy)] = 1; comp.push(at(cx, cy)); st.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]); }
+      if (!big || comp.length > big.length) big = comp;
     }
-    kept.push([x, y]); objects.push({ ...o, x: x + 0.5, y });
+    if (!big || big.length <= reached) break;
+    const goal = new Uint8Array(W * H); for (const i of big) goal[i] = 1;
+    const from = new Int32Array(W * H).fill(-2), q = []; for (let i = 0; i < W * H; i++) if (open[i]) { from[i] = -1; q.push(i); }
+    let hit = -1;
+    for (let k = 0; k < q.length && hit < 0; k++) { const i = q[k], x = i % W, y = (i - x) / W; for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (nx < 1 || nx >= W - 1 || ny < 1 || ny >= H - 1) continue; const j = at(nx, ny); if (from[j] !== -2) continue; from[j] = i; if (goal[j]) { hit = j; break; } q.push(j); } }
+    if (hit < 0) break;
+    for (let i = from[hit]; i >= 0 && !open[i]; i = from[i]) { const x = i % W, y = (i - x) / W; for (let d = 0; d < 3; d++) if (y + d < H - 1 && solid(ch(x, y + d))) set(x, y + d, '.'); }
+    fixed.joined = (fixed.joined || 0) + 1;
+    for (let i = 0; i < W * H; i++) if (open[i]) todo.push([i % W, (i - i % W) / W]), open[i] = 0;
+    flood();
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!solid(ch(x, y)) && !open[at(x, y)]) { set(x, y, '#'); fixed.pocketsFilled++; }
+  const isOpen = (x, y) => x >= 0 && x < W && y >= 0 && y < H && open[at(x, y)] === 1;
+  const floor = (x, y) => x > 1 && x < W - 2 && y > 0 && y < H - 3 && isOpen(x, y) && ch(x, y) === '.' && solid(ch(x, y - 1)) && ch(x, y + 1) === '.' && ch(x, y + 2) === '.';
+  const hostile = r.objects.some(o => o.kind === 'enemy');           // the builder says which rooms are peaceful; that is kept
+  let objects = r.objects.filter(o => o.kind !== 'enemy' && isOpen(Math.floor(o.x), Math.floor(o.y)));
+
+  // distances through the open air, from a set of cells
+  const spread = from => {
+    const dist = new Int32Array(W * H).fill(-1), par = new Int32Array(W * H).fill(-1), q = [];
+    for (const [x, y] of from) if (isOpen(x, y) && dist[at(x, y)] < 0) { dist[at(x, y)] = 0; q.push(at(x, y)); }
+    for (let i = 0; i < q.length; i++) {
+      const c = q[i], x = c % W, y = (c - x) / W;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y - 1], [x, y + 1]]) if (isOpen(nx, ny) && dist[at(nx, ny)] < 0) { dist[at(nx, ny)] = dist[c] + 1; par[at(nx, ny)] = c; q.push(at(nx, ny)); }
+    }
+    return { dist, par };
+  };
+  // the way through: from the first gate to each of the others (to the far end, in a room with one gate)
+  const main = r.gates.filter(gt => gt.side !== 'D'), first = gateCells[Math.max(0, r.gates.findIndex(gt => gt.side !== 'D'))] || [];
+  const fromGate = spread(first), paths = [], onWay = new Uint8Array(W * H);
+  const trace = c => { const p = []; for (; c >= 0; c = fromGate.par[c]) p.push(c); return p.reverse(); };
+  let farFloor = -1;
+  for (let y = 1; y < H - 3; y++) for (let x = 2; x < W - 2; x++) if (floor(x, y) && fromGate.dist[at(x, y)] > (farFloor < 0 ? -1 : fromGate.dist[farFloor])) farFloor = at(x, y);
+  r.gates.forEach((gt, i) => { if (gateCells[i] === first) return; let best = -1; for (const [x, y] of gateCells[i]) if (isOpen(x, y) && fromGate.dist[at(x, y)] >= 0 && (best < 0 || fromGate.dist[at(x, y)] < fromGate.dist[best])) best = at(x, y); if (best >= 0) paths.push(trace(best)); });
+  if (main.length <= 1 && farFloor >= 0) paths.push(trace(farFloor));
+  for (const p of paths) for (const c of p) onWay[c] = 1;
+  const way = []; for (let c = 0; c < W * H; c++) if (onWay[c]) way.push([c % W, (c - c % W) / W]);
+  const off = spread(way);
+
+  // a room with one gate and nothing in it: a chest at its far end
+  if (main.length === 1 && !r.gates.some(gt => gt.side === 'D') && farFloor >= 0 && !objects.some(o => REWARD.has(o.kind) && o.kind !== 'pickup' && o.kind !== 'currency-rock')) { objects.push({ kind: 'chest', x: farFloor % W + 0.5, y: (farFloor - farFloor % W) / W }); fixed.chests++; }
+  // branches off the way: every deep one holds something
+  const comp = new Int32Array(W * H).fill(-1), branches = [];
+  for (let c = 0; c < W * H; c++) {
+    if (off.dist[c] <= 10 || comp[c] >= 0) continue;
+    const id = branches.length, b = { depth: 0, tip: -1, has: false }, q = [c]; comp[c] = id;
+    for (let i = 0; i < q.length; i++) {
+      const k = q[i], x = k % W, y = (k - x) / W;
+      if (off.dist[k] > b.depth) b.depth = off.dist[k];
+      if (floor(x, y) && (b.tip < 0 || off.dist[k] > off.dist[b.tip])) b.tip = k;
+      for (const n of [k + 1, k - 1, k + W, k - W]) if (n >= 0 && n < W * H && off.dist[n] > 10 && comp[n] < 0 && Math.abs(n % W - x) <= 1) { comp[n] = id; q.push(n); }
+    }
+    branches.push(b);
+  }
+  for (const o of objects) { const id = comp[at(Math.floor(o.x), Math.floor(o.y))]; if (id >= 0 && REWARD.has(o.kind)) branches[id].has = true; }
+  for (const b of branches) if (!b.has && b.depth >= 20 && b.tip >= 0) { objects.push({ kind: b.depth >= 45 ? 'chest' : 'currency-rock', x: b.tip % W + 0.5, y: (b.tip - b.tip % W) / W }); fixed.reasons++; }
+
+  // encounters
+  const gates = r.gates.map(gt => [(gt.box[0] + gt.box[2]) / 2, (gt.box[1] + gt.box[3]) / 2]), kept = [];
+  const apart = (x, y, d = 8) => gates.every(([gx, gy]) => Math.abs(gx - x) > 8 || Math.abs(gy - y) > 5) && kept.every(([kx, ky]) => Math.abs(kx - x) > d || Math.abs(ky - y) > 4);
+  const size = (x, y) => { let a = x, b = x; while (x - a < 20 && floor(a - 1, y)) a--; while (b - x < 20 && floor(b + 1, y)) b++; return b - a + 1; };
+  const place = (x, y) => {                                          // what kind of ground is under this piece of the way
+    for (let d = 0; d <= 12; d++) {
+      const c = ch(x, y - d);
+      if (haz(c)) { const py = y - d + 3; return isOpen(x, py) && isOpen(x, py + 1) ? { fit: 'pit', x: x + 0.5, y: py + 0.5 } : null; }
+      if (solid(c)) {
+        const fy = y - d + 1; if (!floor(x, fy)) return null;
+        let head = 0; while (head < 9 && isOpen(x, fy + head + 1) && ch(x, fy + head + 1) === '.') head++;
+        if (head >= 7 && rand() < 0.3) return { fit: 'air', x: x + 0.5, y: fy + 4.5 };
+        const L = size(x, fy); return { fit: L >= 12 ? 'run' : L <= 4 ? 'perch' : 'floor', x: x + 0.5, y: fy };
+      }
+    }
+    let a = x, b = x; while (x - a < 8 && isOpen(a - 1, y)) a--; while (b - x < 8 && isOpen(b + 1, y)) b++;
+    return isOpen(x, y + 1) && isOpen(x, y - 1) && rand() < 0.5 ? { fit: b - a <= 7 ? 'shaft' : 'air', x: x + 0.5, y: y + 0.5 } : null;
+  };
+  const walked = new Uint8Array(W * H), walks = paths.slice();
+  for (const b of branches) if (b.depth >= 24 && b.tip >= 0) { const p = []; for (let c = b.tip; c >= 0; c = off.par[c]) p.push(c); walks.push(p.reverse()); }      // and the way into each deep branch
+  for (const p of hostile ? walks : []) {
+    let next = 12 + Math.floor(rand() * 6), n = 0;
+    for (const c of p) {
+      if (walked[c]) continue; walked[c] = 1;
+      if (++n < next) continue;
+      const x = c % W, y = (c - x) / W, s = place(x, y);
+      if (!s || !apart(s.x, s.y)) continue;                           // try the next step of the way
+      kept.push([s.x, s.y]); objects.push({ kind: 'enemy', ...s }); fixed.enemies++; n = 0; next = 28 + Math.floor(rand() * 14);
+    }
+  }
+  for (const o of hostile ? objects.filter(o => GUARDED.has(o.kind)) : []) {       // a guard a few steps before each reward
+    let c = at(Math.floor(o.x), Math.floor(o.y));
+    for (let i = 0; i < 6 && off.par[c] >= 0; i++) c = off.par[c];
+    const s = place(c % W, (c - c % W) / W);
+    if (s && s.fit !== 'pit' && kept.every(([kx, ky]) => Math.abs(kx - s.x) > 5 || Math.abs(ky - s.y) > 4)) { kept.push([s.x, s.y]); objects.push({ kind: 'enemy', ...s, fit: s.fit === 'air' || s.fit === 'shaft' ? s.fit : 'guard' }); fixed.guards++; }
+  }
+
+  // grapple points
+  const hung = [], room2 = (x, y) => { for (let dy = -2; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!isOpen(x + dx, y + dy) || ch(x + dx, y + dy) !== '.') return false; return true; };
+  const hang = (x, y) => { if (room2(Math.floor(x), Math.floor(y)) && off.dist[at(Math.floor(x), Math.floor(y))] <= 8 && hung.every(([hx, hy]) => Math.abs(hx - x) > 12 || Math.abs(hy - y) > 6)) { hung.push([x, y]); objects.push({ kind: 'anchor', x, y }); fixed.anchors++; } };
+  for (let y = 1; y < H - 6; y++) for (let x = 2; x < W - 2; x++) {
+    if (!floor(x, y)) continue;
+    // a gap to the right of this floor's end: the point hangs over its middle
+    if (!floor(x + 1, y) && isOpen(x + 1, y) && !solid(ch(x + 1, y - 1)) && !solid(ch(x + 1, y - 2)) && !solid(ch(x + 1, y - 3))) {
+      let found = null;
+      for (let nx = x + 5; nx <= x + 13 && !found; nx++) for (const ny of [y, y + 1, y - 1, y + 2, y - 2, y + 3, y - 3, y + 4]) if (floor(nx, ny)) { found = [nx, ny]; break; }
+      if (found) { let clear = true; const top = Math.max(y, found[1]); for (let i = x + 1; i < found[0] && clear; i++) for (let k = 1; k <= 3; k++) if (!isOpen(i, top + k) || solid(ch(i, top + k))) { clear = false; break; } if (clear) hang(Math.floor((x + found[0]) / 2) + 0.5, top + 4.5); }
+    }
+    // a wall beside this floor too tall to jump (her jump clears 5), with ground on top: the point hangs above its lip
+    for (const d of [-1, 1]) {
+      if (!solid(ch(x + d, y))) continue;
+      let h = 0; while (h < 12 && solid(ch(x + d, y + h))) h++;
+      if (h < 6 || h > 11 || !floor(x + d, y + h)) continue;
+      let clear = true; for (let k = 0; k <= h + 3 && clear; k++) if (!isOpen(x, y + k) || ch(x, y + k) !== '.') clear = false;
+      if (clear) hang(x + 0.5, y + h + 2.5);
+    }
   }
   r.grid = g.map(row => row.join('')); r.objects = objects;
 }
@@ -64,7 +170,7 @@ for (const wr of world.rooms) {
   count[r.zone] = (count[r.zone] || 0) + 1;
   rooms[r.id] = {
     zone: r.zone, tier: r.tier, w: r.w, h: r.h, seed: r.seed, dark: !!r.dark, grid: r.grid.map(rle),
-    gates: r.gates, objects: r.objects.map(o => [o.kind, o.x, o.y]), respawns: r.respawns,
+    gates: r.gates, objects: r.objects.map(o => (o.fit ? [o.kind, o.x, o.y, o.fit] : [o.kind, o.x, o.y])), respawns: r.respawns,
     map: [wr.x, wr.y], interior: r.interior || undefined, station: r.station || undefined, terminus: r.terminus || undefined,
   };
 }

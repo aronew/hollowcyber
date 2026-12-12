@@ -2,6 +2,7 @@
 // rim along every edge, and a little furniture. The air is left clear, so the haze and silhouettes behind show
 // through. Everything is decided from the room's seed, so a room always looks the same.
 import { mix } from '../look/palette.js';
+import { LOOT } from '../loot.js';
 import { text, textWidth } from './font.js';
 
 const hash = seed => (x, y, k = 0) => {
@@ -202,6 +203,7 @@ export function paintRoom(room, S, T, places, zoneOf) {
 
   // what the room holds (enemies are not drawn yet)
   for (const [kind, ox, oy] of room.objects || []) {
+    if (LOOT.has(kind)) continue;                                      // what she can take is drawn live (src/loot.js)
     const x = R(ox * T), y = R((h - oy) * T);
     if (kind === 'bench') {                                           // a dock: where she rests
       box(x - T, y - 3 * u, 2 * T, 3 * u, S.trim); box(x - T, y - 3 * u, 2 * T, u, trimHi); box(x - T + 2 * u, y - 6 * u, 3 * u, 3 * u, ink); box(x + T - 5 * u, y - 6 * u, 3 * u, 3 * u, ink);

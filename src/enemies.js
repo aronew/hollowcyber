@@ -18,6 +18,17 @@ const BRAIN = {
   Splitter: 'splitter', Spawner: 'spawner', Swarm: 'swarm', Lobber: 'lobber', Teleporter: 'teleporter', 'Bounce target': 'bounce', 'Dormant brute': 'brute',
 };
 const HARMLESS = new Set(['hide', 'sleep', 'away', 'split']);
+// Which types suit which ground. run: a long flat floor. floor: ordinary footing. perch: a small ledge. air: open
+// space. shaft: a narrow climb. pit: over spikes. guard: a few steps before a reward.
+const FIT = {
+  run: ['Ground chaser', 'Lunger', 'Shielded', 'Passive walker', 'Exploder', 'Dormant brute', 'Ground shooter', 'Splitter'],
+  floor: ['Passive walker', 'Hopper', 'Ground shooter', 'Lobber', 'Ambusher', 'Splitter', 'Spawner', 'Climber', 'Swarm', 'Teleporter', 'Exploder'],
+  perch: ['Turret', 'Ambusher', 'Hopper', 'Lobber', 'Spawner', 'Ground shooter'],
+  air: ['Air swooper', 'Air shooter', 'Swarm', 'Floater', 'Teleporter'],
+  shaft: ['Floater', 'Swarm', 'Bounce target', 'Air swooper'],
+  pit: ['Bounce target'],
+  guard: ['Dormant brute', 'Shielded', 'Ambusher', 'Turret', 'Lunger', 'Spawner', 'Ground chaser'],
+};
 const CAP = { Swarm: 2, Spawner: 1, 'Dormant brute': 1, Ambusher: 2, 'Bounce target': 2, Turret: 2 };      // the most of a type in one room
 export const HEALTH = 5, INVULN = 65;              // the kit's: five health, 1.3 s safe after a hit
 
@@ -100,6 +111,7 @@ class Enemy {
   die(dir = 1) {
     const d = this.d, last = d.anims.length - 1;
     this.sys.burst(this.x, this.mid(), d.col, this.small ? 5 : 12);
+    this.sys.bounty += this.small ? 1 : Math.max(2, d.tough * 3);           // what it was worth, paid at once
     if (this.brain === 'splitter') { this.go('split'); this.play(1); this.dead = true; return; }
     if (this.brain === 'grub' || this.brain === 'exploder' && this.st === 'boom') { this.gone = true; return; }
     this.dead = true; this.atk = null; this.rot = 0; this.go('dead'); this.play(last); this.vx = dir * (this.small ? 3 : 2); this.vy = this.air ? 3 : 5;
@@ -449,7 +461,7 @@ class Enemy {
 // Everything hostile in the room she is in: the enemies, their shots, and the sparks they throw.
 export class Enemies {
   constructor(scene) {
-    this.scene = scene; this.man = scene.cache.json.get('enemies').enemies; this.list = []; this.shots = []; this.bits = []; this.rings = []; this.count = 0; this.depth = 104;
+    this.scene = scene; this.man = scene.cache.json.get('enemies').enemies; this.list = []; this.shots = []; this.bits = []; this.rings = []; this.count = 0; this.depth = 104; this.bounty = 0;
     this.g = scene.add.graphics().setDepth(152);
     this.pools = {};
     for (const [slug, d] of Object.entries(this.man)) { (this.pools[d.home] ||= []).push(slug, slug, slug); for (const z of d.also) (this.pools[z] ||= []).push(slug); }
@@ -466,10 +478,15 @@ export class Enemies {
     if (!pool.length) return;
     let s = (room.seed || 1) * 2654435761 >>> 0; const rand = () => ((s = (s ^ s << 13) >>> 0, s = (s ^ s >>> 17) >>> 0, s = (s ^ s << 5) >>> 0) / 4294967296);
     const had = this.had = {};
-    for (const [kind, ox, oy] of room.objects) {
+    for (const [kind, ox, oy, fit] of room.objects) {
       if (kind !== 'enemy') continue;
-      let slug = pool[Math.floor(rand() * pool.length)];
-      if (!only && had[this.man[slug].type] >= (CAP[this.man[slug].type] || 99)) { const rest = pool.filter(k => !(had[this.man[k].type] >= (CAP[this.man[k].type] || 99))); if (!rest.length) continue; slug = rest[Math.floor(rand() * rest.length)]; }
+      // the room says what ground this encounter stands on; the kind is one that lives here and suits that ground
+      const airy = fit === 'air' || fit === 'shaft' || fit === 'pit', free = k => !(had[this.man[k].type] >= (CAP[this.man[k].type] || 99));
+      let cand = only ? pool : pool.filter(k => (FIT[fit] || []).includes(this.man[k].type) && this.man[k].air === airy && free(k));
+      if (!cand.length) cand = pool.filter(k => this.man[k].air === airy && free(k) && this.man[k].type !== 'Bounce target');
+      if (!cand.length) continue;
+      const slug = cand[Math.floor(rand() * cand.length)];
+      if (airy && this.man[slug].air) { if (!room.boxHit(ox - 0.5, oy - 0.6, ox + 0.5, oy + 0.6) && !(Math.abs(ox - keep[0]) < 5 && Math.abs(oy - keep[1]) < 4)) this.pack(slug, this.man[slug], ox, oy, room, rand); continue; }
       const d = this.man[slug], x = Math.floor(ox) + 0.5;
       let y = Math.floor(oy);
       while (y < room.h - 3 && room.solid(Math.floor(x), y)) y++;

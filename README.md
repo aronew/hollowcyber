@@ -75,11 +75,28 @@ where she came in. Add `?foe=gutter_maw` (any file name in `public/enemies/`) to
 one kind and look at it. To add a painted sheet: save it as `art/enemies/sol/<name>.png`, run
 `python3 -I tools/enemy/prep.py --sheet`, and it appears in the places its card names.
 
-`tools/pack-world.js` tidies the builder's rooms as it packs them: spikes hanging in mid-air and spikes in sealed
-pockets are taken out, and enemy marks are stood on open floor at least nine tiles apart and away from the gates.
+`tools/pack-world.js` keeps a short leash on the builder's rooms as it packs them (the room files stay as built):
+
+- Spikes hanging in mid-air are taken out, and air that no gate reaches is filled with rock. A gate the builder
+  walled off from its room gets a way cut through.
+- Every dead end has a reason. A side branch deeper than 20 tiles ends in a gold cache (a chest past 45), and a
+  one-gate room with nothing else in it ends in a chest. Benches, sellers, stashes and shops were already in theirs.
+- Enemies are laid along the way through the room and into its deep branches, one every 28 to 41 tiles of path, at
+  least 8 apart and off the gates, only in rooms the builder made hostile. Each spot is marked with what it is (a
+  long run, a perch, a shaft, open air, over a pit) and the game picks a kind from the place's list that suits it:
+  chargers on runs, turrets on perches, fliers in the open. Chests, charms and shards get a guard in front of them.
+- Grapple points sit only where they do a job: over the middle of a gap of 5 to 13 tiles, or over the lip of a wall
+  6 to 11 tiles tall, near the way and at least 12 apart.
+
+Gold caches (three blows), chests (one), loose pickups and what enemies drop add to the count under her health;
+shards restore health or the gun (`src/loot.js`). Nothing spends it yet.
+
+The look follows one rule: what she walks on is a near-black silhouette with only its lit rim, the air behind it is
+a saturated gradient in the place's own hue, and enemies and shots are the brightest things on screen.
+`silhouette()` in `src/world/biomes.js` makes this from each place's colours; `?flat` shows them as written.
 An enemy's health is its card's blows times five (a cut of her sword), plus a sixth for each tier of the world.
 
-What is not there yet: enemies 21 to 40 are designed but not painted, enemies have no sound, health has no pickups,
+What is not there yet: enemies 21 to 40 are designed but not painted, enemies have no sound, the currency buys nothing,
 locks are drawn but stand open (the walk is for seeing every room),
 and grapple anchors are hung by a rule, not by hand. Everything is drawn by code from the room's seed; a place's
 pieces can later be replaced by painted ones, and a hand-painted room can replace its drawn one.
