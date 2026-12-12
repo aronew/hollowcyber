@@ -10,7 +10,7 @@
 const CELL = 512, GROUND = 448, CENTRE = 256, SHRINK = 8, TILE = 176;
 const a = (name, loop, ticks) => ({ name, loop, ticks });
 
-// tough: blows it takes (her jab is the unit). home: where it lives. also: where else it turns up.
+// tough: blows it takes (a cut of her sword is the unit; deeper tiers add to it). home: where it lives. also: where else it turns up.
 const ENEMIES = [
   {
     id: 'E1', slug: 'spore_porter', name: 'Spore Porter', type: 'Passive walker', home: 'fiberwood', also: ['saltworks'], tough: 2, size: [250, 290],

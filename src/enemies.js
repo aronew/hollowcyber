@@ -36,7 +36,8 @@ class Enemy {
     const k = o.small ? (d.type === 'Spawner' ? 0.22 : 0.36) : 1;
     this.w = d.w * k; this.h = d.h * k; this.bw = this.w * 0.36; this.bh = this.h * 0.85;      // the body that hits and is hit
     this.pw = Math.min(this.bw, 0.45); this.ph = Math.min(this.bh, 1.5);                         // the body that meets walls
-    this.hp = o.small || !d.tough ? 1 : d.tough * 3; this.immortal = !d.tough;
+    // health: a card's "blows" are cuts of her sword (5 each), and each tier of the world adds a sixth; the one-blow kinds stay one blow
+    this.hp = o.small || d.tough <= 1 ? 1 : Math.round(d.tough * 5 * (1 + (sys.room.tier || 0) / 6)); this.immortal = !d.tough;
     this.st = ''; this.t = 0; this.cd = 0; this.ai = 0; this.fr = 0; this.ft = 0; this.done = false;
     this.flash = 0; this.lastId = 0; this.dead = false; this.gone = false; this.hidden = false; this.atk = null; this.rot = 0; this.struck = false;
     this.home = [x, y]; this.ph0 = Math.random() * 6.28; this.n = sys.count++;

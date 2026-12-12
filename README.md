@@ -75,6 +75,10 @@ where she came in. Add `?foe=gutter_maw` (any file name in `public/enemies/`) to
 one kind and look at it. To add a painted sheet: save it as `art/enemies/sol/<name>.png`, run
 `python3 -I tools/enemy/prep.py --sheet`, and it appears in the places its card names.
 
+`tools/pack-world.js` tidies the builder's rooms as it packs them: spikes hanging in mid-air and spikes in sealed
+pockets are taken out, and enemy marks are stood on open floor at least nine tiles apart and away from the gates.
+An enemy's health is its card's blows times five (a cut of her sword), plus a sixth for each tier of the world.
+
 What is not there yet: enemies 21 to 40 are designed but not painted, enemies have no sound, health has no pickups,
 locks are drawn but stand open (the walk is for seeing every room),
 and grapple anchors are hung by a rule, not by hand. Everything is drawn by code from the room's seed; a place's
