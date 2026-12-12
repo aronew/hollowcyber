@@ -30,6 +30,8 @@ export class WorldScene extends Phaser.Scene {
   constructor() { super('world'); }
 
   preload() { preloadHero(this); preloadEnemies(this); this.load.json('pack', 'world/pack.json'); this.load.json('dress', 'dressing/manifest.json');
+    this.load.json('terrain', 'terrain/manifest.json');
+    this.load.once('filecomplete-json-terrain', (k, t, m) => { for (const n of Object.values(m.places).flat()) this.load.image('terrain_' + n, `terrain/${n}.png`); });
     for (const id of DRESS) { this.load.image('dress_' + id, `dressing/${id}.png`); this.load.image('dress_' + id + '_l', `dressing/${id}_l.png`); } }
 
   create() {
@@ -102,7 +104,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(S.rock);
 
     // the room itself, cut into pieces a graphics card will take; plain rock is one flat rectangle
-    const { canvas, lights, deep } = paintRoom(room, S, T, this.places, rid => this.pack.rooms[rid]?.zone, this.dressing());
+    const { canvas, lights, deep } = paintRoom(room, S, T, this.places, rid => this.pack.rooms[rid]?.zone, this.dressing(), this.terrain());
     const per = CHUNK - CHUNK % T;                                    // whole tiles to a piece
     for (let y = 0, j = 0; y < canvas.height; y += per, j++) for (let x = 0, i = 0; x < canvas.width; x += per, i++) {
       const cw = Math.min(per, canvas.width - x), ch = Math.min(per, canvas.height - y);
@@ -202,6 +204,12 @@ export class WorldScene extends Phaser.Scene {
   dressing() {
     const m = this.cache.json.get('dress'); if (!m || new URLSearchParams(location.search).has('bare')) return null;
     return { ...m, image: key => (this.textures.exists('dress_' + key) ? this.textures.get('dress_' + key).getSourceImage() : null) };
+  }
+
+  // The painted ground tiles, if they loaded (`?blocks` draws the edge by code instead).
+  terrain() {
+    const m = this.cache.json.get('terrain'); if (!m || new URLSearchParams(location.search).has('blocks')) return null;
+    return { ...m, image: key => (this.textures.exists('terrain_' + key) ? this.textures.get('terrain_' + key).getSourceImage() : null) };
   }
 
   toggleMap() { this.mapMode = ((this.mapMode || 0) + 1) % 3; this.mapG.setVisible(this.mapMode === 2); this.mapI.setVisible(this.mapMode === 1); this.drawMap(); }
