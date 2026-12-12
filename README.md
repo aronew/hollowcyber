@@ -26,6 +26,7 @@ grid for every room, the whole world walkable in one simple style, and an older 
 | `docs/enemy-motion-book.html` | the prompts for the enemies' animation sheets, built by `tools/enemy/build-book.cjs` from `tools/enemy/roster.cjs` |
 | `docs/dressing-book.html` | the prompts for the foliage, chains and props of every place, built by `tools/dressing/build-book.cjs` from `tools/dressing/roster.cjs`; `art/dressing/ref/` holds the screenshot each card attaches |
 | `docs/backdrop-book.html` | the prompts for the three greyscale depth layers behind every place (far, middle, near), built by `node tools/backdrop/build-book.mjs` from `tools/backdrop/roster.cjs`; the paintings go in `art/backdrop/sol/` as `back_<place>_<layer>.png` and the game will tint them with a gradient map |
+| `docs/wall-book.html` | the prompts for the wall features of enclosed rooms (windows, a breach, an alcove, a pier, fixtures), one sheet of eight for each place, built by `node tools/walls/build-book.mjs` from `tools/walls/roster.cjs`; `art/walls/ref/` holds the screenshot each card attaches and the paintings go in `art/walls/sol/` as `wall_<place>.png` |
 | `tools/hero/` | her animation cards, the book builder, and `prep.py`, which turns a painted sheet into game sprites |
 | `art/rooms/<room>/` | a room's paint guides, the paintings made over them and the prompts used |
 | `public/paint/<room>/` | a room's paintings cut into game layers (written by `tools/paint/apply.py`) |
