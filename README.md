@@ -18,8 +18,11 @@ grid for every room, the whole world walkable in one simple style, and an older 
 | `public/world/pack.json` | every room packed for the game, written by `node tools/pack-world.js` |
 | `design/hero.md` | the hero: how she looks, how she moves, her animations |
 | `docs/hero-motion-book.html` | the prompts for her animation sheets, built by `tools/hero/build-book.cjs` |
-| `design/enemies.md` | the twenty enemies: what each does, its size, where it lives, the drawings it needs |
+| `design/enemies.md` | the forty enemies: what each does, its size, where it lives, the drawings it needs |
 | `art/enemies/concept/` | the enemy concept sheets and one cut-out picture per enemy (`tools/enemy/cut.py`) |
+| `art/enemies/sol/` | the painted enemy sheets as they came (20 of 40 so far) |
+| `public/enemies/` | those sheets cut, scaled and stood on one ground line for the game, by `tools/enemy/prep.py`; `art/enemies/check.png` shows the result |
+| `src/enemies.js` | the enemies in the game: one behaviour per type, their shots, and how they hurt her |
 | `docs/enemy-motion-book.html` | the prompts for the enemies' animation sheets, built by `tools/enemy/build-book.cjs` from `tools/enemy/roster.cjs` |
 | `tools/hero/` | her animation cards, the book builder, and `prep.py`, which turns a painted sheet into game sprites |
 | `art/rooms/<room>/` | a room's paint guides, the paintings made over them and the prompts used |
@@ -62,7 +65,18 @@ the room; every gate has a plate naming where it leads, framed in that place's c
 Walk out through a gate to change room, press down at a door to enter a side room. N steps to the next room, B to
 the next place, and the chips at the top jump to a place. `#R57` in the address starts in that room.
 
-What is not there yet: enemies are not drawn, locks are drawn but stand open (the walk is for seeing every room),
+**Enemies.** The twenty painted enemies (E1 to E20 in `design/enemies.md`) are in the rooms: one, or one pack, at
+each place a room marks for an enemy, drawn from those that live in that place. Each type has one behaviour in
+`src/enemies.js` (walker, climber, floater, swooper, air shooter, chaser, lunger, ground shooter, ambusher, hopper,
+turret, shielded, exploder, splitter, spawner, swarm, lobber, teleporter, bounce target, dormant brute), and every
+attack starts with a warning pose. She has five health (the white pips under the gun's): an enemy, a shot or spikes
+take one, she cannot be hurt again for 1.3 s, a bench gives them all back, and at none the room starts again from
+where she came in. Add `?foe=gutter_maw` (any file name in `public/enemies/`) to the address to fill the rooms with
+one kind and look at it. To add a painted sheet: save it as `art/enemies/sol/<name>.png`, run
+`python3 -I tools/enemy/prep.py --sheet`, and it appears in the places its card names.
+
+What is not there yet: enemies 21 to 40 are designed but not painted, enemies have no sound, health has no pickups,
+locks are drawn but stand open (the walk is for seeing every room),
 and grapple anchors are hung by a rule, not by hand. Everything is drawn by code from the room's seed; a place's
 pieces can later be replaced by painted ones, and a hand-painted room can replace its drawn one.
 
