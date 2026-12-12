@@ -20,7 +20,7 @@ THE LOOK: A SILHOUETTE WITH A LITTLE MASONRY
 
 THE OUTLINE: UNEVEN, NEVER RULED
 - Replace every straight boundary in the template with a hand-cut, irregular edge: small lumps, bites, chips, sagging bulges and worn steps of different sizes. No two stretches of edge look alike and nothing repeats at a regular spacing.
-- Every corner is worn: outer corners are rounded off or broken away unevenly, inner corners are filled in a little. No sharp 90-degree corners anywhere.
+- Every corner is worn: outer corners are rounded off or broken away unevenly, inner corners are filled in a little. No sharp 90-degree corners anywhere. The limits below are for the straight stretches; at a corner the boundary may cut across by up to 50 px where the corner is the lip of a floor the character walks on, and up to 90 px at every other corner (inner corners, and the corners under ledges and ceilings).
 - Tops (ground below, air above) are what the character walks on: keep them gently uneven, within 12 px above or below the template line.
 - Sides and undersides (walls and ceilings) are rougher: they may wander up to 30 px either side of the template line, and undersides may have a few short hanging lumps and stubs, up to 45 px, like roots or broken concrete.
 - The shapes are chunky and readable. Nothing thinner than 12 px, no loose specks floating in the air, no white holes inside the ground.
@@ -50,6 +50,10 @@ Relay Town, Driftyard: patched and piled, sagging and lumpy. Fiberwood, Blackout
 roots and strands hanging from undersides. Saltworks, Coldsink: crusted, with drips and short stalactites under
 every ledge. Chargeworks, Null Core: crystalline, angular facets and sharp chips. Galleria: smooth worn tile with
 a few clean breaks. Furnace Rim: slag, melted sagging lumps.
+
+For a place with rounded corners (Fiberwood, Blackout, Furnace Rim, Coldsink), add to the character line: "corners
+are smooth, generous curves, as large as the corner limits allow". For a hard place (Null Core, Chargeworks,
+Proving Stack): "corners are cut off at an angle or chipped, never curved".
 
 ## If it falls short
 
