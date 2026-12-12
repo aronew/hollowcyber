@@ -121,6 +121,13 @@ the place's gradient map: each layer sits part of the way from the place's deep 
 mist toward the bottom, and its white marks become lights (opposite the air's colour indoors, beside it outdoors).
 The layers slide sideways at different speeds. `?plain` shows the two code-drawn strips instead.
 
+The enemies have a life of their own (`src/enemies.js`). The kinds in `WATCHFUL` patrol near where they were put,
+walking, pausing and turning, until they see her, are struck, or she stands next to them; then they start (a hop
+and a mark over the head) and their behaviour takes over, and they give up when she has been out of sight and far
+away for a few seconds. They gather and lose speed, the walk cycle keeps time with the ground covered, light ones
+stagger when hit, a warning pose shakes and blinks, and a kill holds for a moment and breaks the body into pieces
+of its own picture.
+
 Not every room looks out on that distance. `enclosed` in `src/world/biomes.js` marks most rooms of the indoor
 places (all but the great halls) and the smallest rooms outdoors, and those get a wall close behind the playfield
 (`paintWall`: blocks or steel plates in the place's deep colour, with windows and a breach where the distance still

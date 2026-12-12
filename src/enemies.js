@@ -18,6 +18,11 @@ const BRAIN = {
   Splitter: 'splitter', Spawner: 'spawner', Swarm: 'swarm', Lobber: 'lobber', Teleporter: 'teleporter', 'Bounce target': 'bounce', 'Dormant brute': 'brute',
 };
 const HARMLESS = new Set(['hide', 'sleep', 'away', 'split']);
+// Kinds that go about their own business until they notice her: they patrol, start when they see her, then act.
+const WATCHFUL = { chaser: 1.4, lunger: 1.1, shooter: 1, exploder: 1.5, splitter: 1, lobber: 0.9, shielded: 0.8, climber: 1.3, teleporter: 0.8, hopper: 0, swooper: 0, airShooter: 0 };
+const WARN = new Set(['warn', 'reach', 'rear', 'inhale', 'gape', 'windup', 'plant', 'unfold', 'crouch', 'charge', 'brace', 'swell', 'gulp', 'raise', 'wake']);     // the poses that say a blow is coming
+const STRIKE = new Set(['puff', 'swipe', 'dive', 'fire', 'bite', 'thrust', 'shove', 'spit', 'strike', 'slam', 'dart', 'spring']);
+const STILL = new Set(['turret', 'spawner', 'ambusher', 'brute', 'bounce', 'hopper', 'floater']);
 // Which types suit which ground. run: a long flat floor. floor: ordinary footing. perch: a small ledge. air: open
 // space. shaft: a narrow climb. pit: over spikes. guard: a few steps before a reward.
 const FIT = {
@@ -52,25 +57,30 @@ class Enemy {
     this.st = ''; this.t = 0; this.cd = 0; this.ai = 0; this.fr = 0; this.ft = 0; this.done = false;
     this.flash = 0; this.lastId = 0; this.dead = false; this.gone = false; this.hidden = false; this.atk = null; this.rot = 0; this.struck = false;
     this.home = [x, y]; this.ph0 = Math.random() * 6.28; this.n = sys.count++;
+    this.aware = !(this.brain in WATCHFUL); this.notice = 0; this.lost = 0; this.wv = 0; this.kb = 0; this.stun = 0; this.sq = 0; this.rate = 1; this.idleT = rnd(20, 90); this.idleGo = true;
     this.sprite = sys.scene.add.sprite(0, 0, 'en_' + slug, 0).setDepth(sys.depth).setScale(U);
     this.go(this[this.brain + 'Start'] ? this[this.brain + 'Start']() : 'idle');
   }
 
   // ---- shared parts ----------------------------------------------------------------------------------------------
-  go(st) { this.st = st; this.t = 0; }
+  go(st) { this.st = st; this.t = 0; if (WARN.has(st)) this.sq = -0.14; else if (STRIKE.has(st)) this.sq = 0.2; }
   play(i) { if (this.ai !== i) { this.ai = i; this.fr = 0; this.ft = 0; this.done = false; } }
   tick() {
     const a = this.d.anims[this.ai];
-    if (++this.ft >= a.ticks[this.fr]) { this.ft = 0; if (this.fr < a.ticks.length - 1) this.fr++; else if (a.loop) this.fr = 0; else this.done = true; }
+    if ((this.ft += this.ai === 0 && a.loop ? this.rate : 1) >= a.ticks[this.fr]) { this.ft = 0; if (this.fr < a.ticks.length - 1) this.fr++; else if (a.loop) this.fr = 0; else this.done = true; }
   }
   box() { return this.air ? { x0: this.x - this.bw, x1: this.x + this.bw, y0: this.y - this.bh / 2, y1: this.y + this.bh / 2 } : { x0: this.x - this.bw, x1: this.x + this.bw, y0: this.y, y1: this.y + this.bh }; }
   mid() { return this.air ? this.y : this.y + this.bh / 2; }
   front(reach, lo, hi) { const a = this.x, b = this.x + this.dir * reach; return { x0: Math.min(a, b), x1: Math.max(a, b), y0: this.y + lo, y1: this.y + hi }; }
   grounded() { return this.sys.room.boxHit(this.x - this.pw, this.y - 0.06, this.x + this.pw, this.y - 0.01); }
   // One step along the floor. 0: moved. 1: a wall. 2: a ledge, or something that would hurt it.
-  walk(v) {
+  // It gathers and loses speed over a few steps, so it does not start, stop or turn in one frame; a charge (`raw`) is instant.
+  walk(v, raw) {
+    if (!raw && Math.abs(v) <= 7) v = this.wv += clamp(v - this.wv, -0.5, 0.5); else this.wv = clamp(v, -7, 7);
     const r = this.sys.room, nx = this.x + v * DT, s = sign(v);
     if (!v) return 0;
+    if (nx < 0.7 || nx > r.w - 0.7) { this.wv = 0; return 1; }                  // the room's edge is a wall to them
+    if (r.boxHit(nx - this.pw, this.y + 0.05, nx + this.pw, this.y + this.ph) || !r.solid(Math.floor(nx + s * (this.pw + 0.1)), Math.floor(this.y - 0.5))) this.wv = 0;
     if (r.boxHit(nx - this.pw, this.y + 0.05, nx + this.pw, this.y + this.ph)) return 1;
     const fx = Math.floor(nx + s * (this.pw + 0.1)), fy = Math.floor(this.y - 0.5);
     if (!r.solid(fx, fy) || r.hazard(fx, fy + 1)) return 2;
@@ -103,7 +113,8 @@ class Enemy {
     if (this.brain === 'shielded' && box.m.name !== 'dive' && ((box.x0 + box.x1) / 2 - this.x) * this.dir > 0 && (box.y0 + box.y1) / 2 < this.y + this.bh) { this.flash = 2; return 'block'; }
     if (this.immortal) return 'hit';
     this.hp -= box.m.dmg || 1; this.flash = 5;
-    if (!this.air && this.bw < 0.7 && this.st !== 'hide' && this.st !== 'sleep') this.walk(box.dir * 3);       // light ones are pushed back a little
+    this.sq = -0.22; this.aware = true;
+    if (this.bw < 0.7 && this.st !== 'hide' && this.st !== 'sleep' && this.brain !== 'turret' && this.brain !== 'bounce') { this.kb = box.dir * 7; if (!WARN.has(this.st) && !STRIKE.has(this.st)) this.stun = 6; }       // light ones stagger and are pushed back
     if (this.hp <= 0) { this.die(box.dir); return 'kill'; }
     return 'hit';
   }
@@ -114,27 +125,65 @@ class Enemy {
     this.sys.bounty += this.small ? 1 : Math.max(2, d.tough * 3);           // what it was worth, paid at once
     if (this.brain === 'splitter') { this.go('split'); this.play(1); this.dead = true; return; }
     if (this.brain === 'grub' || this.brain === 'exploder' && this.st === 'boom') { this.gone = true; return; }
-    this.dead = true; this.atk = null; this.rot = 0; this.go('dead'); this.play(last); this.vx = dir * (this.small ? 3 : 2); this.vy = this.air ? 3 : 5;
+    this.dead = true; this.atk = null; this.go('dead'); this.play(last); this.vx = dir; this.sq = 0.3;      // held white for a moment, then it flies apart
   }
   deadStep() {
     if (this.st === 'split') {
       if (this.t > 10) { for (const k of [-1, 0, 1]) { const m = this.sys.add(this.slug, this.x + k * 0.5, this.y + 0.1, { small: true, dir: k || 1 }); m.vx = k * 3; m.vy = 6; } this.gone = true; }
       return;
     }
-    const down = this.air ? this.sys.room.boxHit(this.x - 0.3, this.y - this.bh / 2 - 0.05, this.x + 0.3, this.y - this.bh / 2) : this.fall();
-    if (this.air && !down) { this.vy = Math.max(-18, this.vy - GRAV * 0.6 * DT); if (!this.fly(0, this.vy)) this.vy = 0; }
-    if (!down) this.drift(this.vx); else this.vx = 0;
-    if (this.t > (this.small || this.brain === 'swarm' ? 30 : 150)) this.gone = true;
+    this.flash = 2;
+    if (this.t >= (this.small ? 2 : 5)) { this.sys.shatter(this, this.vx); this.gone = true; }
   }
 
   step(h) {
-    this.px = this.x; this.py = this.y; this.t++; this.atk = null;
+    this.px = this.x; this.py = this.y; this.atk = null; this.sq *= 0.82;
     if (this.flash > 0) this.flash--;
-    this.cd = Math.max(0, this.cd - 1);
-    if (this.dead) { this.deadStep(); this.tick(); return; }
+    if (this.dead) { this.t++; this.deadStep(); return; }
     h.dx = h.x - this.x; h.dy = h.cy - this.mid();
-    this[this.brain](h); this.struck = false;
+    if (Math.abs(this.kb) > 0.3) { if (this.air) this.fly(this.kb, 0); else this.walk(this.kb, true); this.kb *= 0.72; this.wv = 0; }
+    if (this.stun > 0) { this.stun--; if (!this.air) this.fall(); this.struck = false; return; }      // staggered: its clock stops too
+    this.t++; this.cd = Math.max(0, this.cd - 1);
+    if (this.brain in WATCHFUL) this.watch(h);
+    if (this.notice > 0) { this.notice--; if (this.brain !== 'shielded') this.face(h); if (!this.air) this.fall(); this.play(0); }
+    else if (!this.aware) this.idle(h);
+    else this[this.brain](h);
+    this.struck = false;
+    const moved = Math.abs(this.x - this.px) / DT;                   // the walk cycle keeps time with the ground covered
+    this.rate = this.air || this.small || STILL.has(this.brain) || this.rot ? 1 : moved < 0.08 ? 0 : clamp(0.55 + moved / 3.2, 0.55, 2.2);
+    if (!this.rate && this.ai === 0) { this.fr = 0; this.ft = 0; }
     this.tick();
+  }
+
+  // Noticing her: by sight, by being struck, or by her standing next to it. It starts, then its behaviour takes over.
+  // Out of sight and far away for a few seconds, it gives up and goes back to its rounds.
+  watch(h) {
+    const near = Math.hypot(h.dx, h.dy) < 2.6, seen = this.struck || near || this.sees(h, this.air ? 13 : 12, this.air ? 10 : 5);
+    if (!this.aware) { if (seen) { this.aware = true; this.notice = 16; this.lost = 0; this.sq = 0.22; this.wv = 0; this.sys.marks.push({ e: this, life: 26 }); } return; }
+    if (seen || WARN.has(this.st) || STRIKE.has(this.st)) this.lost = 0;
+    else if (++this.lost > 220 && Math.hypot(h.dx, h.dy) > 9) { this.aware = false; this.rot = 0; this.hidden = false; this.go(this[this.brain + 'Start'] ? this[this.brain + 'Start']() : 'idle'); this.home = this.air ? this.home : [this.x, this.y]; }
+  }
+  // On its rounds: a walk one way, a pause to look about, a walk back, never far from where it began.
+  idle(h) {
+    this.play(0); this.rot = 0;
+    if (this.air) {                                  // fliers circle their post
+      const a = this.t / 95 + this.ph0, tx = this.home[0] + 2.6 * Math.sin(a), ty = this.home[1] + 0.9 * Math.sin(a * 2);
+      this.fly(clamp((tx - this.x) * 2, -2, 2), 0); this.fly(0, clamp((ty - this.y) * 2, -1.5, 1.5));
+      if (Math.abs(tx - this.x) > 0.15) this.dir = sign(Math.cos(a));
+      return;
+    }
+    const on = this.fall(), v = WATCHFUL[this.brain];
+    if (this.brain === 'hopper') {                   // little hops on the spot, looking both ways
+      if (!on) { this.play(this.vy > 0 ? 2 : 4); this.drift(this.vx); return; }
+      this.vx = 0;
+      if (--this.idleT <= 0) { this.idleT = rnd(70, 170); if (Math.random() < 0.5) this.dir = -this.dir; else { this.dir = sign(this.home[0] - this.x + rnd(-2, 2)); const r = this.sys.room, ok = [0.6, 1.2, 1.8, 2.4].every(k => r.solid(Math.floor(this.x + this.dir * k), Math.floor(this.y - 0.5)) && !r.hazard(Math.floor(this.x + this.dir * k), Math.floor(this.y)) && !r.solid(Math.floor(this.x + this.dir * k), Math.floor(this.y + 0.5))); this.vx = ok ? this.dir * rnd(1, 2.2) : 0; this.vy = rnd(5, 8); this.y += 0.02; this.sq = 0.2; } }
+      return;
+    }
+    if (!on) return;
+    if (--this.idleT <= 0) { this.idleGo = !this.idleGo; this.idleT = this.idleGo ? rnd(60, 190) : rnd(35, 110); if (this.idleGo && Math.random() < 0.4) this.dir = -this.dir; }
+    if (!this.idleGo) { this.walk(0); if (this.idleT === 30 && Math.random() < 0.5) this.dir = -this.dir; return; }
+    if (Math.abs(this.x + this.dir * 0.5 - this.home[0]) > 4.5) this.dir = sign(this.home[0] - this.x);
+    if (this.walk(this.dir * v)) { this.dir = -this.dir; this.idleT = Math.min(this.idleT, 20); }
   }
 
   // ---- the twenty behaviours ---------------------------------------------------------------------------------------
@@ -293,10 +342,10 @@ class Enemy {
   hopperStart() { this.wait = rnd(30, 60); return 'sit'; }
   hopper(h) {
     if (this.st === 'sit') { this.play(0); this.fall(); this.face(h); if (this.t > this.wait && Math.abs(h.dx) < 14 && Math.abs(h.dy) < 8) this.go('crouch'); }
-    else if (this.st === 'crouch') { this.play(1); if (this.t > 10) { this.vy = 15; this.vx = sign(h.dx) * clamp(Math.abs(h.dx) * 1.1, 2, 7); this.y += 0.02; this.go('air'); } }
+    else if (this.st === 'crouch') { this.play(1); if (this.t > 10) { this.vy = 15; this.vx = sign(h.dx) * clamp(Math.abs(h.dx) * 1.1, 2, 7); this.y += 0.02; this.go('air'); this.sq = 0.28; } }
     else if (this.st === 'air') {
       this.play(this.vy > 5 ? 2 : this.vy < -5 ? 4 : 3); this.drift(this.vx);
-      if (this.fall() && this.t > 2) { this.go('land'); if (this.slug !== 'springgut') this.sys.sparks(this.x, this.y); }
+      if (this.fall() && this.t > 2) { this.go('land'); this.sq = -0.3; if (this.slug !== 'springgut') this.sys.sparks(this.x, this.y); }
     } else { this.play(5); if (this.t <= 4 && this.slug !== 'springgut') this.atk = { x0: this.x - 1.2, x1: this.x + 1.2, y0: this.y, y1: this.y + 0.9 }; if (this.t > 8) { this.wait = rnd(30, 60); this.go('sit'); } }
   }
 
@@ -461,13 +510,27 @@ class Enemy {
 // Everything hostile in the room she is in: the enemies, their shots, and the sparks they throw.
 export class Enemies {
   constructor(scene) {
-    this.scene = scene; this.man = scene.cache.json.get('enemies').enemies; this.list = []; this.shots = []; this.bits = []; this.rings = []; this.count = 0; this.depth = 104; this.bounty = 0;
+    this.scene = scene; this.man = scene.cache.json.get('enemies').enemies; this.list = []; this.shots = []; this.bits = []; this.rings = []; this.chunks = []; this.marks = []; this.count = 0; this.depth = 104; this.bounty = 0;
     this.g = scene.add.graphics().setDepth(152);
     this.pools = {};
     for (const [slug, d] of Object.entries(this.man)) { (this.pools[d.home] ||= []).push(slug, slug, slug); for (const z of d.also) (this.pools[z] ||= []).push(slug); }
   }
 
-  clear() { for (const e of this.list) e.sprite.destroy(); this.list = []; this.shots = []; this.bits = []; this.rings = []; }
+  clear() { for (const e of this.list) e.sprite.destroy(); for (const c of this.chunks) c.im.destroy(); this.list = []; this.shots = []; this.bits = []; this.rings = []; this.chunks = []; this.marks = []; }
+  // A kill: the body breaks into the pieces of its own picture, thrown the way the blow went, with a ring and a burst.
+  shatter(e, dir) {
+    const d = e.d, fw = d.cw, fh = d.ch, frame = d.anims[e.ai].first + e.fr, k = 1, nx = e.small ? 2 : fw > 60 ? 5 : 4, ny = e.small ? 2 : fh > 50 ? 4 : 3;
+    const ox = (e.dir > 0 ? d.ox : fw - d.ox), left = e.x - ox / TILE * U * k, top = (e.air ? e.y : e.y) + d.oy / TILE * U * k, pw = fw / nx, ph = fh / ny;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const cx = i * pw, cy = j * ph, mx = cx + pw / 2, my = cy + ph / 2, px = e.dir > 0 ? mx : fw - mx;
+      const im = this.scene.add.image(0, 0, 'en_' + e.slug, frame).setCrop(cx, cy, pw, ph).setOrigin(mx / fw, my / fh).setFlipX(e.dir < 0).setScale(U * k).setDepth(this.depth);
+      const ang = Math.atan2(fh / 2 - my, px - fw / 2) + rnd(-0.5, 0.5), v = rnd(3, 9);
+      this.chunks.push({ im, x: left + px / TILE * U * k, y: top - my / TILE * U * k, vx: Math.cos(ang) * v + dir * rnd(2, 6), vy: Math.sin(ang) * v + rnd(3, 7), spin: rnd(-14, 14), a: 0, life: rnd(26, 44) | 0, max: 44 });
+    }
+    this.rings.push({ x: e.x, y: e.mid(), r0: 0.3, r1: e.small ? 1 : 1.9, life: 9, max: 9 });
+    this.burst(e.x, e.mid(), d.col, e.small ? 6 : 16); this.burst(e.x, e.mid(), '#ffffff', e.small ? 2 : 6);
+    if (!e.small) this.killed = (this.killed || 0) + 1;
+  }
   add(slug, x, y, o) { const e = new Enemy(this, slug, x, y, o); this.list.push(e); return e; }
 
   // Fill a room: one enemy (or one pack) at each place the room marks, drawn from those that live in its biome.
@@ -540,6 +603,10 @@ export class Enemies {
     for (const b of this.bits) { b.vy -= (b.soft ? 4 : 26) * DT; b.x += b.vx * DT; b.y += b.vy * DT; b.life--; if (b.soft) { b.vx *= 0.93; b.vy *= 0.93; } }
     this.bits = this.bits.filter(b => b.life > 0);
     for (const r of this.rings) r.life--;
+    for (const c of this.chunks) { c.vy -= 30 * DT; c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.spin; c.life--; if (c.vy < 0 && room.solid(Math.floor(c.x), Math.floor(c.y))) { c.y = Math.floor(c.y) + 1; c.vy = -c.vy * 0.35; c.vx *= 0.6; c.spin *= 0.5; } if (c.life <= 0) c.im.destroy(); }
+    this.chunks = this.chunks.filter(c => c.life > 0);
+    for (const m of this.marks) m.life--;
+    this.marks = this.marks.filter(m => m.life > 0 && !m.e.gone && !m.e.dead);
     this.rings = this.rings.filter(r => r.life > 0);
     for (const e of this.list) if (e.gone) e.sprite.destroy();
     this.list = this.list.filter(e => !e.gone);
@@ -551,11 +618,20 @@ export class Enemies {
     for (const e of this.list) {
       const s = e.sprite, d = e.d, x = e.px + (e.x - e.px) * a, y = e.py + (e.y - e.py) * a;
       if (e.hidden) { s.setVisible(false); continue; }
-      const ox = d.ox / d.cw, lift = e.rot ? 0.45 : 0;
+      const ox = d.ox / d.cw, lift = e.rot ? 0.45 : 0, k = 1;
+      // life in the body: it breathes, leans into its walk, squashes and stretches, hops when it notices her, and shakes before a blow
+      const warn = WARN.has(e.st) && !e.dead, vx = (e.x - e.px) / DT, breath = e.dead ? 0 : 0.02 * Math.sin(time / 260 + e.ph0), sq = e.sq + breath;
+      const hop = e.notice > 0 ? Math.sin(Math.PI * (1 - e.notice / 16)) * 0.3 : 0, jit = warn ? ((e.t >> 1) % 2 ? 1 : -1) * u : 0;
+      const lean = e.rot ? e.rot * 90 : e.dead ? 0 : clamp(vx * (e.air ? 1.6 : 1.1), -9, 9);
       s.setVisible(true).setFrame(d.anims[e.ai].first + e.fr).setFlipX(e.dir < 0).setOrigin(e.dir > 0 ? ox : 1 - ox, d.oy / d.ch)
-        .setPosition(Math.round((x + (e.rot ? e.dir * e.pw * (e.st === 'up' ? 1 : -1) : 0)) * T), Math.round((H - y - lift) * T)).setAngle(e.rot * 90)
-        .setAlpha(e.dead && e.t > 110 ? Math.max(0, 1 - (e.t - 110) / 40) : 1);
-      if (e.flash > 0) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+        .setPosition(Math.round((x + (e.rot ? e.dir * e.pw * (e.st === 'up' ? 1 : -1) : 0)) * T) + jit, Math.round((H - y - lift - hop) * T)).setAngle(lean)
+        .setScale(U * k * (1 - sq * 0.55) * (e.dead ? 1.15 : 1), U * k * (1 + sq) * (e.dead ? 1.15 : 1));
+      if (e.flash > 0 || warn && e.t % 8 < 2) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    }
+    for (const c of this.chunks) { c.im.setPosition(Math.round(c.x * T), Math.round((H - c.y) * T)).setAngle(c.a).setAlpha(Math.min(1, c.life / 10)); if (c.max - c.life < 4) c.im.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else c.im.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
+    for (const m of this.marks) {                     // the start it gives when it notices her
+      const e = m.e, x = Math.round(e.x * T), y = Math.round((H - (e.air ? e.y + e.bh / 2 : e.y + e.bh) - 0.55 - Math.min(0.3, (26 - m.life) * 0.05)) * T);
+      g.fillStyle(0x05060a, 0.8); g.fillRect(x - 2 * u, y - 8 * u, 4 * u, 11 * u); g.fillStyle(0xffe14d, 1); g.fillRect(x - u, y - 7 * u, 2 * u, 5 * u); g.fillRect(x - u, y, 2 * u, 2 * u);
     }
     const c = col => parseInt(col.slice(1), 16);
     for (const r of this.rings) { const k = 1 - r.life / r.max, rad = (r.r0 + (r.r1 - r.r0) * k) * T; g.lineStyle(Math.max(1, 3 * u * (1 - k)), 0xffb347, 1 - k * 0.6); if (r.flat) g.strokeEllipse(r.x * T, (H - r.y) * T, rad * 2, rad * 0.5); else g.strokeCircle(r.x * T, (H - r.y) * T, rad); }

@@ -124,7 +124,7 @@ export class WorldScene extends Phaser.Scene {
       const amt = MIST[room.zone] || 0;
       this.mists.forEach((m, i) => m.setVisible(amt > 0 && !FLAGS.has('nomist')).setTint(num(S.haze[0])).setAlpha(amt * (0.5 + 0.12 * i)).setDisplaySize(W * (0.9 + 0.25 * i), 60 + 26 * i));
     }
-    this.wall.setVisible(!FLAGS.has('open') && !FLAGS.has('flat') && enclosed(room.zone, room, id));
+    this.wall.setVisible(!FLAGS.has('open') && !FLAGS.has('flat') && (FLAGS.has('walled') || enclosed(room.zone, room, id)));
     this.cameras.main.setBackgroundColor(S.rock);
 
     // the room itself, cut into pieces a graphics card will take; plain rock is one flat rectangle
@@ -335,6 +335,7 @@ export class WorldScene extends Phaser.Scene {
       // and they meet her
       const hit = this.foes.step(h);
       this.loot.money += this.foes.bounty; this.foes.bounty = 0;
+      if (this.foes.killed) { this.foes.killed = 0; this.hitstop = Math.max(this.hitstop, 5); this.heroView.fx.shake(0.3); }      // a kill lands: a held frame and a shake
       for (const kind of this.loot.step(h)) { if (kind === 'health-shard') { this.hp = HEALTH; this.cameras.main.flash(160, 255, 120, 150); } else if (kind === 'energy-shard') h.cell = GUN.cell; }
       if (this.inv > 0) this.inv--;
       if (this.grace > 0) this.grace--;
