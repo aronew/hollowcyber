@@ -31,5 +31,15 @@ for f in sorted(os.listdir(SRC)):
         boxes.append([int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)])
     if boxes[4][3] != CH: print(f'  note: {f} pier is {boxes[4][3]} px tall, wanted {CH} to stack')
     places[place] = boxes
-json.dump({'cw': CW, 'ch': CH, 'places': places}, open(os.path.join(OUT, 'manifest.json'), 'w'), separators=(',', ':'))
+# the wall surface: four opaque panels a sheet (sound, broken, serviced, overtaken), 768x512 each, the four greys only
+surfaces = []
+for f in sorted(os.listdir(SRC)):
+    if not (f.startswith('surface_') and f.endswith('.png')): continue
+    place = f[8:-4]; a = np.asarray(Image.open(os.path.join(SRC, f)).convert('RGB')).astype(int)
+    if a.shape[:2] != (1024, 1536): sys.exit(f'{f}: {a.shape[1]}x{a.shape[0]}, wanted 1536x1024')
+    near = np.argmin(np.stack([np.abs(a - np.array(p)).sum(axis=2) for p in PAL[:4]]), axis=0)
+    pick = np.argmax(np.stack([box(near == i) for i in range(4)]), axis=0)
+    Image.fromarray(np.array(PAL[:4], np.uint8)[pick]).save(os.path.join(OUT, place + '_surface.png'), optimize=True); surfaces.append(place)
+print(len(surfaces), 'surfaces:', ' '.join(surfaces))
+json.dump({'cw': CW, 'ch': CH, 'places': places, 'surfaces': surfaces}, open(os.path.join(OUT, 'manifest.json'), 'w'), separators=(',', ':'))
 print(len(places), 'places:', ' '.join(places))

@@ -441,7 +441,7 @@ export function tintBackdrop(img, S, layer, body, lightCol) {
 // colour. It is built of blocks or of plates (`plates`), stands on piers and ledges, and has openings cut through it
 // (tall windows, a slot, a porthole, a breach) where the painted distance still shows.
 export function paintWall(S, plates, seed = 1, feat = null) {
-  const T = 22, CW = feat ? 64 : 32, CH = 24, cv = document.createElement('canvas'), w = cv.width = CW * T, h = cv.height = CH * T, g = cv.getContext('2d'), rand = hash(seed * 53 + 11);
+  const T = 22, CW = feat ? 64 : 32, CH = feat ? 20 : 24, cv = document.createElement('canvas'), w = cv.width = CW * T, h = cv.height = CH * T, g = cv.getContext('2d'), rand = hash(seed * 53 + 11);
   const deep = mix(S.haze[1], '#000000', 0.62), base = mix(deep, S.haze[1], 0.62), joint = mix(base, '#000000', 0.3), lite = mix(base, S.haze[1], 0.3), dim = mix(base, '#000000', 0.16), frame = mix(base, '#000000', 0.42);
   const box = (x, y, bw, bh, c) => { g.fillStyle = c; g.fillRect(x, y, bw, bh); };
   box(0, 0, w, h, base);
@@ -463,21 +463,32 @@ export function paintWall(S, plates, seed = 1, feat = null) {
       if (x + bw > w) { if (q < 0.13) box(x - w, y, bw, bh, lite); else if (q < 0.3) box(x - w, y, bw, bh, dim); box(x - w, y, bw, 1, joint); }
     }
   }
-  const piers = feat ? [0, 16, 32, 48] : [0, 16], BAND = 12 * T;
+  const piers = feat ? [0, 16, 32, 48] : [0, 16], BAND = (feat ? 10 : 12) * T;
   if (feat) {
     // the painted pieces: greys take the wall's own colours, white the place's light, cyan is cut through
-    const { img, boxes, cw, ch, light } = feat, tw = img.width, th = img.height;
-    const tint = document.createElement('canvas'), mask = document.createElement('canvas'); tint.width = mask.width = tw; tint.height = mask.height = th;
-    const tg = tint.getContext('2d'), mg = mask.getContext('2d'); tg.drawImage(img, 0, 0);
-    const im = tg.getImageData(0, 0, tw, th), mk = mg.createImageData(tw, th), d = im.data, m = mk.data;
+    const { img, boxes, cw, ch, light, surface } = feat;
     const rgb = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-    const ramp = { 96: rgb(base), 122: rgb(mix(base, S.haze[1], 0.45)), 70: rgb(mix(base, '#000000', 0.3)), 46: rgb(mix(base, '#000000', 0.58)), 255: rgb(light) };
-    for (let i = 0; i < d.length; i += 4) {
-      if (!d[i + 3]) continue;
-      if (d[i] === 0 && d[i + 1] === 255) { d[i + 3] = 0; m[i + 3] = 255; continue; }
-      const c = ramp[d[i]] || ramp[96]; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+    const ramp = { 96: rgb(base), 122: rgb(mix(base, S.haze[1], surface ? 0.3 : 0.45)), 70: rgb(mix(base, '#000000', surface ? 0.22 : 0.3)), 46: rgb(mix(base, '#000000', 0.58)), 255: rgb(light) };
+    const tinted = (src, soft) => {
+      const tw = src.width, th = src.height, tint = document.createElement('canvas'), mask = document.createElement('canvas'); tint.width = mask.width = tw; tint.height = mask.height = th;
+      const tg = tint.getContext('2d'), mg = mask.getContext('2d'); tg.drawImage(src, 0, 0);
+      const im = tg.getImageData(0, 0, tw, th), mk = mg.createImageData(tw, th), d = im.data, m = mk.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (!d[i + 3]) continue;
+        if (d[i] === 0 && d[i + 1] === 255) { d[i + 3] = 0; m[i + 3] = 255; continue; }
+        const c = ramp[d[i]] || ramp[96]; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+      }
+      tg.putImageData(im, 0, 0); mg.putImageData(mk, 0, 0); return [tint, mask];
+    };
+    const [tint, mask] = tinted(img);
+    // the painted surface: one panel to a bay, its edges under the piers and the ledge
+    if (surface) {
+      const [sf] = tinted(surface), pw2 = sf.width / 2, ph2 = sf.height / 2, ORDER = [[0, 2, 1, 0, 3, 2, 0, 1], [3, 0, 2, 1, 0, 3, 1, 2]];
+      for (let b = 0; b < 2; b++) for (let i = 0; i < 4; i++) {
+        const k = ORDER[b][i + (seed & 1 ? 4 : 0)], x = i * 16 * T + 2 * T + 154 - pw2 / 2, y = b * BAND + BAND - ph2, flip = rand(i, b, 12) < 0.5;
+        g.save(); if (flip) { g.translate(x + pw2, y); g.scale(-1, 1); g.drawImage(sf, (k & 1) * pw2, (k >> 1) * ph2, pw2, ph2, 0, 0, pw2, ph2); } else g.drawImage(sf, (k & 1) * pw2, (k >> 1) * ph2, pw2, ph2, x, y, pw2, ph2); g.restore();
+      }
     }
-    tg.putImageData(im, 0, 0); mg.putImageData(mk, 0, 0);
     // piers: the painted pier, lengthened with a slice of its own shaft to fill the bay from ledge to ledge
     const [px, , pw] = boxes[4], sx = 0 * cw + px, sy = ch, top = Math.floor(ch / 2), fill = BAND - ch;
     for (const c of piers) for (let b = 0; b < 2; b++) {
@@ -487,12 +498,12 @@ export function paintWall(S, plates, seed = 1, feat = null) {
       g.drawImage(tint, sx, sy + top - Math.floor(fill / 2), pw, fill, x, y + top, pw, fill);
       g.drawImage(tint, sx, sy + top, pw, ch - top, x, y + top + fill, pw, ch - top);
     }
-    for (const r of [0, 12]) { box(0, r * T, w, 8, frame); box(0, r * T + 8, w, 3, lite); }
+    for (const r of [0, 1]) { box(0, r * BAND, w, 8, frame); box(0, r * BAND + 8, w, 3, lite); }
     // two pieces to a bay; the wrong thing once in the whole run, three slots left as plain wall
     const SLOTS = [[0, 5, 1, 3, 6, 2, -1, 0], [6, 2, 7, -1, 3, 1, 5, -1]], seen = {};
     for (let b = 0; b < 2; b++) SLOTS[b].forEach((k, i) => {
       if (k < 0) return;
-      const [bx, by, bw, bh] = boxes[k], cx = (i >> 1) * 16 * T + 2 * T + (i & 1 ? 231 : 77), cy = b * BAND + 11 + 126;
+      const [bx, by, bw, bh] = boxes[k], cx = (i >> 1) * 16 * T + 2 * T + (i & 1 ? 231 : 77), cy = b * BAND + 11 + (BAND - 11) / 2;
       const x = Math.round(cx - bw / 2), y = Math.round(cy - bh / 2) + Math.round((rand(i, b, 9) - 0.5) * 16), fx = (k % 4) * cw + bx, fy = (k >> 2) * ch + by, flip = seen[k]; seen[k] = 1;
       for (const [src, op] of [[mask, 'destination-out'], [tint, 'source-over']]) {
         g.save(); g.globalCompositeOperation = op;

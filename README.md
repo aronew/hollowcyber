@@ -27,7 +27,7 @@ grid for every room, the whole world walkable in one simple style, and an older 
 | `docs/dressing-book.html` | the prompts for the foliage, chains and props of every place, built by `tools/dressing/build-book.cjs` from `tools/dressing/roster.cjs`; `art/dressing/ref/` holds the screenshot each card attaches |
 | `docs/backdrop-book.html` | the prompts for the three greyscale depth layers behind every place (far, middle, near), built by `node tools/backdrop/build-book.mjs` from `tools/backdrop/roster.cjs`; the paintings go in `art/backdrop/sol/` as `back_<place>_<layer>.png` and the game will tint them with a gradient map |
 | `docs/wall-book.html` | the prompts for the wall features of enclosed rooms (windows, a breach, an alcove, a pier, fixtures), one sheet of eight for each place, built by `node tools/walls/build-book.mjs` from `tools/walls/roster.cjs`; `art/walls/ref/` holds the screenshot each card attaches and the paintings go in `art/walls/sol/` as `wall_<place>.png` |
-| `docs/wall-surface-book.html` | the prompts for the wall surface itself (four panels for each place: sound, broken, serviced, overtaken), built by `node tools/walls/build-surface-book.mjs` from `tools/walls/surface-roster.cjs`; the paintings go in `art/walls/sol/` as `surface_<place>.png` (not yet wired into the game) |
+| `docs/wall-surface-book.html` | the prompts for the wall surface itself (four panels for each place: sound, broken, serviced, overtaken), built by `node tools/walls/build-surface-book.mjs` from `tools/walls/surface-roster.cjs`; the paintings go in `art/walls/sol/` as `surface_<place>.png` |
 | `tools/hero/` | her animation cards, the book builder, and `prep.py`, which turns a painted sheet into game sprites |
 | `art/rooms/<room>/` | a room's paint guides, the paintings made over them and the prompts used |
 | `public/paint/<room>/` | a room's paintings cut into game layers (written by `tools/paint/apply.py`) |
@@ -138,7 +138,7 @@ places (all but the great halls) and the smallest rooms outdoors, and those get 
 shows). `?open` removes it. The wall's features are painted: `python3 -I tools/walls/prep.py` shrinks the sheets in
 `art/walls/sol/` to 22 px a tile into `public/walls/`, and `paintWall` tints each place's eight pieces with the
 wall's own colours, cuts their cyan through to the distance and sets them two to a bay between painted piers
-(the wrong thing once in a run of 64 tiles; `?bare` goes back to the code-drawn openings). Mist drifts through each place by the amount in `MIST`, and the camera has a lens:
+(the wrong thing once in a run of 64 tiles). The surface is painted too: the same prep shrinks `surface_<place>.png` (four panels: sound, broken, serviced, overtaken) and `paintWall` hangs one panel in each bay with its edges under the piers and ledges (`?blocks` shows the code-drawn blocks and plates; `?bare` goes back to the code-drawn openings). Mist drifts through each place by the amount in `MIST`, and the camera has a lens:
 bloom from the bright pixels and a vignette (`?nolens` turns it off).
 
 The painted dressing goes on top of that outline. `python3 -I tools/dressing/prep.py` shrinks the sheets in
