@@ -9,6 +9,7 @@
 import * as Phaser from 'phaser';
 import { TILE, MOVE } from './config.js';
 import { clear } from './grapple.js';
+import { text, textWidth } from './world/font.js';
 
 const DT = MOVE.DT, GRAV = 47.4, U = TILE / 22;
 const sign = v => (v < 0 ? -1 : 1), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
@@ -35,6 +36,7 @@ const FIT = {
   guard: ['Dormant brute', 'Shielded', 'Ambusher', 'Turret', 'Lunger', 'Spawner', 'Ground chaser'],
 };
 const CAP = { Swarm: 2, Spawner: 1, 'Dormant brute': 1, Ambusher: 2, 'Bounce target': 2, Turret: 2 };      // the most of a type in one room
+const BLOOD = ['#e0213f', '#b0122e', '#ff4a5c', '#8c0d25'], STAIN = [0x8a0e26, 0x6d0a1e, 0xa3142e];
 export const HEALTH = 5, INVULN = 65;              // the kit's: five health, 1.3 s safe after a hit
 
 export function preloadEnemies(scene) {
@@ -113,6 +115,7 @@ class Enemy {
     if (this.brain === 'shielded' && box.m.name !== 'dive' && ((box.x0 + box.x1) / 2 - this.x) * this.dir > 0 && (box.y0 + box.y1) / 2 < this.y + this.bh) { this.flash = 2; return 'block'; }
     if (this.immortal) return 'hit';
     this.hp -= box.m.dmg || 1; this.flash = 5;
+    this.sys.wound(this, box.dir || 1, box.m.dmg || 1, this.hp <= 0);
     this.sq = -0.22; this.aware = true;
     if (this.bw < 0.7 && this.st !== 'hide' && this.st !== 'sleep' && this.brain !== 'turret' && this.brain !== 'bounce') { this.kb = box.dir * 7; if (!WARN.has(this.st) && !STRIKE.has(this.st)) this.stun = 6; }       // light ones stagger and are pushed back
     if (this.hp <= 0) { this.die(box.dir); return 'kill'; }
@@ -122,7 +125,7 @@ class Enemy {
   die(dir = 1) {
     const d = this.d, last = d.anims.length - 1;
     this.sys.burst(this.x, this.mid(), d.col, this.small ? 5 : 12);
-    this.sys.bounty += this.small ? 1 : Math.max(2, d.tough * 3);           // what it was worth, paid at once
+    this.sys.spill(this.x, this.mid(), this.small ? 1 : Math.max(2, d.tough * 3));           // what it was worth: orbs that fly to her
     if (this.brain === 'splitter') { this.go('split'); this.play(1); this.dead = true; return; }
     if (this.brain === 'grub' || this.brain === 'exploder' && this.st === 'boom') { this.gone = true; return; }
     this.dead = true; this.atk = null; this.go('dead'); this.play(last); this.vx = dir; this.sq = 0.3;      // held white for a moment, then it flies apart
@@ -510,13 +513,58 @@ class Enemy {
 // Everything hostile in the room she is in: the enemies, their shots, and the sparks they throw.
 export class Enemies {
   constructor(scene) {
-    this.scene = scene; this.man = scene.cache.json.get('enemies').enemies; this.list = []; this.shots = []; this.bits = []; this.rings = []; this.chunks = []; this.marks = []; this.count = 0; this.depth = 104; this.bounty = 0;
+    this.scene = scene; this.man = scene.cache.json.get('enemies').enemies; this.list = []; this.shots = []; this.bits = []; this.rings = []; this.chunks = []; this.marks = []; this.drops = []; this.decals = []; this.nums = []; this.orbs = []; this.count = 0; this.depth = 104; this.bounty = 0;
+    this.goreTextures();
     this.g = scene.add.graphics().setDepth(152);
     this.pools = {};
     for (const [slug, d] of Object.entries(this.man)) { (this.pools[d.home] ||= []).push(slug, slug, slug); for (const z of d.also) (this.pools[z] ||= []).push(slug); }
   }
 
-  clear() { for (const e of this.list) e.sprite.destroy(); for (const c of this.chunks) c.im.destroy(); this.list = []; this.shots = []; this.bits = []; this.rings = []; this.chunks = []; this.marks = []; }
+  // The pictures a splash leaves: four blots for a wall, two flat ones for a floor. White, tinted when used.
+  goreTextures() {
+    const tx = this.scene.textures; if (tx.exists('gore_0')) return;
+    let s = 77; const r = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
+    for (let k = 0; k < 6; k++) {
+      const flat = k > 3, w = flat ? 44 : 56, h = flat ? 10 : 56, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.fillStyle = '#ffffff';
+      const dot = (x, y, rad) => { for (let yy = -rad; yy <= rad; yy += 2) { const d = Math.round(Math.sqrt(Math.max(0, rad * rad - yy * yy)) * (flat ? 2.2 : 1) / 2) * 2; g.fillRect(Math.round(x - d), Math.round(y + yy), d * 2, 2); } };
+      if (flat) { dot(w / 2, 6, 4); for (let i = 0; i < 7; i++) dot(4 + r() * (w - 8), 6 + r() * 2, 1 + r() * 2); }
+      else { dot(w / 2, h / 2, 7 + r() * 4); for (let i = 0; i < 5; i++) dot(w / 2 + (r() - 0.5) * 16, h / 2 + (r() - 0.5) * 16, 4 + r() * 4);
+        for (let i = 0; i < 16; i++) { const a = r() * 6.28, d = 12 + r() * 15; dot(w / 2 + Math.cos(a) * d, h / 2 + Math.sin(a) * d, 1 + r() * 2.2); }
+        for (let i = 0; i < 3; i++) { const x = w / 2 + (r() - 0.5) * 18, len = 8 + r() * 14; g.fillRect(Math.round(x / 2) * 2, h / 2, 2, len); } }      // runs
+      tx.addCanvas('gore_' + k, cv);
+    }
+  }
+  walled() { return !!this.scene.wall && this.scene.wall.visible; }
+  // A blot left behind. On the wall of an enclosed room it sits behind the ground; on the ground it sits on top.
+  stain(x, y, size, floor) {
+    const k = floor ? 4 + (Math.random() * 2 | 0) : (Math.random() * 4 | 0), T = TILE;
+    const im = this.scene.add.image(Math.round(x * T), Math.round((this.room.h - y) * T), 'gore_' + k).setDepth(floor ? 11 : 4).setTint(STAIN[Math.random() * 3 | 0]).setAlpha(floor ? 0.95 : 0.82)
+      .setScale(U * size * (Math.random() < 0.5 ? -1 : 1), U * size * (floor ? 1 : 0.8 + Math.random() * 0.4)).setAngle(floor ? 0 : (Math.random() * 4 | 0) * 90);
+    this.decals.push(im); if (this.decals.length > 240) this.decals.shift().destroy();
+  }
+  // A blow lands: blood thrown the way it went, a blot on the wall behind, sparks in the enemy's colour, and the number.
+  wound(e, dir, dmg, kill) {
+    const x = e.x, y = e.mid(), n = Math.min(46, (kill ? 26 : 8) + dmg * 2);
+    for (let i = 0; i < n; i++) {
+      const a = (dir > 0 ? 0 : Math.PI) + rnd(-0.95, 0.95) * (kill ? 1.6 : 1) - 0.1, v = rnd(3, 15) * (kill ? 1.15 : 1);
+      this.drops.push({ x: x + rnd(-0.2, 0.2), y: y + rnd(-0.4, 0.4), vx: Math.cos(a) * v, vy: Math.sin(a) * v + rnd(2, 6), s: 2 + (Math.random() * 3 | 0), life: rnd(30, 70) | 0, age: 0, col: BLOOD[Math.random() * 4 | 0], stick: rnd(4, 16) | 0 });
+    }
+    if (this.walled()) { this.stain(x + dir * rnd(0.4, 1.4), y + rnd(-0.3, 0.5), kill ? rnd(1.5, 2.2) : rnd(0.7, 1.2)); if (kill) this.stain(x + dir * rnd(1.6, 3), y + rnd(-0.5, 0.8), rnd(1, 1.6)); }
+    this.sparks2(x - dir * 0.2, y, dir, e.d.col);
+    this.nums.push({ x: x + rnd(-0.3, 0.3), y: e.air ? e.y + e.bh / 2 + 0.3 : e.y + e.bh + 0.3, vy: 3.2, life: 34, key: this.numTex(String(dmg), kill), big: kill });
+    if (this.drops.length > 520) this.drops.splice(0, this.drops.length - 520);
+  }
+  sparks2(x, y, dir, col) { for (let i = 0; i < 7; i++) { const a = (dir > 0 ? 0 : Math.PI) + rnd(-1.2, 1.2); this.bits.push({ x, y, vx: Math.cos(a) * rnd(6, 14), vy: Math.sin(a) * rnd(6, 14) + 2, life: rnd(6, 12), col: i % 2 ? col : '#ffffff', s: 2 }); } this.rings.push({ x, y, r0: 0.15, r1: 0.8, life: 5, max: 5, white: true }); }
+  numTex(str, big) {
+    const key = 'num_' + str + (big ? 'k' : ''), tx = this.scene.textures; if (tx.exists(key)) return key;
+    const sc = big ? 2 : 1, cv = document.createElement('canvas'); cv.width = textWidth(str, sc) + 2 * sc; cv.height = 5 * sc + 2 * sc; const g = cv.getContext('2d');
+    for (const [ox, oy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) text(g, str, ox * sc, oy * sc, sc, '#1a0508'); text(g, str, sc, sc, sc, big ? '#ffe14d' : '#ffffff');
+    tx.addCanvas(key, cv); return key;
+  }
+  // What a kill is worth, as glowing orbs: they pop out, bounce, then fly to her and are counted when they arrive.
+  spill(x, y, worth) { const n = Math.min(8, Math.max(1, Math.round(worth / 2))); for (let i = 0; i < n; i++) this.orbs.push({ x, y, vx: rnd(-5, 5), vy: rnd(5, 11), t: 0, val: i ? Math.floor(worth / n) : worth - Math.floor(worth / n) * (n - 1), ph: Math.random() * 6 }); }
+  clear() { for (const d of this.decals) d.destroy(); for (const n of this.nums) n.im && n.im.destroy(); for (const o of this.orbs) this.bounty += o.val; this.decals = []; this.nums = []; this.drops = []; this.orbs = [];
+    for (const e of this.list) e.sprite.destroy(); for (const c of this.chunks) c.im.destroy(); this.list = []; this.shots = []; this.bits = []; this.rings = []; this.chunks = []; this.marks = []; }
   // A kill: the body breaks into the pieces of its own picture, thrown the way the blow went, with a ring and a burst.
   shatter(e, dir) {
     const d = e.d, fw = d.cw, fh = d.ch, frame = d.anims[e.ai].first + e.fr, k = 1, nx = e.small ? 2 : fw > 60 ? 5 : 4, ny = e.small ? 2 : fh > 50 ? 4 : 3;
@@ -606,6 +654,24 @@ export class Enemies {
     for (const c of this.chunks) { c.vy -= 30 * DT; c.x += c.vx * DT; c.y += c.vy * DT; c.a += c.spin; c.life--; if (c.vy < 0 && room.solid(Math.floor(c.x), Math.floor(c.y))) { c.y = Math.floor(c.y) + 1; c.vy = -c.vy * 0.35; c.vx *= 0.6; c.spin *= 0.5; } if (c.life <= 0) c.im.destroy(); }
     this.chunks = this.chunks.filter(c => c.life > 0);
     for (const m of this.marks) m.life--;
+    const walled = this.walled();
+    for (const d of this.drops) {                     // blood in the air: it falls, and where it lands it stays
+      d.vy -= 34 * DT; d.vx *= 0.985; d.x += d.vx * DT; d.y += d.vy * DT; d.life--; d.age++;
+      if (room.solid(Math.floor(d.x), Math.floor(d.y))) {
+        const px = d.x - d.vx * DT, py = d.y - d.vy * DT;
+        if (!room.solid(Math.floor(px), Math.floor(py))) { if (d.vy < 0 && !room.solid(Math.floor(d.x), Math.floor(d.y) + 1) && Math.random() < 0.6) this.stain(d.x, Math.floor(d.y) + 1 - 0.14, rnd(0.5, 1), true); }
+        d.life = 0;
+      } else if (walled && d.age === d.stick && d.s > 2) { this.stain(d.x, d.y, rnd(0.35, 0.7)); d.life = 0; }
+    }
+    this.drops = this.drops.filter(d => d.life > 0);
+    for (const n of this.nums) { n.y += n.vy * DT; n.vy *= 0.93; n.life--; if (n.life <= 0 && n.im) n.im.destroy(); }
+    this.nums = this.nums.filter(n => n.life > 0);
+    for (const o of this.orbs) {
+      o.t++;
+      if (o.t < 24) { o.vy -= 30 * DT; const nx = o.x + o.vx * DT, ny = o.y + o.vy * DT; if (room.solid(Math.floor(nx), Math.floor(o.y))) o.vx = -o.vx * 0.5; else o.x = nx; if (room.solid(Math.floor(o.x), Math.floor(ny))) { o.vy = -o.vy * 0.45; o.vx *= 0.7; } else o.y = ny; }
+      else { const dx = h.x - o.x, dy = view.cy - o.y, d = Math.hypot(dx, dy) || 1, v = Math.min(30, 6 + (o.t - 24) * 1.4); o.x += dx / d * v * DT; o.y += dy / d * v * DT; if (d < 0.6) { this.bounty += o.val; o.t = -1; this.bits.push({ x: h.x, y: view.cy, vx: rnd(-3, 3), vy: rnd(2, 6), life: 10, col: '#7ae8ff', s: 2 }); } }
+    }
+    this.orbs = this.orbs.filter(o => o.t >= 0);
     this.marks = this.marks.filter(m => m.life > 0 && !m.e.gone && !m.e.dead);
     this.rings = this.rings.filter(r => r.life > 0);
     for (const e of this.list) if (e.gone) e.sprite.destroy();
@@ -634,7 +700,10 @@ export class Enemies {
       g.fillStyle(0x05060a, 0.8); g.fillRect(x - 2 * u, y - 8 * u, 4 * u, 11 * u); g.fillStyle(0xffe14d, 1); g.fillRect(x - u, y - 7 * u, 2 * u, 5 * u); g.fillRect(x - u, y, 2 * u, 2 * u);
     }
     const c = col => parseInt(col.slice(1), 16);
-    for (const r of this.rings) { const k = 1 - r.life / r.max, rad = (r.r0 + (r.r1 - r.r0) * k) * T; g.lineStyle(Math.max(1, 3 * u * (1 - k)), 0xffb347, 1 - k * 0.6); if (r.flat) g.strokeEllipse(r.x * T, (H - r.y) * T, rad * 2, rad * 0.5); else g.strokeCircle(r.x * T, (H - r.y) * T, rad); }
+    for (const d of this.drops) { g.fillStyle(c(d.col), 1); g.fillRect(Math.round(d.x * T), Math.round((H - d.y) * T), d.s * u, d.s * u); if (d.s > 3) g.fillRect(Math.round((d.x - d.vx * DT) * T), Math.round((H - d.y + d.vy * DT) * T), (d.s - 2) * u, (d.s - 2) * u); }
+    for (const o of this.orbs) { const x = Math.round(o.x * T), y = Math.round((H - o.y) * T), p = 0.75 + 0.25 * Math.sin(time / 90 + o.ph); g.fillStyle(0x7ae8ff, 0.28 * p); g.fillCircle(x, y, 6 * u); g.fillStyle(0x7ae8ff, 1); g.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u); g.fillStyle(0xffffff, 1); g.fillRect(x - u, y - u, 2 * u, 2 * u); }
+    for (const n of this.nums) { if (!n.im) n.im = this.scene.add.image(0, 0, n.key).setDepth(153); n.im.setPosition(Math.round(n.x * T), Math.round((H - n.y) * T)).setAlpha(Math.min(1, n.life / 10)).setScale(U * (n.life > 30 ? 1.5 : 1)); }
+    for (const r of this.rings) { const k = 1 - r.life / r.max, rad = (r.r0 + (r.r1 - r.r0) * k) * T; g.lineStyle(Math.max(1, 3 * u * (1 - k)), r.white ? 0xffffff : 0xffb347, 1 - k * 0.6); if (r.flat) g.strokeEllipse(r.x * T, (H - r.y) * T, rad * 2, rad * 0.5); else g.strokeCircle(r.x * T, (H - r.y) * T, rad); }
     for (const b of this.bits) { g.fillStyle(c(b.col), b.soft ? Math.min(0.7, b.life / 20) : 1); g.fillRect(Math.round(b.x * T), Math.round((H - b.y) * T), b.s * u, b.s * u); }
     for (const s of this.shots) {
       const x = s.x * T, y = (H - s.y) * T, r = s.r * T, k = 0.85 + 0.15 * Math.sin(time / 40);

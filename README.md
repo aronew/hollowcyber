@@ -127,7 +127,9 @@ walking, pausing and turning, until they see her, are struck, or she stands next
 and a mark over the head) and their behaviour takes over, and they give up when she has been out of sight and far
 away for a few seconds. They gather and lose speed, the walk cycle keeps time with the ground covered, light ones
 stagger when hit, a warning pose shakes and blinks, and a kill holds for a moment and breaks the body into pieces
-of its own picture.
+of its own picture. Every blow throws blood the way it went; drops that land leave a blot on the ground, and in an
+enclosed room the wall behind is stained too, building up over a fight. A number shows the damage, and what a kill
+is worth comes out as orbs that fly to her.
 
 Not every room looks out on that distance. `enclosed` in `src/world/biomes.js` marks most rooms of the indoor
 places (all but the great halls) and the smallest rooms outdoors, and those get a wall close behind the playfield
