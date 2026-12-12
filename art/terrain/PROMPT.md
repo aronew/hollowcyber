@@ -32,6 +32,21 @@ OUTPUT
 - Flat, crisp edges with no blur and no anti-aliased halo.
 ```
 
+## One sheet per place
+
+To make a sheet for one place, also attach its screenshot from `art/dressing/ref/<place>.jpg` as image 2, save the
+result as `terrain_<place>.png`, and add this after the first paragraph of the prompt:
+
+```
+Image 2 is a screenshot of the place this ground belongs to: <PLACE NAME>. Use it only to decide the character of the outline: <CHARACTER>. Do not copy anything else from it: not its colours, not its background, not the character or objects in it, and not the square, blocky edge its ground has now. The output is still exactly two flat colours, #0b0d12 and #ffffff.
+```
+
+Character lines: Intake, Trunkways, Proving Stack: broken concrete and bent steel, hard chips and short stubs.
+Relay Town, Driftyard: patched and piled, sagging and lumpy. Fiberwood, Blackout: overgrown, soft bulges with
+roots and strands hanging from undersides. Saltworks, Coldsink: crusted, with drips and short stalactites under
+every ledge. Chargeworks, Null Core: crystalline, angular facets and sharp chips. Galleria: smooth worn tile with
+a few clean breaks. Furnace Rim: slag, melted sagging lumps.
+
 ## If it falls short
 
 - **Lit or textured ground:** "Remove all light, shading and texture. Two flat colours only: #0b0d12 ground and #ffffff air. Keep the outline."
