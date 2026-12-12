@@ -84,6 +84,30 @@ export function paintRoom(room, S, T, places, zoneOf, dress, terrain) {
       const i = TILE_OF[bits], sheet = tiles[(rand(c, r, 230) * tiles.length) | 0];
       g.clearRect(c * T - half, r * T - half, T, T); g.drawImage(sheet, i % 4 * T, (i / 4 | 0) * T, T, T, c * T - half, r * T - half, T, T);
     }
+    // Sparse masonry over that: small patches of brick courses and the odd stone block, a shade above the ground,
+    // just under the surface. Each brick stays clear of the air, so the outline is never touched.
+    const near = (c, r) => { for (let dr = -3; dr <= 3; dr++) for (let dc = -3; dc <= 3; dc++) if (!solid(c + dc, r + dr)) return true; return false; };
+    const clear = (x, y, bw, bh) => { for (let r = Math.floor((y - 7) / T); r <= Math.floor((y + bh + 6) / T); r++) for (let c = Math.floor((x - 7) / T); c <= Math.floor((x + bw + 6) / T); c++) if (!solid(c, r)) return false; return true; };
+    const brickA = mix(S.rock, S.rim, 0.2), brickB = mix(S.rock, S.rim, 0.12);
+    for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+      if (!solid(c, r) || rand(c, r, 241) > 0.075 || !near(c, r)) continue;
+      const x0 = c * T + ((rand(c, r, 242) * 8) | 0), y0 = r * T + ((rand(c, r, 243) * 8) | 0);
+      if (rand(c, r, 244) < 0.22) {                       // a stone block or two
+        const bw = 11 + ((rand(c, r, 245) * 6) | 0), bh = 7 + ((rand(c, r, 246) * 4) | 0);
+        if (clear(x0, y0, bw, bh)) { g.fillStyle = brickB; g.fillRect(x0 + 1, y0, bw - 2, bh); g.fillRect(x0, y0 + 1, bw, bh - 2); g.fillStyle = brickA; g.fillRect(x0 + 1, y0, bw - 2, 1); }
+        continue;
+      }
+      const rows = 2 + ((rand(c, r, 247) * 3) | 0);     // brick courses, every other one shifted half a brick
+      for (let j = 0; j < rows; j++) {
+        const n = 1 + ((rand(c, r, 250 + j) * 4) | 0), sx = x0 + (j % 2 ? 5 : 0) - ((rand(c, r, 260 + j) * 2) | 0) * 10;
+        for (let k = 0; k < n; k++) {
+          if (rand(c * 7 + k, r * 5 + j, 248) < 0.3) continue;
+          const bx = sx + k * 10, by = y0 + j * 5;
+          if (!clear(bx, by, 9, 4)) continue;
+          g.fillStyle = rand(c + k, r + j, 249) < 0.35 ? brickB : brickA; g.fillRect(bx, by, 9, 4);
+        }
+      }
+    }
   } else {
     // faint courses deep in the rock, so the mass is not one flat sheet
     if (!S.clean) for (let r = 0; r < h; r++) for (let c = 0; c < w; c++)

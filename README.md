@@ -109,7 +109,8 @@ The ground's edge is painted too. `python3 -I tools/terrain/prep.py` checks that
 (`terrain_<place>_<x>.png`, 16 dual-grid tiles as in `art/terrain/template_dualgrid_16.png`, made with
 `art/terrain/PROMPT.md`) joins on every border, and shrinks it to 22 pixels a tile in `public/terrain/`. The game
 draws one tile wherever four cells meet and do not agree, taking each from one of the place's sheets by the room's
-seed, so square and curved corners mix. A place with no sheet of its own uses `common`. `?blocks` shows the edge
+seed, so square and curved corners mix. Over that the game draws sparse patches of brick courses and stone blocks just
+under the surface, a shade above the ground, kept clear of the outline. A place with no sheet of its own uses `common`. `?blocks` shows the edge
 cut by code instead, which is also what is drawn when no sheet loads.
 
 The painted dressing goes on top of that outline. `python3 -I tools/dressing/prep.py` shrinks the sheets in
