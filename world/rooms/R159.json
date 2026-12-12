@@ -24,4 +24,4 @@
 "########################################",
 "########################################",
 "########################################"
-],"floaty":false,"gates":[{"id":"g367","side":"L","pos":3,"box":[-1,3,0,7],"to":"R41","entry":"g366"}],"objects":[{"kind":"stash","x":26,"y":5}],"respawns":[[2.5,3],[22.5,5]],"cams":[[2,3,15,11],[15,5,38,16]],"chambers":[[2,3,14,10],[15,5,37,15]],"goal":[15,5,37,15],"seed":160000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g367:L@3>R41"}
+],"floaty":false,"gates":[{"id":"g367","side":"L","pos":3,"box":[-1,3,0,7],"to":"R41","entry":"g366"}],"objects":[{"kind":"shop","x":26,"y":5}],"respawns":[[2.5,3],[22.5,5]],"cams":[[2,3,15,11],[15,5,38,16]],"chambers":[[2,3,14,10],[15,5,37,15]],"goal":[15,5,37,15],"seed":160000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g367:L@3>R41"}

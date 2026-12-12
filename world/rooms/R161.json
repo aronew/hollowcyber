@@ -24,4 +24,4 @@
 "##############.............#####.....###",
 "########################################",
 "########################################"
-],"floaty":false,"gates":[{"id":"g371","side":"L","pos":3,"box":[-1,3,0,7],"to":"R100","entry":"g370"}],"objects":[{"kind":"map-seller","x":26,"y":2}],"respawns":[[2.5,3]],"cams":[[2,3,16,12],[16,2,37,12]],"chambers":[[2,3,15,11],[16,2,36,11]],"goal":[16,2,36,11],"seed":162000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g371:L@3>R100"}
+],"floaty":false,"gates":[{"id":"g371","side":"L","pos":3,"box":[-1,3,0,7],"to":"R100","entry":"g370"}],"objects":[{"kind":"npc","x":26,"y":2}],"respawns":[[2.5,3]],"cams":[[2,3,16,12],[16,2,37,12]],"chambers":[[2,3,15,11],[16,2,36,11]],"goal":[16,2,36,11],"seed":162000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g371:L@3>R100"}

@@ -5,7 +5,20 @@ const fs = require('node:fs');
 const world = JSON.parse(fs.readFileSync('world/world.json', 'utf8'));
 const plan = JSON.parse(fs.readFileSync('design/biomes.json', 'utf8'));
 const rle = row => row.replace(/(.)\1+/g, (m, c) => m.length + c);
-const rooms = {}, count = {}, fixed = { spikesCut: 0, pocketsFilled: 0, reasons: 0, chests: 0, enemies: 0, guards: 0, anchors: 0 };
+const rooms = {}, count = {}, fixed = { spikesCut: 0, pocketsFilled: 0, reasons: 0, branchesFilled: 0, cellsFilled: 0, chests: 0, enemies: 0, guards: 0, anchors: 0 };
+
+// The kit's movement proof, with the roof closed the way tools/gen-rooms.js closes it. Returns 1 when every pair of
+// gates still connects. Proving is slow, so what was decided for a room is remembered in world/trims.json and used
+// again while the room's grid and gates are the same.
+const path = require('node:path'), KIT = require('./kit.js'), RB = require(path.join(KIT.dir, 'scripts', 'room.js'));
+const trimFile = 'world/trims.json', trims = fs.existsSync(trimFile) ? JSON.parse(fs.readFileSync(trimFile, 'utf8')) : {}; let trimsChanged = false;
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+function prove(r, grid) {
+  const base = RB.abilitiesForTier(r.tier || 0), room = { ...r, grid }, tops = r.gates.filter(g => g.side === 'T');
+  if (!tops.length) return RB.verify(room, base).ok ? 1 : 0;
+  const lid = Array.from({ length: r.w }, (_, x) => (tops.some(g => x >= g.pos && x < g.pos + 4) ? '.' : '^')).join('');
+  return RB.verify({ ...room, h: r.h + 2, grid: [lid, lid, ...grid] }, base).ok ? 1 : 0;
+}
 
 // The builder's rooms are blockouts: right in their shape, careless in what they hold. Each room is finished here,
 // by rule, so the room files stay as the builder made them and every placed thing has a reason:
@@ -102,7 +115,32 @@ function tidy(r) {
     branches.push(b);
   }
   for (const o of objects) { const id = comp[at(Math.floor(o.x), Math.floor(o.y))]; if (id >= 0 && REWARD.has(o.kind)) branches[id].has = true; }
-  for (const b of branches) if (!b.has && b.depth >= 20 && b.tip >= 0) { objects.push({ kind: b.depth >= 45 ? 'chest' : 'currency-rock', x: b.tip % W + 0.5, y: (b.tip - b.tip % W) / W }); fixed.reasons++; }
+  // A branch with nothing in it is not kept for its own sake. The deepest one in the room earns a cache (a chest
+  // past 45 tiles); the rest are filled with rock, as long as the room still proves: a branch the movement search
+  // needs for the way between two gates stays, and gets a cache if it is deep.
+  for (const [i, b] of branches.entries()) b.cells = [], b.i = i;
+  for (let c = 0; c < W * H; c++) if (comp[c] >= 0) branches[comp[c]].cells.push(c);
+  const idle = branches.filter(b => !b.has && b.depth >= 16).sort((a, b) => b.depth - a.depth);
+  const kept1 = idle.find(b => b.depth >= 30 && b.tip >= 0), cut = idle.filter(b => b !== kept1);
+  const gridNow = () => g.map(row => row.join(''));
+  const fill = (b, c2) => { for (const c of b.cells) set(c % W, (c - c % W) / W, c2 === '#' ? '#' : b.was[c]); };
+  for (const b of cut) { b.was = {}; for (const c of b.cells) b.was[c] = ch(c % W, (c - c % W) / W); }
+  if (cut.length) {
+    const key = hash(gridNow().join('') + JSON.stringify(r.gates)), memo = trims[r.id] && trims[r.id].key === key ? trims[r.id] : null;
+    let gone;
+    if (memo) gone = new Set(memo.fill);
+    else {
+      const before = prove(r, gridNow()); gone = new Set();
+      for (const b of cut) fill(b, '#');
+      if (prove(r, gridNow()) >= before) for (const b of cut) gone.add(b.i);
+      else { for (const b of cut) fill(b, '.'); for (const b of cut) { fill(b, '#'); if (prove(r, gridNow()) >= before) gone.add(b.i); else fill(b, '.'); } }
+      for (const b of cut) fill(b, '.');
+      trims[r.id] = { key, fill: [...gone] }; trimsChanged = true;
+    }
+    for (const b of cut) if (gone.has(b.i)) { fill(b, '#'); for (const c of b.cells) open[c] = 0; b.gone = true; fixed.branchesFilled++; fixed.cellsFilled += b.cells.length; }
+    objects = objects.filter(o => isOpen(Math.floor(o.x), Math.floor(o.y)));
+  }
+  for (const b of branches) if (!b.has && !b.gone && b.tip >= 0 && (b === kept1 || b.depth >= 20)) { objects.push({ kind: b.depth >= 45 ? 'chest' : 'currency-rock', x: b.tip % W + 0.5, y: (b.tip - b.tip % W) / W }); fixed.reasons++; }
 
   // encounters
   const gates = r.gates.map(gt => [(gt.box[0] + gt.box[2]) / 2, (gt.box[1] + gt.box[3]) / 2]), kept = [];
@@ -123,7 +161,7 @@ function tidy(r) {
     return isOpen(x, y + 1) && isOpen(x, y - 1) && rand() < 0.5 ? { fit: b - a <= 7 ? 'shaft' : 'air', x: x + 0.5, y: y + 0.5 } : null;
   };
   const walked = new Uint8Array(W * H), walks = paths.slice();
-  for (const b of branches) if (b.depth >= 24 && b.tip >= 0) { const p = []; for (let c = b.tip; c >= 0; c = off.par[c]) p.push(c); walks.push(p.reverse()); }      // and the way into each deep branch
+  for (const b of branches) if (!b.gone && b.depth >= 24 && b.tip >= 0) { const p = []; for (let c = b.tip; c >= 0; c = off.par[c]) p.push(c); walks.push(p.reverse()); }      // and the way into each deep branch
   for (const p of hostile ? walks : []) {
     let next = 12 + Math.floor(rand() * 6), n = 0;
     for (const c of p) {
@@ -179,5 +217,6 @@ const abilities = Object.fromEntries(Object.entries(plan.abilities).map(([k, a])
 fs.mkdirSync('public/world', { recursive: true });
 fs.writeFileSync('public/world/pack.json', JSON.stringify({ start: world.start, biomes, abilities, abilityAt: world.abilityAt, rooms }));
 console.log(Object.keys(rooms).length, 'rooms,', biomes.length, 'biomes,', (fs.statSync('public/world/pack.json').size / 1024 | 0) + ' kB');
+if (trimsChanged) fs.writeFileSync(trimFile, JSON.stringify(trims));
 console.log('tidied:', JSON.stringify(fixed));
 for (const b of biomes) console.log(' ', b.id.padEnd(14), String(b.rooms).padStart(3), 'tier', b.tier);

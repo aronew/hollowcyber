@@ -112,10 +112,10 @@ const fromHsl = (h, s, l) => {
 };
 function silhouette(S) {
   let [h, s] = toHsl(S.rim); if (s < 0.1) [h, s] = toHsl(S.glow);
-  const sat = Math.max(0.42, Math.min(0.78, s)), dim = S.gloom ? 0.55 : 1, ground = fromHsl(h, 0.42, 0.075);
+  const sat = Math.max(0.42, Math.min(0.78, s)), dim = S.gloom ? 0.55 : 1, ground = fromHsl(h, 0.42, 0.05);
   const blend = (a, b, t) => { const [h1, s1, l1] = toHsl(a), [h2, s2, l2] = toHsl(b); return fromHsl(h1, s1 + (s2 - s1) * t, l1 + (l2 - l1) * t); };
   return {
-    ...S, rock: fromHsl(h, 0.5, 0.022), crust: ground, trim: blend(S.trim, ground, 0.6),
+    ...S, mass: true, rock: fromHsl(h, 0.5, 0.022), crust: ground, trim: blend(S.trim, ground, 0.6),
     haze: [fromHsl(h + 16, sat * 0.92, 0.43 * dim), fromHsl(h - 26, sat, 0.2 * dim)],     // neighbouring hues, lighter above
     sil: fromHsl(h - 12, sat * 0.85, 0.1 * dim),
   };

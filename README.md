@@ -79,8 +79,10 @@ one kind and look at it. To add a painted sheet: save it as `art/enemies/sol/<na
 
 - Spikes hanging in mid-air are taken out, and air that no gate reaches is filled with rock. A gate the builder
   walled off from its room gets a way cut through.
-- Every dead end has a reason. A side branch deeper than 20 tiles ends in a gold cache (a chest past 45), and a
-  one-gate room with nothing else in it ends in a chest. Benches, sellers, stashes and shops were already in theirs.
+- Every dead end has a reason. A branch off the way through a room that holds nothing is filled with rock, as
+  long as the kit's movement proof still passes on the room afterwards (212 branches, about 21,000 tiles; what was
+  decided is kept in `world/trims.json` so packing stays quick). The deepest empty branch in a room is kept and
+  ends in a gold cache (a chest past 45 tiles), and a one-gate room with nothing else in it ends in a chest.
 - Enemies are laid along the way through the room and into its deep branches, one every 28 to 41 tiles of path, at
   least 8 apart and off the gates, only in rooms the builder made hostile. Each spot is marked with what it is (a
   long run, a perch, a shaft, open air, over a pit) and the game picks a kind from the place's list that suits it:
@@ -95,10 +97,12 @@ shards restore health or the gun (`src/loot.js`). Nothing spends it yet.
 (white a bench, blue someone to talk to or buy from, gold a cache or chest, pink a find), then the whole world as
 boxes, then away.
 
-The look follows one rule: what she walks on is a near-black silhouette with only its lit rim, the air behind it is
-a saturated gradient in the place's own hue, and enemies and shots are the brightest things on screen.
-`silhouette()` in `src/world/biomes.js` makes this from each place's colours; `?flat` shows them as written.
-An enemy's health is its card's blows times five (a cut of her sword), plus a sixth for each tier of the world.
+The look follows one rule: what she walks on is a near-black mass with only its lit rim, the air behind it is a
+saturated gradient in the place's own hue, and enemies and shots are the brightest things on screen.
+`silhouette()` in `src/world/biomes.js` makes this from each place's colours; `?flat` shows them as written. No
+edge of the ground is a ruled line: each side of an edge tile is cut in four pieces that are pushed out or bitten
+in by a few pixels, corners are worn round, and lumps hang under ledges (`paintRoom` in `src/world/paint.js`).
+Collision stays on the grid, within three pixels of what is drawn.
 
 What is not there yet: enemies 21 to 40 are designed but not painted, enemies have no sound, the currency buys nothing,
 locks are drawn but stand open (the walk is for seeing every room),
@@ -331,6 +335,12 @@ node tools/map-rooms.js
   another, a change to a pinned room). `--search 2000` tries seeds 1 to 2000, lists the best, and writes the top
   one; `--seed N` builds one seed and reports any check it fails. The overlay names rooms, so it applies to its
   own seed only.
+- What a dead end holds is decided by rule, not by the kit's dice (`giveReasons` in `gen-world.js`). The longest
+  walks in, and the ones behind an ability lock, end in a charm; the middle ones in a health or energy shard; the
+  short ones in a chest; a dead end in the dark holds someone to rescue; one four transitions from a save gets a
+  dock. Behind doors there is one map seller in each place, at the door nearest the start, a shop in the town, the
+  hub and at a dead end that has a door, and people and stashes in turn. `gen-world.js` fails if a dead-end room
+  is left with no reason, and names the rooms whose contents changed for `gen-rooms.js --only`.
 - `progression.js` plays the world through: it starts with no abilities, crosses every gate the current abilities
   allow, and reports what each new ability opens and how many rooms need it. It fails if a room can never be reached.
 - `gen-rooms.js` builds room grids into `world/rooms/`. With no switch it builds rooms that have no file; `--stale`

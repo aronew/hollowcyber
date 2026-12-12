@@ -119,6 +119,50 @@ function applyOverlay(world) {
   return problems;
 }
 
+// The kit rolls dice for what a dead end holds and for what stands behind each door. Here both are decided by rule,
+// so that every dead end has a reason a player can read:
+//   - a dead-end room far from a save point (4 transitions or more) gets a dock;
+//   - what it holds grows with the walk in: the longest walks (and the ones behind an ability lock) end in a charm,
+//     the middle ones in a health or energy shard, the short ones in a chest. A dead end in the dark holds someone
+//     to rescue;
+//   - behind doors: one map seller in each place, at the door nearest the start; a shop in the town and the hub and
+//     at a dead end that has a door; docks stay where the bench rule put them; the rest are people and stashes in turn.
+// Returns the rooms whose contents changed, for tools/gen-rooms.js --only.
+function giveReasons(world) {
+  const byId = new Map(world.rooms.map(r => [r.id, r])), depth = hopsFromStart(world), changed = new Set();
+  const ways = r => r.links.filter(e => e.kind !== 'door' && e.kind !== 'trunk');
+  const bh = new Map(world.rooms.filter(r => r.bench).map(r => [r.id, 0])); { const q = [...bh.keys()]; while (q.length) { const x = q.shift(); for (const g of byId.get(x).gates) if (!bh.has(g.to)) { bh.set(g.to, bh.get(x) + 1); q.push(g.to); } } }
+  const set = (r, k, v) => { if ((r[k] || null) !== (v || null)) { r[k] = v; changed.add(r.id); } };
+  // dead-end rooms
+  const leaves = world.rooms.filter(r => !r.interior && ways(r).length === 1 && !r.ability && !r.station && r.id !== world.start);
+  const walk = r => { let n = 1, prev = r, cur = byId.get(ways(r)[0].a === r.id ? ways(r)[0].b : ways(r)[0].a); while (ways(cur).length === 2 && n < 9) { const e = ways(cur).find(e => e.a !== prev.id && e.b !== prev.id); if (!e) break; prev = cur; cur = byId.get(e.a === cur.id ? e.b : e.a); n++; } return n; };
+  const locked = r => byId.get(r.gates.find(g => g.side !== 'D').to).gates.some(g => g.to === r.id && g.secret);
+  const open = leaves.filter(r => !r.gates.some(g => g.side === 'D'));
+  const rank = new Map(open.map(r => [r.id, walk(r) + (locked(r) ? 2 : 0) + depth.get(r.id) / 100]));
+  open.sort((a, b) => rank.get(b.id) - rank.get(a.id) || a.id.localeCompare(b.id));
+  let shard = 0;
+  open.forEach((r, i) => {
+    if ((bh.get(r.id) ?? 9) >= 4) set(r, 'bench', true);
+    set(r, 'content', r.dark ? 'rescue' : i < open.length / 3 ? 'charm' : i < 2 * open.length / 3 ? (shard++ % 2 ? 'energy-shard' : 'health-shard') : 'chest');
+    r.reason = r.content + (r.bench ? '+dock' : '');
+  });
+  // rooms behind doors
+  const doors = world.rooms.filter(r => r.interior).sort((a, b) => depth.get(a.id) - depth.get(b.id) || +a.id.slice(1) - +b.id.slice(1));
+  const mapped = new Set(), shopped = new Set(); let turn = 0;
+  for (const d of doors) {
+    const host = byId.get(d.gates[0].to), z = host.zone, role = (Object.values(zoneOf).find(q => q.id === z) || {}).role;
+    if (d.content === 'bench') { d.reason = 'dock'; continue; }
+    let c;
+    if (!mapped.has(z)) { c = 'map-seller'; mapped.add(z); }
+    else if (!shopped.has(z) && (role === 'town' || role === 'hub' || (!host.interior && ways(host).length === 1))) { c = 'shop'; shopped.add(z); }
+    else c = turn++ % 2 ? 'stash' : 'npc';
+    set(d, 'content', c); d.reason = c;
+  }
+  for (const r of world.rooms) if (!r.interior && ways(r).length === 1 && !r.reason) r.reason = r.ability ? 'ability' : r.station ? 'station' : r.gates.filter(g => g.side === 'D').map(g => byId.get(g.to).content).join('+') || null;
+  world.stats.benches = world.rooms.filter(r => r.bench).length;
+  return [...changed].sort((a, b) => +a.slice(1) - +b.slice(1));
+}
+
 // A secret is an ability lock with no barrier on its far side: the kit's own later-ability gates and the overlay's.
 function markSecrets(world) {
   const gates = new Map(world.rooms.flatMap(r => r.gates.map(g => [g.id, g]))), byZone = {};
@@ -145,6 +189,9 @@ function build(seed) {
   const overlaid = !!overlay && overlay.seed === seed;
   if (overlaid) problems.push(...applyOverlay(world), ...pinnedProblems(world));
   const secrets = markSecrets(world), need = needs(world);
+  const recast = giveReasons(world);
+  const bare = world.rooms.filter(r => !r.interior && r.links.filter(e => e.kind !== 'door' && e.kind !== 'trunk').length === 1 && !r.reason);
+  if (bare.length) problems.push('dead ends with no reason: ' + bare.map(r => r.id).join(' '));
   if (overlaid) for (const [a, v] of Object.entries(need)) if (!v.rooms.length) problems.push(`no room needs ${a}`);
   const sim = simulate(world), bench = benchHops(world), n = world.rooms.length;
   if (!sim.ok) problems.push(`unreached ${sim.unreached.length} rooms; locks with no ability: ${sim.missing.join(',') || '-'}`);
@@ -171,7 +218,7 @@ function build(seed) {
   const score = 4 * Math.abs(deadEnd - WORLD.deadEndShare) / WORLD.deadEndShare + 2 * Math.abs(loops - WORLD.loopsPerRoom) / WORLD.loopsPerRoom
     + 2 * countErr + 0.15 * Math.max(0, 6 - hubTouches.size) + 0.25 * lonely + 0.5 * away.length + (1 - townHigh) + coreLow + Math.abs(hubX - 0.5);
   const touchCount = Object.fromEntries(flat.map(b => [zoneOf[b].id, touches[b] ? touches[b].size : 0]));
-  return { world, sim, bench, problems, score, overlaid, secrets, need, measures: { deadEnd, loops, hubTouches: hubTouches.size, townHigh, coreLow, countErr, have, lonely, hubX, touchCount } };
+  return { world, sim, bench, problems, score, overlaid, secrets, need, recast, measures: { deadEnd, loops, hubTouches: hubTouches.size, townHigh, coreLow, countErr, have, lonely, hubX, touchCount } };
 }
 
 let best = null, passed = 0, tried = 0; const failed = {}, ranked = [];
@@ -211,4 +258,7 @@ for (const b of world.biomes) console.log(`  tier ${b.tier}  ${b.name.padEnd(14)
 for (const s of world.stats.progression) console.log(`  ${(s.ability ? '+ ' + plan.abilities[s.ability].name : 'start').padEnd(16)} @${s.at.padEnd(5)} opens ${String(s.newRooms).padStart(3)} rooms (${(100 * s.newRooms / n).toFixed(0)}%)` + (s.ability ? `, ${world.abilities[s.ability].gates} gates, ${world.abilities[s.ability].neededBy} rooms need it` : ''));
 if (best.overlaid) console.log(`overlay: ${world.trunk.lines.length} trunk lines from ${world.trunk.terminus} to ${world.trunk.lines.map(l => l.zone).join(', ')}; secret gates by biome ${JSON.stringify(best.secrets)}`);
 else if (overlay) console.log(`overlay not applied: it was made for seed ${overlay.seed}`);
+{ const tally = {}; for (const r of world.rooms) if (r.reason) tally[r.reason] = (tally[r.reason] || 0) + 1;
+  console.log('dead ends and doors, by reason:', JSON.stringify(tally)); }
+console.log('contents decided by rule differ from the kit\'s dice in', best.recast.length, 'rooms. Rebuild the ones not yet rebuilt with:\n  node tools/gen-rooms.js --only ' + best.recast.join(','));
 console.log('wrote', path.relative(process.cwd(), out));

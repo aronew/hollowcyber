@@ -24,4 +24,4 @@
 "########################################",
 "########################################",
 "########################################"
-],"floaty":false,"gates":[{"id":"g359","side":"L","pos":3,"box":[-1,3,0,7],"to":"R70","entry":"g358"}],"objects":[{"kind":"map-seller","x":27,"y":3}],"respawns":[[2.5,3]],"cams":[[4,3,20,14],[20,3,35,10]],"chambers":[[4,3,19,13],[20,3,34,9]],"goal":[20,3,34,9],"seed":156000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g359:L@3>R70"}
+],"floaty":false,"gates":[{"id":"g359","side":"L","pos":3,"box":[-1,3,0,7],"to":"R70","entry":"g358"}],"objects":[{"kind":"shop","x":27,"y":3}],"respawns":[[2.5,3]],"cams":[[4,3,20,14],[20,3,35,10]],"chambers":[[4,3,19,13],[20,3,34,9]],"goal":[20,3,34,9],"seed":156000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g359:L@3>R70"}

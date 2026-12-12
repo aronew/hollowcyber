@@ -38,7 +38,7 @@
 <text x="1568" y="240" font-size="8" fill="#5b8def" fill-opacity="0.75">R17</text>
 <rect x="1310" y="220" width="50" height="30" fill="#5b8def" fill-opacity="0.26" stroke="#5b8def" stroke-width="1.5"><title>R18 Trunkways 50x30</title></rect>
 <text x="1313" y="230" font-size="8" fill="#5b8def" fill-opacity="0.75">R18</text>
-<rect x="1295" y="250" width="80" height="50" fill="#5b8def" fill-opacity="0.26" stroke="#5b8def" stroke-width="1.5"><title>R19 Trunkways 80x50 health-shard</title></rect>
+<rect x="1295" y="250" width="80" height="50" fill="#5b8def" fill-opacity="0.26" stroke="#5b8def" stroke-width="1.5"><title>R19 Trunkways 80x50 charm</title></rect>
 <text x="1298" y="260" font-size="8" fill="#5b8def" fill-opacity="0.75">R19</text>
 <rect x="1235" y="195" width="110" height="25" fill="#5b8def" fill-opacity="0.26" stroke="#5b8def" stroke-width="1.5"><title>R20 Trunkways 110x25</title></rect>
 <text x="1238" y="205" font-size="8" fill="#5b8def" fill-opacity="0.75">R20</text>
@@ -74,7 +74,7 @@
 <text x="1633" y="450" font-size="8" fill="#3ddc97" fill-opacity="0.75">R35</text>
 <rect x="1025" y="435" width="95" height="25" fill="#3ddc97" fill-opacity="0.26" stroke="#3ddc97" stroke-width="1.5"><title>R36 Fiberwood 95x25</title></rect>
 <text x="1028" y="445" font-size="8" fill="#3ddc97" fill-opacity="0.75">R36</text>
-<rect x="1290" y="495" width="55" height="25" fill="#3ddc97" fill-opacity="0.26" stroke="#3ddc97" stroke-width="1.5"><title>R37 Fiberwood 55x25 pickup</title></rect>
+<rect x="1290" y="495" width="55" height="25" fill="#3ddc97" fill-opacity="0.26" stroke="#3ddc97" stroke-width="1.5"><title>R37 Fiberwood 55x25 charm</title></rect>
 <text x="1293" y="505" font-size="8" fill="#3ddc97" fill-opacity="0.75">R37</text>
 <rect x="840" y="425" width="185" height="35" fill="#3ddc97" fill-opacity="0.1" stroke="#3ddc97" stroke-width="1.5"><title>R38 Fiberwood 185x35 dark</title></rect>
 <text x="843" y="435" font-size="8" fill="#3ddc97" fill-opacity="0.75">R38</text>
@@ -112,15 +112,15 @@
 <text x="2018" y="445" font-size="8" fill="#e8e4c9" fill-opacity="0.75">R54</text>
 <rect x="2150" y="390" width="90" height="115" fill="#e8e4c9" fill-opacity="0.26" stroke="#e8e4c9" stroke-width="1.5"><title>R55 Saltworks 90x115 chest</title></rect>
 <text x="2153" y="400" font-size="8" fill="#e8e4c9" fill-opacity="0.75">R55</text>
-<rect x="2150" y="510" width="165" height="30" fill="#e8e4c9" fill-opacity="0.26" stroke="#e8e4c9" stroke-width="1.5"><title>R56 Saltworks 165x30 health-shard</title></rect>
+<rect x="2150" y="510" width="165" height="30" fill="#e8e4c9" fill-opacity="0.26" stroke="#e8e4c9" stroke-width="1.5"><title>R56 Saltworks 165x30 energy-shard</title></rect>
 <text x="2153" y="520" font-size="8" fill="#e8e4c9" fill-opacity="0.75">R56</text>
 <rect x="1900" y="375" width="55" height="60" fill="#e8e4c9" fill-opacity="0.26" stroke="#e8e4c9" stroke-width="1.5"><title>R57 Saltworks 55x60</title></rect>
 <text x="1903" y="385" font-size="8" fill="#e8e4c9" fill-opacity="0.75">R57</text>
-<rect x="1955" y="270" width="70" height="125" fill="#e8e4c9" fill-opacity="0.26" stroke="#e8e4c9" stroke-width="1.5"><title>R58 Saltworks 70x125 charm</title></rect>
+<rect x="1955" y="270" width="70" height="125" fill="#e8e4c9" fill-opacity="0.26" stroke="#e8e4c9" stroke-width="1.5"><title>R58 Saltworks 70x125 chest</title></rect>
 <text x="1958" y="280" font-size="8" fill="#e8e4c9" fill-opacity="0.75">R58</text>
-<rect x="1840" y="545" width="55" height="40" fill="#e8e4c9" fill-opacity="0.26" stroke="#e8e4c9" stroke-width="1.5"><title>R59 Saltworks 55x40 chest</title></rect>
+<rect x="1840" y="545" width="55" height="40" fill="#e8e4c9" fill-opacity="0.26" stroke="#e8e4c9" stroke-width="1.5"><title>R59 Saltworks 55x40 energy-shard</title></rect>
 <text x="1843" y="555" font-size="8" fill="#e8e4c9" fill-opacity="0.75">R59</text>
-<rect x="1605" y="630" width="65" height="60" fill="#e8e4c9" fill-opacity="0.26" stroke="#e8e4c9" stroke-width="1.5"><title>R60 Saltworks 65x60 energy-shard</title></rect>
+<rect x="1605" y="630" width="65" height="60" fill="#e8e4c9" fill-opacity="0.26" stroke="#e8e4c9" stroke-width="1.5"><title>R60 Saltworks 65x60 health-shard</title></rect>
 <text x="1608" y="640" font-size="8" fill="#e8e4c9" fill-opacity="0.75">R60</text>
 <rect x="1275" y="100" width="50" height="40" fill="#b08968" fill-opacity="0.26" stroke="#b08968" stroke-width="1.5"><title>R61 Driftyard 50x40</title></rect>
 <text x="1278" y="110" font-size="8" fill="#b08968" fill-opacity="0.75">R61</text>
@@ -162,7 +162,7 @@
 <text x="1058" y="785" font-size="8" fill="#ff5fa2" fill-opacity="0.75">R79</text>
 <rect x="1190" y="635" width="75" height="25" fill="#ff5fa2" fill-opacity="0.26" stroke="#ff5fa2" stroke-width="1.5"><title>R80 The Galleria 75x25</title></rect>
 <text x="1193" y="645" font-size="8" fill="#ff5fa2" fill-opacity="0.75">R80</text>
-<rect x="1100" y="735" width="55" height="50" fill="#ff5fa2" fill-opacity="0.26" stroke="#ff5fa2" stroke-width="1.5"><title>R81 The Galleria 55x50 rescue</title></rect>
+<rect x="1100" y="735" width="55" height="50" fill="#ff5fa2" fill-opacity="0.26" stroke="#ff5fa2" stroke-width="1.5"><title>R81 The Galleria 55x50 charm</title></rect>
 <text x="1103" y="745" font-size="8" fill="#ff5fa2" fill-opacity="0.75">R81</text>
 <rect x="1265" y="645" width="75" height="50" fill="#ff5fa2" fill-opacity="0.26" stroke="#ff5fa2" stroke-width="1.5"><title>R82 The Galleria 75x50</title></rect>
 <text x="1268" y="655" font-size="8" fill="#ff5fa2" fill-opacity="0.75">R82</text>
@@ -228,7 +228,7 @@
 <text x="998" y="655" font-size="8" fill="#7b61c9" fill-opacity="0.75">R112</text>
 <rect x="840" y="705" width="40" height="60" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.5"><title>R113 Blackout 40x60 dark</title></rect>
 <text x="843" y="715" font-size="8" fill="#7b61c9" fill-opacity="0.75">R113</text>
-<rect x="1055" y="730" width="40" height="45" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.5"><title>R114 Blackout 40x45 dark pickup</title></rect>
+<rect x="1055" y="730" width="40" height="45" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.5"><title>R114 Blackout 40x45 dark rescue</title></rect>
 <text x="1058" y="740" font-size="8" fill="#7b61c9" fill-opacity="0.75">R114</text>
 <rect x="660" y="700" width="180" height="25" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.5"><title>R115 Blackout 180x25 dark</title></rect>
 <text x="663" y="710" font-size="8" fill="#7b61c9" fill-opacity="0.75">R115</text>
@@ -248,7 +248,7 @@
 <text x="543" y="670" font-size="8" fill="#7b61c9" fill-opacity="0.75">R122</text>
 <rect x="580" y="610" width="45" height="60" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.5"><title>R123 Blackout 45x60 dark</title></rect>
 <text x="583" y="620" font-size="8" fill="#7b61c9" fill-opacity="0.75">R123</text>
-<rect x="570" y="570" width="45" height="40" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.5"><title>R124 Blackout 45x40 dark chest</title></rect>
+<rect x="570" y="570" width="45" height="40" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.5"><title>R124 Blackout 45x40 dark rescue</title></rect>
 <text x="573" y="580" font-size="8" fill="#7b61c9" fill-opacity="0.75">R124</text>
 <rect x="1305" y="865" width="75" height="35" fill="#ff7a3d" fill-opacity="0.26" stroke="#ff7a3d" stroke-width="1.5"><title>R125 Furnace Rim 75x35</title></rect>
 <text x="1308" y="875" font-size="8" fill="#ff7a3d" fill-opacity="0.75">R125</text>
@@ -276,15 +276,15 @@
 <text x="1088" y="995" font-size="8" fill="#aab4ff" fill-opacity="0.75">R136</text>
 <rect x="1160" y="975" width="165" height="140" fill="#aab4ff" fill-opacity="0.1" stroke="#aab4ff" stroke-width="1.5"><title>R137 Null Core 165x140 dark</title></rect>
 <text x="1163" y="985" font-size="8" fill="#aab4ff" fill-opacity="0.75">R137</text>
-<rect x="1325" y="1075" width="115" height="45" fill="#aab4ff" fill-opacity="0.26" stroke="#aab4ff" stroke-width="1.5"><title>R138 Null Core 115x45 energy-shard</title></rect>
+<rect x="1325" y="1075" width="115" height="45" fill="#aab4ff" fill-opacity="0.26" stroke="#aab4ff" stroke-width="1.5"><title>R138 Null Core 115x45 health-shard</title></rect>
 <text x="1328" y="1085" font-size="8" fill="#aab4ff" fill-opacity="0.75">R138</text>
 <rect x="1000" y="1115" width="200" height="95" fill="#aab4ff" fill-opacity="0.1" stroke="#aab4ff" stroke-width="1.5"><title>R139 Null Core 200x95 dark</title></rect>
 <text x="1003" y="1125" font-size="8" fill="#aab4ff" fill-opacity="0.75">R139</text>
-<rect x="1055" y="1210" width="165" height="50" fill="#aab4ff" fill-opacity="0.1" stroke="#aab4ff" stroke-width="1.5"><title>R140 Null Core 165x50 dark pickup</title></rect>
+<rect x="1055" y="1210" width="165" height="50" fill="#aab4ff" fill-opacity="0.1" stroke="#aab4ff" stroke-width="1.5"><title>R140 Null Core 165x50 dark rescue</title></rect>
 <text x="1058" y="1220" font-size="8" fill="#aab4ff" fill-opacity="0.75">R140</text>
 <rect x="885" y="1165" width="115" height="140" fill="#aab4ff" fill-opacity="0.26" stroke="#aab4ff" stroke-width="1.5"><title>R141 Null Core 115x140</title></rect>
 <text x="888" y="1175" font-size="8" fill="#aab4ff" fill-opacity="0.75">R141</text>
-<rect x="990" y="1085" width="90" height="30" fill="#aab4ff" fill-opacity="0.26" stroke="#aab4ff" stroke-width="1.5"><title>R142 Null Core 90x30 rescue</title></rect>
+<rect x="990" y="1085" width="90" height="30" fill="#aab4ff" fill-opacity="0.26" stroke="#aab4ff" stroke-width="1.5"><title>R142 Null Core 90x30 chest</title></rect>
 <text x="993" y="1095" font-size="8" fill="#aab4ff" fill-opacity="0.75">R142</text>
 <rect x="770" y="1280" width="115" height="140" fill="#aab4ff" fill-opacity="0.26" stroke="#aab4ff" stroke-width="1.5"><title>R143 Null Core 115x140</title></rect>
 <text x="773" y="1290" font-size="8" fill="#aab4ff" fill-opacity="0.75">R143</text>
@@ -294,17 +294,17 @@
 <text x="643" y="1440" font-size="8" fill="#ff4d4d" fill-opacity="0.75">R145</text>
 <rect x="440" y="1560" width="200" height="135" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R146 Proving Stack 200x135</title></rect>
 <text x="443" y="1570" font-size="8" fill="#ff4d4d" fill-opacity="0.75">R146</text>
-<rect x="640" y="1580" width="125" height="115" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R147 Proving Stack 125x115 rescue</title></rect>
+<rect x="640" y="1580" width="125" height="115" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R147 Proving Stack 125x115 chest</title></rect>
 <text x="643" y="1590" font-size="8" fill="#ff4d4d" fill-opacity="0.75">R147</text>
 <rect x="800" y="1540" width="190" height="115" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R148 Proving Stack 190x115</title></rect>
 <text x="803" y="1550" font-size="8" fill="#ff4d4d" fill-opacity="0.75">R148</text>
 <rect x="240" y="1635" width="200" height="140" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R149 Proving Stack 200x140</title></rect>
 <text x="243" y="1645" font-size="8" fill="#ff4d4d" fill-opacity="0.75">R149</text>
-<rect x="440" y="1760" width="200" height="140" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R150 Proving Stack 200x140 pickup</title></rect>
+<rect x="440" y="1760" width="200" height="140" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R150 Proving Stack 200x140 chest</title></rect>
 <text x="443" y="1770" font-size="8" fill="#ff4d4d" fill-opacity="0.75">R150</text>
-<rect x="990" y="1430" width="200" height="140" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R151 Proving Stack 200x140 health-shard</title></rect>
+<rect x="990" y="1430" width="200" height="140" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R151 Proving Stack 200x140 charm</title></rect>
 <text x="993" y="1440" font-size="8" fill="#ff4d4d" fill-opacity="0.75">R151</text>
-<rect x="40" y="1765" width="200" height="130" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R152 Proving Stack 200x130 pickup</title></rect>
+<rect x="40" y="1765" width="200" height="130" fill="#ff4d4d" fill-opacity="0.26" stroke="#ff4d4d" stroke-width="1.5"><title>R152 Proving Stack 200x130 chest</title></rect>
 <text x="43" y="1775" font-size="8" fill="#ff4d4d" fill-opacity="0.75">R152</text>
 <text x="1735" y="385" font-size="18" font-weight="700" text-anchor="middle" fill="#8d99ae" stroke="#0b0d12" stroke-width="5" paint-order="stroke" letter-spacing="1">THE INTAKE</text>
 <text x="1779.84631147541" y="311.5266393442623" font-size="18" font-weight="700" text-anchor="middle" fill="#f2c14e" stroke="#0b0d12" stroke-width="5" paint-order="stroke" letter-spacing="1">RELAY TOWN</text>
@@ -355,7 +355,7 @@
 <rect x="1530.5" y="253.75" width="5" height="2.5" fill="#e6e9ef"><title>R6 to R7</title></rect>
 <rect x="1543.75" y="260.5" width="2.5" height="5" fill="#e6e9ef"><title>R6 to R16</title></rect>
 <rect x="1466.75" y="258.5" width="4.5" height="9" fill="#9aa3b2" stroke="#0b0d12" stroke-width="0.8"><title>R6 to R11 needs lever</title></rect>
-<circle cx="1508" cy="281" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R163: stash</title></circle>
+<circle cx="1508" cy="281" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R163: map-seller</title></circle>
 <rect x="1530.5" y="253.75" width="5" height="2.5" fill="#e6e9ef"><title>R7 to R6</title></rect>
 <rect x="1483.75" y="223.5" width="2.5" height="5" fill="#e6e9ef"><title>R7 to R8</title></rect>
 <rect x="1558.75" y="234.5" width="4.5" height="9" fill="#9aa3b2" stroke="#0b0d12" stroke-width="0.8"><title>R7 to R17 needs lever</title></rect>
@@ -378,7 +378,7 @@
 <rect x="1490.5" y="323.75" width="5" height="2.5" fill="#e6e9ef"><title>R12 to R14</title></rect>
 <rect x="1454.5" y="323.75" width="5" height="2.5" fill="#e6e9ef"><title>R13 to R12</title></rect>
 <rect x="1468.75" y="373.5" width="4.5" height="9" fill="#ffb000" stroke="#0b0d12" stroke-width="0.8"><title>R13 to R30 needs dash</title></rect>
-<circle cx="1441" cy="381" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R162: npc</title></circle>
+<circle cx="1441" cy="381" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R162: shop</title></circle>
 <rect x="1490.5" y="323.75" width="5" height="2.5" fill="#e6e9ef"><title>R14 to R12</title></rect>
 <rect x="1523.75" y="334.5" width="2.5" height="5" fill="#e6e9ef"><title>R14 to R15</title></rect>
 <rect x="1490.5" y="348.75" width="9" height="4.5" fill="#ffb000" stroke="#0b0d12" stroke-width="0.8"><title>R14 to R30 needs dash</title></rect>
@@ -401,10 +401,10 @@
 <rect x="1288.5" y="218.75" width="5" height="2.5" fill="#e6e9ef"><title>R20 to R29</title></rect>
 <rect x="1233.75" y="213.5" width="2.5" height="5" fill="#e6e9ef"><title>R21 to R20</title></rect>
 <rect x="1133.75" y="220.5" width="2.5" height="5" fill="#e6e9ef"><title>R21 to R22</title></rect>
-<circle cx="1183" cy="251" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R167: stash</title></circle>
+<circle cx="1183" cy="251" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R167: npc</title></circle>
 <rect x="1133.75" y="220.5" width="2.5" height="5" fill="#e6e9ef"><title>R22 to R21</title></rect>
 <rect x="1089.5" y="213.75" width="5" height="2.5" fill="#e6e9ef"><title>R22 to R23</title></rect>
-<circle cx="1102" cy="236" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R168: shop</title></circle>
+<circle cx="1102" cy="236" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R168: npc</title></circle>
 <rect x="1089.5" y="213.75" width="5" height="2.5" fill="#e6e9ef"><title>R23 to R22</title></rect>
 <rect x="1092.5" y="188.75" width="5" height="2.5" fill="#e6e9ef"><title>R23 to R25</title></rect>
 <rect x="1408.75" y="179.5" width="2.5" height="5" fill="#e6e9ef"><title>R24 to R10</title></rect>
@@ -439,7 +439,7 @@
 <rect x="1135.5" y="503.75" width="9" height="4.5" fill="#00e0c6" stroke="#0b0d12" stroke-width="0.8"><title>R33 to R87 needs wall</title></rect>
 <rect x="1513.75" y="436.5" width="2.5" height="5" fill="#e6e9ef"><title>R34 to R30</title></rect>
 <rect x="1628.75" y="462.5" width="2.5" height="5" fill="#e6e9ef"><title>R34 to R35</title></rect>
-<circle cx="1540" cy="471" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R157: npc</title></circle>
+<circle cx="1540" cy="471" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R157: map-seller</title></circle>
 <rect x="1628.75" y="462.5" width="2.5" height="5" fill="#e6e9ef"><title>R35 to R34</title></rect>
 <rect x="1644.5" y="483.75" width="5" height="2.5" fill="#e6e9ef"><title>R35 to R39</title></rect>
 <rect x="1668.75" y="447.5" width="2.5" height="5" fill="#e6e9ef"><title>R35 to R47</title></rect>
@@ -454,7 +454,7 @@
 <rect x="1398.75" y="407.5" width="2.5" height="5" fill="#e6e9ef"><title>R40 to R31</title></rect>
 <rect x="1253.75" y="397.5" width="2.5" height="5" fill="#e6e9ef"><title>R40 to R41</title></rect>
 <rect x="1253.75" y="397.5" width="2.5" height="5" fill="#e6e9ef"><title>R41 to R40</title></rect>
-<circle cx="1227" cy="401" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R159: stash</title></circle>
+<circle cx="1227" cy="401" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R159: shop</title></circle>
 <rect x="1513.75" y="502.5" width="2.5" height="5" fill="#e6e9ef"><title>R42 to R39</title></rect>
 <rect x="1361.75" y="533.5" width="4.5" height="9" fill="#00e0c6" stroke="#0b0d12" stroke-width="0.8"><title>R42 to R68 needs wall</title></rect>
 <rect x="1391.5" y="548.75" width="9" height="4.5" fill="#00e0c6" stroke="#0b0d12" stroke-width="0.8"><title>R42 to R73 needs wall</title></rect>
@@ -463,7 +463,7 @@
 <circle cx="823" cy="456" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R174: npc</title></circle>
 <rect x="1007.5" y="423.75" width="5" height="2.5" fill="#e6e9ef"><title>R44 to R38</title></rect>
 <rect x="1003.75" y="391.5" width="2.5" height="5" fill="#e6e9ef"><title>R44 to R46</title></rect>
-<circle cx="1072" cy="421" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R187: npc</title></circle>
+<circle cx="1072" cy="421" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R187: stash</title></circle>
 <rect x="798.75" y="402.5" width="2.5" height="5" fill="#e6e9ef"><title>R45 to R43</title></rect>
 <rect x="1003.75" y="391.5" width="2.5" height="5" fill="#e6e9ef"><title>R46 to R44</title></rect>
 <rect x="1668.75" y="447.5" width="2.5" height="5" fill="#e6e9ef"><title>R47 to R35</title></rect>
@@ -481,15 +481,15 @@
 <circle cx="1933" cy="519" r="1.4" fill="#0b0d12"/>
 <rect x="1938.75" y="538.5" width="2.5" height="5" fill="#e6e9ef"><title>R50 to R53</title></rect>
 <rect x="1930.5" y="513.75" width="5" height="2.5" fill="#e6e9ef"><title>R51 to R50</title></rect>
-<circle cx="1936" cy="511" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R175: shop</title></circle>
+<circle cx="1936" cy="511" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R175: map-seller</title></circle>
 <circle cx="1944" cy="511" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R181: shop</title></circle>
 <rect x="1668.75" y="592.5" width="2.5" height="5" fill="#e6e9ef"><title>R52 to R49</title></rect>
 <rect x="1668.75" y="654.5" width="2.5" height="5" fill="#e6e9ef"><title>R52 to R60</title></rect>
-<circle cx="1686" cy="666" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R160: map-seller</title></circle>
+<circle cx="1686" cy="666" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R160: stash</title></circle>
 <circle cx="1709" cy="666" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R165: npc</title></circle>
 <rect x="1938.75" y="538.5" width="2.5" height="5" fill="#e6e9ef"><title>R53 to R50</title></rect>
 <rect x="2020.5" y="533.75" width="5" height="2.5" fill="#e6e9ef"><title>R53 to R54</title></rect>
-<circle cx="2011" cy="576" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R178: map-seller</title></circle>
+<circle cx="2011" cy="576" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R178: npc</title></circle>
 <rect x="1963" y="569" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.6"><title>trunk 1 door in R53, opens the line to R4</title></rect>
 <text x="1970" y="580" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">1</text>
 <rect x="2020.5" y="533.75" width="5" height="2.5" fill="#e6e9ef"><title>R54 to R53</title></rect>
@@ -507,7 +507,7 @@
 <rect x="1273.75" y="104.5" width="2.5" height="5" fill="#e6e9ef"><title>R61 to R66</title></rect>
 <rect x="1323.75" y="102.5" width="2.5" height="5" fill="#e6e9ef"><title>R62 to R61</title></rect>
 <rect x="1433.75" y="73.5" width="2.5" height="5" fill="#e6e9ef"><title>R62 to R63</title></rect>
-<circle cx="1373" cy="106" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R182: npc</title></circle>
+<circle cx="1373" cy="106" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R182: map-seller</title></circle>
 <rect x="1433.75" y="73.5" width="2.5" height="5" fill="#e6e9ef"><title>R63 to R62</title></rect>
 <rect x="1523.75" y="58.5" width="2.5" height="5" fill="#e6e9ef"><title>R63 to R64</title></rect>
 <rect x="1523.75" y="58.5" width="2.5" height="5" fill="#e6e9ef"><title>R64 to R63</title></rect>
@@ -526,7 +526,7 @@
 <rect x="1188.75" y="583.5" width="2.5" height="5" fill="#e6e9ef"><title>R69 to R72</title></rect>
 <rect x="1313.75" y="541.5" width="2.5" height="5" fill="#e6e9ef"><title>R70 to R68</title></rect>
 <circle cx="1231" cy="561" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R154: map-seller</title></circle>
-<circle cx="1284" cy="561" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R155: map-seller</title></circle>
+<circle cx="1284" cy="561" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R155: shop</title></circle>
 <rect x="1313.75" y="608.5" width="2.5" height="5" fill="#e6e9ef"><title>R71 to R69</title></rect>
 <rect x="1188.75" y="583.5" width="2.5" height="5" fill="#e6e9ef"><title>R72 to R69</title></rect>
 <rect x="1188.75" y="689.5" width="2.5" height="5" fill="#e6e9ef"><title>R72 to R74</title></rect>
@@ -544,12 +544,12 @@
 <rect x="1098.75" y="825.5" width="2.5" height="5" fill="#e6e9ef"><title>R76 to R78</title></rect>
 <rect x="1098.75" y="797.5" width="2.5" height="5" fill="#e6e9ef"><title>R76 to R79</title></rect>
 <rect x="1177.5" y="833.75" width="9" height="4.5" fill="#ff6ad5" stroke="#0b0d12" stroke-width="0.8"><title>R76 to R127 needs doublejump</title></rect>
-<circle cx="1123" cy="836" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R185: shop</title></circle>
+<circle cx="1123" cy="836" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R185: npc</title></circle>
 <rect x="1238.75" y="760.5" width="2.5" height="5" fill="#e6e9ef"><title>R77 to R74</title></rect>
 <rect x="1098.75" y="825.5" width="2.5" height="5" fill="#e6e9ef"><title>R78 to R76</title></rect>
 <rect x="977.5" y="843.75" width="5" height="2.5" fill="#e6e9ef"><title>R78 to R84</title></rect>
 <rect x="1089.5" y="806.75" width="9" height="4.5" fill="#9aa3b2" stroke="#0b0d12" stroke-width="0.8"><title>R78 to R79 needs lever</title></rect>
-<circle cx="1017" cy="841" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R164: map-seller</title></circle>
+<circle cx="1017" cy="841" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R164: stash</title></circle>
 <circle cx="1069" cy="841" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R176: bench</title></circle>
 <rect x="1098.75" y="797.5" width="2.5" height="5" fill="#e6e9ef"><title>R79 to R76</title></rect>
 <rect x="1091.5" y="803.75" width="5" height="2.5" fill="#e6e9ef"><title>R79 to R78</title></rect>
@@ -557,7 +557,7 @@
 <circle cx="1096" cy="781" r="1.4" fill="#0b0d12"/>
 <rect x="1188.75" y="652.5" width="2.5" height="5" fill="#e6e9ef"><title>R80 to R72</title></rect>
 <rect x="1263.75" y="651.5" width="2.5" height="5" fill="#e6e9ef"><title>R80 to R82</title></rect>
-<circle cx="1224" cy="656" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R171: stash</title></circle>
+<circle cx="1224" cy="656" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R171: npc</title></circle>
 <rect x="1098.75" y="778.5" width="2.5" height="5" fill="#e6e9ef"><title>R81 to R79</title></rect>
 <rect x="1263.75" y="651.5" width="2.5" height="5" fill="#e6e9ef"><title>R82 to R80</title></rect>
 <rect x="1338.75" y="664.5" width="2.5" height="5" fill="#e6e9ef"><title>R82 to R83</title></rect>
@@ -566,10 +566,10 @@
 <rect x="1338.75" y="766.5" width="2.5" height="5" fill="#e6e9ef"><title>R83 to R96</title></rect>
 <rect x="977.5" y="843.75" width="5" height="2.5" fill="#e6e9ef"><title>R84 to R78</title></rect>
 <rect x="913.75" y="955.5" width="2.5" height="5" fill="#e6e9ef"><title>R84 to R85</title></rect>
-<circle cx="937" cy="961" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R179: stash</title></circle>
+<circle cx="937" cy="961" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R179: npc</title></circle>
 <rect x="913.75" y="955.5" width="2.5" height="5" fill="#e6e9ef"><title>R85 to R84</title></rect>
 <rect x="1443.75" y="777.5" width="2.5" height="5" fill="#e6e9ef"><title>R86 to R83</title></rect>
-<circle cx="1474" cy="816" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R184: npc</title></circle>
+<circle cx="1474" cy="816" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R184: stash</title></circle>
 <rect x="1019.5" y="533.75" width="5" height="2.5" fill="#e6e9ef"><title>R87 to R75</title></rect>
 <rect x="1054.5" y="508.75" width="5" height="2.5" fill="#e6e9ef"><title>R87 to R88</title></rect>
 <rect x="1006.5" y="511.75" width="9" height="4.5" fill="#9aa3b2" stroke="#0b0d12" stroke-width="0.8"><title>R87 to R89 needs lever</title></rect>
@@ -595,7 +595,7 @@
 <rect x="837" y="654" width="14" height="14" rx="2" fill="#0b0d12" stroke="#9dffb0" stroke-width="1.6"><title>trunk 2 door in R93, opens the line to R4</title></rect>
 <text x="844" y="665" font-size="11" font-weight="700" text-anchor="middle" fill="#9dffb0">2</text>
 <rect x="673.75" y="545.5" width="2.5" height="5" fill="#e6e9ef"><title>R94 to R92</title></rect>
-<circle cx="561" cy="556" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R180: npc</title></circle>
+<circle cx="561" cy="556" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R180: shop</title></circle>
 <rect x="798.75" y="652.5" width="2.5" height="5" fill="#e6e9ef"><title>R95 to R93</title></rect>
 <circle cx="742" cy="681" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R170: map-seller</title></circle>
 <rect x="1338.75" y="766.5" width="2.5" height="5" fill="#e6e9ef"><title>R96 to R83</title></rect>
@@ -612,8 +612,8 @@
 <rect x="1381.75" y="873.5" width="4.5" height="9" fill="#ff6ad5" stroke="#0b0d12" stroke-width="0.8"><title>R99 to R125 needs doublejump</title></rect>
 <rect x="1433.75" y="833.5" width="2.5" height="5" fill="#e6e9ef"><title>R100 to R99</title></rect>
 <rect x="1493.75" y="842.5" width="2.5" height="5" fill="#e6e9ef"><title>R100 to R101</title></rect>
-<circle cx="1480" cy="846" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R161: map-seller</title></circle>
-<circle cx="1457" cy="846" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R183: map-seller</title></circle>
+<circle cx="1480" cy="846" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R161: npc</title></circle>
+<circle cx="1457" cy="846" r="2.6" fill="#0b0d12" stroke="#e6e9ef" stroke-width="1"><title>door to R183: stash</title></circle>
 <rect x="1493.75" y="842.5" width="2.5" height="5" fill="#e6e9ef"><title>R101 to R100</title></rect>
 <rect x="1588.75" y="852.5" width="2.5" height="5" fill="#e6e9ef"><title>R101 to R104</title></rect>
 <rect x="1433.75" y="878.5" width="2.5" height="5" fill="#e6e9ef"><title>R102 to R99</title></rect>

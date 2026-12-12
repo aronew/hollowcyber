@@ -1596,7 +1596,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "health-shard",
+   "content": "charm",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -1611,7 +1611,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "trunkways"
+   "zone": "trunkways",
+   "reason": "charm"
   },
   {
    "id": "R20",
@@ -2227,7 +2228,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "trunkways"
+   "zone": "trunkways",
+   "reason": "ability"
   },
   {
    "id": "R29",
@@ -2862,7 +2864,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "pickup",
+   "content": "charm",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -2877,7 +2879,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "fiberwood"
+   "zone": "fiberwood",
+   "reason": "charm"
   },
   {
    "id": "R38",
@@ -3125,7 +3128,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "fiberwood"
+   "zone": "fiberwood",
+   "reason": "shop"
   },
   {
    "id": "R42",
@@ -3389,7 +3393,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "fiberwood"
+   "zone": "fiberwood",
+   "reason": "ability"
   },
   {
    "id": "R46",
@@ -3435,7 +3440,8 @@
     "lift": false
    },
    "zone": "fiberwood",
-   "ability": "light"
+   "ability": "light",
+   "reason": "ability"
   },
   {
    "id": "R47",
@@ -3815,7 +3821,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "map-seller+shop"
   },
   {
    "id": "R52",
@@ -4106,7 +4113,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "chest"
   },
   {
    "id": "R56",
@@ -4136,7 +4144,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "health-shard",
+   "content": "energy-shard",
    "features": {
     "breakableWall": false,
     "breakableFloor": true,
@@ -4151,7 +4159,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "energy-shard"
   },
   {
    "id": "R57",
@@ -4240,7 +4249,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "charm",
+   "content": "chest",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -4255,7 +4264,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "chest"
   },
   {
    "id": "R59",
@@ -4285,7 +4295,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "chest",
+   "content": "energy-shard",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -4300,7 +4310,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "energy-shard"
   },
   {
    "id": "R60",
@@ -4330,7 +4341,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "energy-shard",
+   "content": "health-shard",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -4345,7 +4356,8 @@
     "tollGate": true,
     "lift": false
    },
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "health-shard"
   },
   {
    "id": "R61",
@@ -4799,7 +4811,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "driftyard"
+   "zone": "driftyard",
+   "reason": "bench"
   },
   {
    "id": "R68",
@@ -5031,7 +5044,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "map-seller+shop"
   },
   {
    "id": "R71",
@@ -5076,7 +5090,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "charm"
   },
   {
    "id": "R72",
@@ -5517,7 +5532,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "charm"
   },
   {
    "id": "R78",
@@ -5792,7 +5808,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "rescue",
+   "content": "charm",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -5807,7 +5823,8 @@
     "tollGate": false,
     "lift": true
    },
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "charm"
   },
   {
    "id": "R82",
@@ -6056,7 +6073,8 @@
     "lift": true
    },
    "zone": "galleria",
-   "ability": "longdash"
+   "ability": "longdash",
+   "reason": "ability"
   },
   {
    "id": "R86",
@@ -6113,7 +6131,8 @@
     "tollGate": false,
     "lift": true
    },
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "stash"
   },
   {
    "id": "R87",
@@ -6483,7 +6502,8 @@
     "tollGate": true,
     "lift": false
    },
-   "zone": "coldsink"
+   "zone": "coldsink",
+   "reason": "bench"
   },
   {
    "id": "R92",
@@ -6692,7 +6712,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "coldsink"
+   "zone": "coldsink",
+   "reason": "shop"
   },
   {
    "id": "R95",
@@ -6749,7 +6770,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "coldsink"
+   "zone": "coldsink",
+   "reason": "map-seller"
   },
   {
    "id": "R96",
@@ -7565,7 +7587,8 @@
     "lift": false
    },
    "zone": "chargeworks",
-   "ability": "dive"
+   "ability": "dive",
+   "reason": "ability"
   },
   {
    "id": "R108",
@@ -7671,7 +7694,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "chargeworks"
+   "zone": "chargeworks",
+   "reason": "ability"
   },
   {
    "id": "R110",
@@ -8025,7 +8049,7 @@
    ],
    "bench": false,
    "dark": true,
-   "content": "pickup",
+   "content": "rescue",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -8040,7 +8064,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "blackout"
+   "zone": "blackout",
+   "reason": "rescue"
   },
   {
    "id": "R115",
@@ -8457,7 +8482,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "blackout"
+   "zone": "blackout",
+   "reason": "ability"
   },
   {
    "id": "R122",
@@ -8605,7 +8631,7 @@
    ],
    "bench": false,
    "dark": true,
-   "content": "chest",
+   "content": "rescue",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -8620,7 +8646,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "blackout"
+   "zone": "blackout",
+   "reason": "rescue"
   },
   {
    "id": "R125",
@@ -9377,7 +9404,8 @@
     "lift": false
    },
    "zone": "furnace-rim",
-   "ability": "swim"
+   "ability": "swim",
+   "reason": "ability"
   },
   {
    "id": "R136",
@@ -9542,7 +9570,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "energy-shard",
+   "content": "health-shard",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -9557,7 +9585,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "null-core"
+   "zone": "null-core",
+   "reason": "health-shard"
   },
   {
    "id": "R139",
@@ -9676,7 +9705,7 @@
    ],
    "bench": false,
    "dark": true,
-   "content": "pickup",
+   "content": "rescue",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -9691,7 +9720,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "null-core"
+   "zone": "null-core",
+   "reason": "rescue"
   },
   {
    "id": "R141",
@@ -9797,7 +9827,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "rescue",
+   "content": "chest",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -9812,7 +9842,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "null-core"
+   "zone": "null-core",
+   "reason": "chest"
   },
   {
    "id": "R143",
@@ -10112,7 +10143,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "rescue",
+   "content": "chest",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -10127,7 +10158,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "proving-stack"
+   "zone": "proving-stack",
+   "reason": "chest"
   },
   {
    "id": "R148",
@@ -10291,7 +10323,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "pickup",
+   "content": "chest",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -10306,7 +10338,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "proving-stack"
+   "zone": "proving-stack",
+   "reason": "chest"
   },
   {
    "id": "R151",
@@ -10336,7 +10369,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "health-shard",
+   "content": "charm",
    "features": {
     "breakableWall": false,
     "breakableFloor": true,
@@ -10351,7 +10384,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "proving-stack"
+   "zone": "proving-stack",
+   "reason": "charm"
   },
   {
    "id": "R152",
@@ -10381,7 +10415,7 @@
    ],
    "bench": false,
    "dark": false,
-   "content": "pickup",
+   "content": "chest",
    "features": {
     "breakableWall": false,
     "breakableFloor": false,
@@ -10396,7 +10430,8 @@
     "tollGate": false,
     "lift": false
    },
-   "zone": "proving-stack"
+   "zone": "proving-stack",
+   "reason": "chest"
   },
   {
    "id": "R153",
@@ -10437,7 +10472,8 @@
    "interior": true,
    "content": "bench",
    "bench": true,
-   "zone": "chargeworks"
+   "zone": "chargeworks",
+   "reason": "dock"
   },
   {
    "id": "R154",
@@ -10466,7 +10502,8 @@
    "interior": true,
    "content": "map-seller",
    "bench": false,
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "map-seller"
   },
   {
    "id": "R155",
@@ -10493,9 +10530,10 @@
     }
    ],
    "interior": true,
-   "content": "map-seller",
+   "content": "shop",
    "bench": false,
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "shop"
   },
   {
    "id": "R156",
@@ -10548,7 +10586,8 @@
    "interior": true,
    "content": "bench",
    "bench": true,
-   "zone": "driftyard"
+   "zone": "driftyard",
+   "reason": "dock"
   },
   {
    "id": "R157",
@@ -10575,9 +10614,10 @@
     }
    ],
    "interior": true,
-   "content": "npc",
+   "content": "map-seller",
    "bench": false,
-   "zone": "fiberwood"
+   "zone": "fiberwood",
+   "reason": "map-seller"
   },
   {
    "id": "R158",
@@ -10606,7 +10646,8 @@
    "interior": true,
    "content": "stash",
    "bench": false,
-   "zone": "chargeworks"
+   "zone": "chargeworks",
+   "reason": "stash"
   },
   {
    "id": "R159",
@@ -10633,9 +10674,10 @@
     }
    ],
    "interior": true,
-   "content": "stash",
+   "content": "shop",
    "bench": false,
-   "zone": "fiberwood"
+   "zone": "fiberwood",
+   "reason": "shop"
   },
   {
    "id": "R160",
@@ -10662,9 +10704,10 @@
     }
    ],
    "interior": true,
-   "content": "map-seller",
+   "content": "stash",
    "bench": false,
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "stash"
   },
   {
    "id": "R161",
@@ -10691,9 +10734,10 @@
     }
    ],
    "interior": true,
-   "content": "map-seller",
+   "content": "npc",
    "bench": false,
-   "zone": "chargeworks"
+   "zone": "chargeworks",
+   "reason": "npc"
   },
   {
    "id": "R162",
@@ -10720,9 +10764,10 @@
     }
    ],
    "interior": true,
-   "content": "npc",
+   "content": "shop",
    "bench": false,
-   "zone": "trunkways"
+   "zone": "trunkways",
+   "reason": "shop"
   },
   {
    "id": "R163",
@@ -10749,9 +10794,10 @@
     }
    ],
    "interior": true,
-   "content": "stash",
+   "content": "map-seller",
    "bench": false,
-   "zone": "trunkways"
+   "zone": "trunkways",
+   "reason": "map-seller"
   },
   {
    "id": "R164",
@@ -10778,9 +10824,10 @@
     }
    ],
    "interior": true,
-   "content": "map-seller",
+   "content": "stash",
    "bench": false,
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "stash"
   },
   {
    "id": "R165",
@@ -10809,7 +10856,8 @@
    "interior": true,
    "content": "npc",
    "bench": false,
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "npc"
   },
   {
    "id": "R166",
@@ -10838,7 +10886,8 @@
    "interior": true,
    "content": "stash",
    "bench": false,
-   "zone": "trunkways"
+   "zone": "trunkways",
+   "reason": "stash"
   },
   {
    "id": "R167",
@@ -10865,9 +10914,10 @@
     }
    ],
    "interior": true,
-   "content": "stash",
+   "content": "npc",
    "bench": false,
-   "zone": "trunkways"
+   "zone": "trunkways",
+   "reason": "npc"
   },
   {
    "id": "R168",
@@ -10894,9 +10944,10 @@
     }
    ],
    "interior": true,
-   "content": "shop",
+   "content": "npc",
    "bench": false,
-   "zone": "trunkways"
+   "zone": "trunkways",
+   "reason": "npc"
   },
   {
    "id": "R169",
@@ -10925,7 +10976,8 @@
    "interior": true,
    "content": "stash",
    "bench": false,
-   "zone": "driftyard"
+   "zone": "driftyard",
+   "reason": "stash"
   },
   {
    "id": "R170",
@@ -10954,7 +11006,8 @@
    "interior": true,
    "content": "map-seller",
    "bench": false,
-   "zone": "coldsink"
+   "zone": "coldsink",
+   "reason": "map-seller"
   },
   {
    "id": "R171",
@@ -10981,9 +11034,10 @@
     }
    ],
    "interior": true,
-   "content": "stash",
+   "content": "npc",
    "bench": false,
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "npc"
   },
   {
    "id": "R172",
@@ -11012,7 +11066,8 @@
    "interior": true,
    "content": "bench",
    "bench": true,
-   "zone": "coldsink"
+   "zone": "coldsink",
+   "reason": "dock"
   },
   {
    "id": "R173",
@@ -11039,9 +11094,10 @@
     }
    ],
    "interior": true,
-   "content": "map-seller",
+   "content": "npc",
    "bench": false,
-   "zone": "driftyard"
+   "zone": "driftyard",
+   "reason": "npc"
   },
   {
    "id": "R174",
@@ -11070,7 +11126,8 @@
    "interior": true,
    "content": "npc",
    "bench": false,
-   "zone": "fiberwood"
+   "zone": "fiberwood",
+   "reason": "npc"
   },
   {
    "id": "R175",
@@ -11097,9 +11154,10 @@
     }
    ],
    "interior": true,
-   "content": "shop",
+   "content": "map-seller",
    "bench": false,
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "map-seller"
   },
   {
    "id": "R176",
@@ -11128,7 +11186,8 @@
    "interior": true,
    "content": "bench",
    "bench": true,
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "dock"
   },
   {
    "id": "R177",
@@ -11157,7 +11216,8 @@
    "interior": true,
    "content": "map-seller",
    "bench": false,
-   "zone": "chargeworks"
+   "zone": "chargeworks",
+   "reason": "map-seller"
   },
   {
    "id": "R178",
@@ -11184,9 +11244,10 @@
     }
    ],
    "interior": true,
-   "content": "map-seller",
+   "content": "npc",
    "bench": false,
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "npc"
   },
   {
    "id": "R179",
@@ -11213,9 +11274,10 @@
     }
    ],
    "interior": true,
-   "content": "stash",
+   "content": "npc",
    "bench": false,
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "npc"
   },
   {
    "id": "R180",
@@ -11242,9 +11304,10 @@
     }
    ],
    "interior": true,
-   "content": "npc",
+   "content": "shop",
    "bench": false,
-   "zone": "coldsink"
+   "zone": "coldsink",
+   "reason": "shop"
   },
   {
    "id": "R181",
@@ -11273,7 +11336,8 @@
    "interior": true,
    "content": "shop",
    "bench": false,
-   "zone": "saltworks"
+   "zone": "saltworks",
+   "reason": "shop"
   },
   {
    "id": "R182",
@@ -11300,9 +11364,10 @@
     }
    ],
    "interior": true,
-   "content": "npc",
+   "content": "map-seller",
    "bench": false,
-   "zone": "driftyard"
+   "zone": "driftyard",
+   "reason": "map-seller"
   },
   {
    "id": "R183",
@@ -11329,9 +11394,10 @@
     }
    ],
    "interior": true,
-   "content": "map-seller",
+   "content": "stash",
    "bench": false,
-   "zone": "chargeworks"
+   "zone": "chargeworks",
+   "reason": "stash"
   },
   {
    "id": "R184",
@@ -11358,9 +11424,10 @@
     }
    ],
    "interior": true,
-   "content": "npc",
+   "content": "stash",
    "bench": false,
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "stash"
   },
   {
    "id": "R185",
@@ -11387,9 +11454,10 @@
     }
    ],
    "interior": true,
-   "content": "shop",
+   "content": "npc",
    "bench": false,
-   "zone": "galleria"
+   "zone": "galleria",
+   "reason": "npc"
   },
   {
    "id": "R186",
@@ -11416,9 +11484,10 @@
     }
    ],
    "interior": true,
-   "content": "shop",
+   "content": "stash",
    "bench": false,
-   "zone": "chargeworks"
+   "zone": "chargeworks",
+   "reason": "stash"
   },
   {
    "id": "R187",
@@ -11445,9 +11514,10 @@
     }
    ],
    "interior": true,
-   "content": "npc",
+   "content": "stash",
    "bench": false,
-   "zone": "fiberwood"
+   "zone": "fiberwood",
+   "reason": "stash"
   }
  ],
  "stats": {

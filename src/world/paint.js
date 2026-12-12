@@ -51,7 +51,7 @@ export function paintRoom(room, S, T, places, zoneOf) {
   }
 
   const shades = [S.crust, mix(S.crust, S.rim, 0.13), mix(S.crust, S.rock, 0.3)];
-  const hi = shades.map(s => mix(s, S.rim, 0.3)), lo = shades.map(s => mix(s, S.rock, 0.6));
+  const hi = shades.map(s => mix(s, S.rim, S.mass ? 0.06 : 0.3)), lo = shades.map(s => mix(s, S.rock, 0.6));
   const ink = mix(S.rock, S.crust, 0.55), steel = mix(S.crust, '#c8d0e0', 0.35), trimLo = mix(S.trim, S.rock, 0.5), trimHi = mix(S.trim, '#ffffff', 0.35);
   const rimTop = S.rim, rimMid = mix(S.rim, S.crust, 0.45), rimSide = mix(S.rim, S.crust, 0.5), rimUnder = mix(S.rim, S.crust, 0.74);
   const box = (x, y, bw, bh, col) => { g.fillStyle = col; g.fillRect(R(x), R(y), R(bw), R(bh)); };
@@ -83,27 +83,43 @@ export function paintRoom(room, S, T, places, zoneOf) {
   for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
     if (d(c, r) !== 1) continue;
     const px = c * T, py = r * T, up = !solid(c, r - 1), dn = !solid(c, r + 1), lf = !solid(c - 1, r), rt = !solid(c + 1, r);
-    if (lf) box(px, py, 2 * u, T, rimSide);
-    if (rt) box(px + T - 2 * u, py, 2 * u, T, rimSide);
-    if (dn) box(px, py + T - 2 * u, T, 2 * u, rimUnder);
+    // No edge is a ruled line. Each side of a crust tile is cut in four pieces, and each piece is pushed out or
+    // bitten in by a few pixels, by a value that drifts along the edge, so the outline wanders and the rim follows
+    // it. Collision stays on the grid: the walk is within three pixels of where her feet are.
+    const seg = i => [R(i * T / 4), R((i + 1) * T / 4) - R(i * T / 4)];
+    const drift = (gi, line, salt, amp) => R(((rand(gi - 1, line, salt) + 2 * rand(gi, line, salt) + rand(gi + 1, line, salt)) / 4 - 0.5) * 2.6 * amp) * u;
+    const amp = S.clean ? 1.3 : 3.4, plate = up && rand(c, r, 20) < (S.plate ?? 0.12);
+    for (let i = 0; i < 4; i++) {
+      const [so, sw] = seg(i);
+      if (lf) { const o = clear(c - 1, r) ? drift(r * 4 + i, c, 202, amp * 0.8) : 0; if (o > 0) box(px - o, py + so, o, sw, shades[2]); else if (o < 0) g.clearRect(px, py + so, -o, sw); box(px - o, py + so, 2 * u, sw, rimSide); }
+      if (rt) { const o = clear(c + 1, r) ? drift(r * 4 + i, c, 203, amp * 0.8) : 0; if (o > 0) box(px + T, py + so, o, sw, shades[2]); else if (o < 0) g.clearRect(px + T + o, py + so, -o, sw); box(px + T + o - 2 * u, py + so, 2 * u, sw, rimSide); }
+      if (dn) { const o = clear(c, r + 1) ? Math.max(0, drift(c * 4 + i, r, 201, amp * 1.5)) : 0; if (o > 0) box(px + so, py + T, sw, o, shades[2]); box(px + so, py + T + o - 2 * u, sw, 2 * u, rimUnder); }
+      if (up && !plate) {
+        const o = clear(c, r - 1) ? Math.max(-3 * u, drift(c * 4 + i, r, 200, amp)) : 0, y0 = py - o, lit = rand(c * 4 + i, r, 204) < 0.8;
+        if (o > 0) box(px + so, y0, sw, o, shades[0]); else if (o < 0) g.clearRect(px + so, py, sw, -o);
+        box(px + so, y0, sw, 2 * u, lit ? rimTop : rimMid); box(px + so, y0 + 2 * u, sw, u, lit ? rimMid : shades[1]);
+        if (S.cap) box(px + so, y0 - u, sw, 3 * u, S.cap);           // salt, frost or moss lies on every top
+      }
+    }
+    // corners are worn round
+    const worn = (x, y, sx, sy) => { for (const [a, b] of [[5, 1], [3, 2], [2, 3], [1, 5]]) g.clearRect(sx > 0 ? x : x - a * u, sy > 0 ? y : y - b * u, a * u, b * u); };
+    if (up && lf && clear(c - 1, r - 1)) worn(px, py, 1, 1);
+    if (up && rt && clear(c + 1, r - 1)) worn(px + T, py, -1, 1);
+    if (dn && lf && clear(c - 1, r + 1)) worn(px, py + T, 1, -1);
+    if (dn && rt && clear(c + 1, r + 1)) worn(px + T, py + T, -1, -1);
     if (up) {
-      box(px, py, T, 2 * u, rimTop); box(px, py + 2 * u, T, u, rimMid);
-      if (rand(c, r, 20) < (S.plate ?? 0.12)) {                      // a metal plate set into the walk
+      if (plate) {                                                    // a metal plate set into the walk
         box(px, py, T, 3 * u, S.trim); box(px, py + 3 * u, T, u, trimLo); box(px + 2 * u, py + u, u, u, trimHi); box(px + T - 3 * u, py + u, u, u, trimHi);
       }
-      if (S.cap) {                                                    // salt, frost or moss lies on every top
-        box(px, py - u, T, 3 * u, S.cap);
-        if (rand(c, r, 21) < 0.6) box(px + R(rand(c, r, 22) * (T - 3 * u)), py + 2 * u, 2 * u, (1 + ((rand(c, r, 23) * 3) | 0)) * u, S.cap);
-      }
+      if (S.cap && rand(c, r, 21) < 0.6) box(px + R(rand(c, r, 22) * (T - 3 * u)), py + 2 * u, 2 * u, (1 + ((rand(c, r, 23) * 3) | 0)) * u, S.cap);
       if (!S.clean && clear(c, r - 1) && rand(c, r, 24) < 0.2) {      // rubble
         const lw = R(T * (0.25 + 0.4 * rand(c, r, 25))), lh = R(T * (0.12 + 0.2 * rand(c, r, 26))), lx = px + R(rand(c, r, 27) * (T - lw));
         block(lx, py - lh, lw, lh, (rand(c, r, 28) * 3) | 0);
         if (S.cap) box(lx, py - lh - u, lw, 2 * u, S.cap);
       }
-      if (!S.clean && rand(c, r, 29) < 0.5) { if (lf) g.clearRect(px, py, 3 * u, 3 * u); if (rt) g.clearRect(px + T - 3 * u, py, 3 * u, 3 * u); }
     }
-    if (dn && !S.clean && clear(c, r + 1) && rand(c, r, 30) < 0.3) {  // a tooth under the ledge
-      const tw = R(T * 0.3), tx = px + R(rand(c, r, 31) * (T - tw)), th = R(T * 0.2);
+    if (dn && !S.clean && clear(c, r + 1) && rand(c, r, 30) < 0.42) {  // a lump under the ledge
+      const tw = R(T * (0.3 + 0.5 * rand(c, r, 32))), tx = px + R(rand(c, r, 31) * (T - tw)), th = R(T * (0.15 + 0.35 * rand(c, r, 33)));
       box(tx, py + T, tw, th, shades[2]); box(tx + u, py + T + th, tw - 2 * u, R(T * 0.16), shades[2]);
     }
   }

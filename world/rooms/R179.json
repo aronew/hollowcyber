@@ -24,4 +24,4 @@
 "#########################.....##########",
 "#########################^^^^^##########",
 "########################################"
-],"floaty":false,"gates":[{"id":"g407","side":"L","pos":3,"box":[-1,3,0,7],"to":"R84","entry":"g406"}],"objects":[{"kind":"stash","x":25.5,"y":3}],"respawns":[[2.5,3],[23.5,3]],"cams":[[2,3,17,11],[17,3,35,14]],"chambers":[[2,3,16,10],[17,3,34,13]],"goal":[17,3,34,13],"seed":180000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g407:L@3>R84"}
+],"floaty":false,"gates":[{"id":"g407","side":"L","pos":3,"box":[-1,3,0,7],"to":"R84","entry":"g406"}],"objects":[{"kind":"npc","x":25.5,"y":3}],"respawns":[[2.5,3],[23.5,3]],"cams":[[2,3,17,11],[17,3,35,14]],"chambers":[[2,3,16,10],[17,3,34,13]],"goal":[17,3,34,13],"seed":180000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g407:L@3>R84"}
