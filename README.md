@@ -105,6 +105,13 @@ edge of the ground is a ruled line: each side of an edge tile is cut in four pie
 in by a few pixels, corners are worn round, and lumps hang under ledges (`paintRoom` in `src/world/paint.js`).
 Collision stays on the grid, within three pixels of what is drawn.
 
+The painted dressing goes on top of that outline. `python3 -I tools/dressing/prep.py` shrinks the sheets in
+`art/dressing/sol/` eight times into `public/dressing/` (a mask and a lights picture for each place, and
+`manifest.json`). `paintRoom` lays ground pieces on flat floor, hanging pieces under flat ceiling with room to
+hang, and props on long floors away from gates and from what the room holds; about seven in ten come from the
+place's own sheet and the rest from the common one. Each is filled with the ground's own colour, and its painted
+lights stay lit. `?bare` shows the rooms without it.
+
 What is not there yet: enemies 21 to 40 are designed but not painted, enemies have no sound, the currency buys nothing,
 locks are drawn but stand open (the walk is for seeing every room),
 and grapple anchors are hung by a rule, not by hand. Everything is drawn by code from the room's seed; a place's

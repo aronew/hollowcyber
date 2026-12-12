@@ -11,11 +11,12 @@ const hash = seed => (x, y, k = 0) => {
   return (n >>> 0) / 4294967296;
 };
 const LOCKS = 'TSDB';
+const LIT = new Set(['lamp', 'bulb', 'lampH', 'tube', 'crystal', 'signal', 'kiosk']);   // code-drawn things that give light
 
 // room: { w, h, grid (rows, top first), gates, objects, gateAt() }   S: the place's style   T: pixels per tile
 // places: id -> { name, color }, for the signs at gates.   zoneOf: room id -> place id.
 // Returns { canvas, lights: [{ x, y, r, col, a }] in pixels, deep(c0, r0, c1, r1): is that block of tiles plain rock? }
-export function paintRoom(room, S, T, places, zoneOf) {
+export function paintRoom(room, S, T, places, zoneOf, dress) {
   const w = room.w, h = room.h, u = Math.max(1, Math.round(T / 22)), R = v => Math.round(v);
   const cv = document.createElement('canvas'); cv.width = w * T; cv.height = h * T;
   const g = cv.getContext('2d'), rand = hash(room.seed || 7), lights = [];
@@ -146,7 +147,7 @@ export function paintRoom(room, S, T, places, zoneOf) {
     if (solid(c, r + 1) || !airBelow(c, r, 3)) continue;
     let q = rand(c, r, 50), kind = null;
     for (const [k, p] of S.hang || []) { if (q < p) { kind = k; break; } q -= p; }
-    if (!kind) continue;
+    if (!kind || (dress && !LIT.has(kind))) continue;
     const far = airBelow(c, r, 5), len = T * (0.7 + rand(c, r, 51) * (far ? 3 : 1.2));
     if (kind === 'chain') chain(mid, y0, R(len / (3 * u)), ink);
     else if (kind === 'cable') { let span = 2; while (span < 6 && !solid(c + span, r + 1) && d(c + span, r) === 1) span++; if (span > 2 && d(c + span - 1, r) === 1) cable(mid, y0, (span - 1) * T, T * (0.5 + rand(c, r, 52) * 0.7), ink); }
@@ -172,7 +173,7 @@ export function paintRoom(room, S, T, places, zoneOf) {
       if (k === 'lamp') { if (c % lampEvery === lampAt && rand(c, r, 63) < p && airAbove(c, r, 5)) { kind = k; break; } continue; }
       if (q < p) { kind = k; break; } q -= p;
     }
-    if (!kind) continue;
+    if (!kind || (dress && !LIT.has(kind))) continue;
     const a = rand(c, r, 64), b = rand(c, r, 65);
     if (kind === 'lamp') {
       const ph = R(T * 3.5), dir = a < 0.5 ? 1 : -1, ax = mid + dir * R(T * 0.7);
@@ -192,6 +193,58 @@ export function paintRoom(room, S, T, places, zoneOf) {
     else if (kind === 'vent') { box(mid - R(T * 0.5), py - 4 * u, T, 4 * u, ink); box(mid - R(T * 0.5) + 2 * u, py - 3 * u, T - 4 * u, 2 * u, S.glow); light(mid, py - 2 * u, 2.0, S.glow, 0.5); }
     else if (kind === 'monolith') { const mw = R(T * (0.35 + a * 0.3)), mh = R(T * (1.4 + b * 2.2)); box(mid - mw / 2, py - mh, mw, mh, mix(ink, S.rim, 0.12)); box(mid - mw / 2, py - mh, u, mh, mix(ink, S.rim, 0.6)); box(mid - mw / 2, py - mh, mw, u, S.rim); }
     else if (kind === 'post') { const ph = R(T * 1.1); box(mid - 2 * u, py - ph, 5 * u, ph, '#0b0b10'); for (let i = 0; i < ph - 2 * u; i += 6 * u) box(mid - 2 * u, py - ph + i, 5 * u, 3 * u, i % (12 * u) ? '#e8e0d0' : S.rim); box(mid - u, py - ph - 2 * u, 3 * u, 2 * u, S.rim); light(mid, py - ph, 0.9, S.rim, 0.35); }
+  }
+
+  // the painted dressing (tools/dressing): silhouettes that break the outline. Ground pieces lie on flat floor,
+  // hanging pieces under flat ceiling with room to hang, props on long floors away from gates and from what the
+  // room holds. Each is filled with the ground's own colour, so it joins the ground's shape; its lights stay lit.
+  if (dress) {
+    const C = dress.cell, used = [], busy = (room.objects || []).filter(o => o[0] !== 'enemy' && o[0] !== 'anchor').map(o => [o[1], h - o[2]]);
+    for (const gt of room.gates) busy.push([(gt.box[0] + gt.box[2]) / 2, h - (gt.box[1] + gt.box[3]) / 2]);
+    const sheets = {};
+    const sheet = id => {
+      if (sheets[id] !== undefined) return sheets[id];
+      const m = dress.image(id), l = dress.image(id + '_l'); if (!m || !dress.places[id]) return (sheets[id] = null);
+      const c2 = document.createElement('canvas'); c2.width = m.width; c2.height = m.height; const x2 = c2.getContext('2d');
+      x2.drawImage(m, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = shades[0]; x2.fillRect(0, 0, c2.width, c2.height);
+      x2.globalCompositeOperation = 'source-over'; if (l) x2.drawImage(l, 0, 0);
+      return (sheets[id] = { img: c2, pieces: dress.places[id] });
+    };
+    const own = sheet(room.zone), common = sheet('common');
+    const pick = (kind, c, r, salt) => {
+      const sh = own && (!common || rand(c, r, salt) < 0.7) ? own : common; if (!sh) return null;
+      const list = sh.pieces.map((p, i) => [p, i]).filter(([p]) => p.kind === kind), [p, i] = list[(rand(c, r, salt + 1) * list.length) | 0];
+      return { sh, p, i };
+    };
+    const free = (x, y, wd) => used.every(([ux, uy, uw]) => Math.abs(ux - x) > (uw + wd) / 2 + T * 1.5 || Math.abs(uy - y) > T * 3);
+    const put = (q, x, y, anchorY, c, r) => {                         // x: centre, y: the floor or ceiling line
+      const { sh, p, i } = q, flip = rand(c, r, 219) < 0.5, sx = i % 4 * C, sy = (i / 4 | 0) * C;
+      g.save(); g.imageSmoothingEnabled = false; g.translate(R(x), R(y));
+      if (flip) g.scale(-1, 1);
+      g.drawImage(sh.img, sx, sy, C, C, -C / 2, -anchorY, C, C); g.restore();
+      if (p.light) light(x + (flip ? -1 : 1) * (p.light[0] - C / 2), y + p.light[1] - anchorY, 1.5, p.light[2], 0.38);
+      used.push([x, y, p.box[2] - p.box[0]]);
+    };
+    const flatFloor = (c, r, n) => { for (let i = -n; i <= n; i++) if (!solid(c + i, r) || !clear(c + i, r - 1)) return false; return true; };
+    const flatRoof = (c, r, n) => { for (let i = -n; i <= n; i++) if (!solid(c + i, r) || !clear(c + i, r + 1)) return false; return true; };
+    for (let r = 1; r < h - 1; r++) for (let c = 2; c < w - 2; c++) {
+      if (d(c, r) !== 1) continue;
+      const mid = c * T + T / 2;
+      if (clear(c, r - 1) && flatFloor(c, r, 1)) {
+        const q = rand(c, r, 210);
+        if (q < 0.05 && flatFloor(c, r, 2)) {                         // a prop
+          const k = pick('props', c, r, 211), tall = Math.ceil((dress.floor - k?.p.box[1]) / T) + 1;
+          if (k && [-1, 0, 1].every(i => airAbove(c + i, r, tall)) && busy.every(([bx, by]) => Math.abs(bx - c) > 5 || Math.abs(by - r) > 5) && free(mid, r * T, k.p.box[2] - k.p.box[0])) put(k, mid, r * T + u, dress.floor, c, r);
+        } else if (q < 0.33 && airAbove(c, r, 2)) {                   // something growing or lying on the floor
+          const k = pick('ground', c, r, 213), half = Math.ceil((k?.p.box[2] - k?.p.box[0]) / 2 / T);
+          if (k && flatFloor(c, r, Math.max(1, half - 1)) && airAbove(c, r, Math.ceil((dress.floor - k.p.box[1]) / T)) && free(mid, r * T, k.p.box[2] - k.p.box[0])) put(k, mid, r * T + u, dress.floor, c, r);
+        }
+      }
+      if (clear(c, r + 1) && flatRoof(c, r, 1) && rand(c, r, 215) < 0.2) {      // something hanging
+        const k = pick('hang', c, r, 216), drop = Math.ceil((k?.p.box[3] - dress.ceiling) / T) + 1, half = Math.ceil((k?.p.box[2] - k?.p.box[0]) / 2 / T);
+        if (k && flatRoof(c, r, Math.max(1, half - 1)) && [-1, 0, 1].every(i => airBelow(c + i, r, drop)) && free(mid, (r + 1) * T, k.p.box[2] - k.p.box[0])) put(k, mid, (r + 1) * T - u, dress.ceiling, c, r);
+      }
+    }
   }
 
   // hazards: teeth pointing away from what they are fixed to, and pools

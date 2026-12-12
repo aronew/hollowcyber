@@ -18,6 +18,7 @@ import { Loot } from '../loot.js';
 import { GUN } from '../gun.js';
 
 const ADD = Phaser.BlendModes.ADD, CHUNK = 1024;
+const DRESS = ['common', 'intake', 'relay-town', 'trunkways', 'fiberwood', 'saltworks', 'driftyard', 'galleria', 'coldsink', 'chargeworks', 'blackout', 'furnace-rim', 'null-core', 'proving-stack'];
 const unpack = row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n));
 
 // Locks stand open here: the walk-through is for seeing every room, so barriers are drawn but do not stop her.
@@ -28,7 +29,8 @@ class WorldRoom extends Room {
 export class WorldScene extends Phaser.Scene {
   constructor() { super('world'); }
 
-  preload() { preloadHero(this); preloadEnemies(this); this.load.json('pack', 'world/pack.json'); }
+  preload() { preloadHero(this); preloadEnemies(this); this.load.json('pack', 'world/pack.json'); this.load.json('dress', 'dressing/manifest.json');
+    for (const id of DRESS) { this.load.image('dress_' + id, `dressing/${id}.png`); this.load.image('dress_' + id + '_l', `dressing/${id}_l.png`); } }
 
   create() {
     const pack = this.pack = this.cache.json.get('pack');
@@ -100,7 +102,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(S.rock);
 
     // the room itself, cut into pieces a graphics card will take; plain rock is one flat rectangle
-    const { canvas, lights, deep } = paintRoom(room, S, T, this.places, rid => this.pack.rooms[rid]?.zone);
+    const { canvas, lights, deep } = paintRoom(room, S, T, this.places, rid => this.pack.rooms[rid]?.zone, this.dressing());
     const per = CHUNK - CHUNK % T;                                    // whole tiles to a piece
     for (let y = 0, j = 0; y < canvas.height; y += per, j++) for (let x = 0, i = 0; x < canvas.width; x += per, i++) {
       const cw = Math.min(per, canvas.width - x), ch = Math.min(per, canvas.height - y);
@@ -196,6 +198,12 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // M turns the map over: the caves around her, then the whole world as boxes, then away.
+  // The painted dressing, if it loaded: the pieces and the two pictures of each place (`?bare` leaves it off).
+  dressing() {
+    const m = this.cache.json.get('dress'); if (!m || new URLSearchParams(location.search).has('bare')) return null;
+    return { ...m, image: key => (this.textures.exists('dress_' + key) ? this.textures.get('dress_' + key).getSourceImage() : null) };
+  }
+
   toggleMap() { this.mapMode = ((this.mapMode || 0) + 1) % 3; this.mapG.setVisible(this.mapMode === 2); this.mapI.setVisible(this.mapMode === 1); this.drawMap(); }
   // One room as the map shows it: half a pixel a tile, its air in the place's colour, and a mark for each thing
   // worth the walk (white a bench, blue someone to talk to or buy from, gold a cache or chest, pink a find).
