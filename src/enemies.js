@@ -20,7 +20,8 @@ const BRAIN = {
 };
 const HARMLESS = new Set(['hide', 'sleep', 'away', 'split']);
 // Kinds that go about their own business until they notice her: they patrol, start when they see her, then act.
-const WATCHFUL = { chaser: 1.4, lunger: 1.1, shooter: 1, exploder: 1.5, splitter: 1, lobber: 0.9, shielded: 0.8, climber: 1.3, teleporter: 0.8, hopper: 0, swooper: 0, airShooter: 0 };
+const WATCHFUL = { chaser: 2.2, lunger: 1.7, shooter: 1.5, exploder: 2.4, splitter: 1.5, lobber: 1.3, shielded: 1.1, climber: 2, teleporter: 1.2, hopper: 0, swooper: 0, airShooter: 0 };
+const ROAM = 10;                                   // how far from its post one wanders on its rounds, in tiles
 const WARN = new Set(['warn', 'reach', 'rear', 'inhale', 'gape', 'windup', 'plant', 'unfold', 'crouch', 'charge', 'brace', 'swell', 'gulp', 'raise', 'wake']);     // the poses that say a blow is coming
 const STRIKE = new Set(['puff', 'swipe', 'dive', 'fire', 'bite', 'thrust', 'shove', 'spit', 'strike', 'slam', 'dart', 'spring']);
 const STILL = new Set(['turret', 'spawner', 'ambusher', 'brute', 'bounce', 'hopper', 'floater']);
@@ -59,13 +60,13 @@ class Enemy {
     this.st = ''; this.t = 0; this.cd = 0; this.ai = 0; this.fr = 0; this.ft = 0; this.done = false;
     this.flash = 0; this.lastId = 0; this.dead = false; this.gone = false; this.hidden = false; this.atk = null; this.rot = 0; this.struck = false;
     this.home = [x, y]; this.ph0 = Math.random() * 6.28; this.n = sys.count++;
-    this.aware = !(this.brain in WATCHFUL); this.notice = 0; this.lost = 0; this.wv = 0; this.kb = 0; this.stun = 0; this.sq = 0; this.rate = 1; this.idleT = rnd(20, 90); this.idleGo = true;
+    this.aware = !(this.brain in WATCHFUL); this.notice = 0; this.lost = 0; this.wv = 0; this.kb = 0; this.stun = 0; this.sq = 0; this.rate = 1; this.idleT = rnd(40, 200); this.idleGo = true; this.look = this.dir; this.stride = 0; this.foot = 0;
     this.sprite = sys.scene.add.sprite(0, 0, 'en_' + slug, 0).setDepth(sys.depth).setScale(U);
     this.go(this[this.brain + 'Start'] ? this[this.brain + 'Start']() : 'idle');
   }
 
   // ---- shared parts ----------------------------------------------------------------------------------------------
-  go(st) { this.st = st; this.t = 0; if (WARN.has(st)) this.sq = -0.14; else if (STRIKE.has(st)) this.sq = 0.2; }
+  go(st) { this.st = st; this.t = 0; if (WARN.has(st)) this.sq = -0.14; else if (STRIKE.has(st)) this.sq = 0.2; if (WARN.has(st) || STRIKE.has(st)) this.look = this.dir; }
   play(i) { if (this.ai !== i) { this.ai = i; this.fr = 0; this.ft = 0; this.done = false; } }
   tick() {
     const a = this.d.anims[this.ai];
@@ -152,7 +153,13 @@ class Enemy {
     else if (!this.aware) this.idle(h);
     else this[this.brain](h);
     this.struck = false;
+    // it turns round over a few frames rather than flipping (a blow or a warning faces at once: see go)
+    this.look += clamp(this.dir - this.look, -0.34, 0.34);
     const moved = Math.abs(this.x - this.px) / DT;                   // the walk cycle keeps time with the ground covered
+    if (!this.air && !this.small && !this.rot && moved > 0.4 && this.vy === 0) {      // its stride: a bob in the body, and dust under the heavy ones
+      const len = Math.max(0.7, this.w * 0.55), was = Math.floor(this.stride); this.stride += moved * DT / len; this.foot = Math.abs(Math.sin(this.stride * Math.PI));
+      if (Math.floor(this.stride) !== was && (this.w >= 2.2 || moved > 5)) this.sys.puff(this.x - sign(this.x - this.px) * this.bw * 0.6, this.y);
+    } else this.foot *= 0.7;
     this.rate = this.air || this.small || STILL.has(this.brain) || this.rot ? 1 : moved < 0.08 ? 0 : clamp(0.55 + moved / 3.2, 0.55, 2.2);
     if (!this.rate && this.ai === 0) { this.fr = 0; this.ft = 0; }
     this.tick();
@@ -170,8 +177,8 @@ class Enemy {
   idle(h) {
     this.play(0); this.rot = 0;
     if (this.air) {                                  // fliers circle their post
-      const a = this.t / 95 + this.ph0, tx = this.home[0] + 2.6 * Math.sin(a), ty = this.home[1] + 0.9 * Math.sin(a * 2);
-      this.fly(clamp((tx - this.x) * 2, -2, 2), 0); this.fly(0, clamp((ty - this.y) * 2, -1.5, 1.5));
+      const a = this.t / 80 + this.ph0, tx = this.home[0] + 4.6 * Math.sin(a), ty = this.home[1] + 1.5 * Math.sin(a * 2);       // a wide figure of eight
+      this.fly(clamp((tx - this.x) * 2, -3, 3), 0); this.fly(0, clamp((ty - this.y) * 2, -2, 2));
       if (Math.abs(tx - this.x) > 0.15) this.dir = sign(Math.cos(a));
       return;
     }
@@ -179,13 +186,19 @@ class Enemy {
     if (this.brain === 'hopper') {                   // little hops on the spot, looking both ways
       if (!on) { this.play(this.vy > 0 ? 2 : 4); this.drift(this.vx); return; }
       this.vx = 0;
-      if (--this.idleT <= 0) { this.idleT = rnd(70, 170); if (Math.random() < 0.5) this.dir = -this.dir; else { this.dir = sign(this.home[0] - this.x + rnd(-2, 2)); const r = this.sys.room, ok = [0.6, 1.2, 1.8, 2.4].every(k => r.solid(Math.floor(this.x + this.dir * k), Math.floor(this.y - 0.5)) && !r.hazard(Math.floor(this.x + this.dir * k), Math.floor(this.y)) && !r.solid(Math.floor(this.x + this.dir * k), Math.floor(this.y + 0.5))); this.vx = ok ? this.dir * rnd(1, 2.2) : 0; this.vy = rnd(5, 8); this.y += 0.02; this.sq = 0.2; } }
+      if (--this.idleT <= 0) {                       // it hops its way to somewhere near its post, and then somewhere else
+        if (this.wx === undefined || Math.abs(this.wx - this.x) < 1) this.wx = this.home[0] + rnd(-ROAM, ROAM) * 0.7;
+        this.idleT = rnd(18, 55); this.dir = sign(this.wx - this.x);
+        const r = this.sys.room, ok = [0.6, 1.2, 1.8, 2.4, 3].every(k => r.solid(Math.floor(this.x + this.dir * k), Math.floor(this.y - 0.5)) && !r.hazard(Math.floor(this.x + this.dir * k), Math.floor(this.y)) && !r.solid(Math.floor(this.x + this.dir * k), Math.floor(this.y + 0.5)) && !r.solid(Math.floor(this.x + this.dir * k), Math.floor(this.y + 1.5)));
+        if (!ok) this.wx = undefined;
+        this.vx = ok ? this.dir * rnd(2.4, 3.8) : 0; this.vy = ok ? rnd(6.5, 9) : rnd(4, 6); this.y += 0.02; this.sq = 0.2;
+      }
       return;
     }
     if (!on) return;
-    if (--this.idleT <= 0) { this.idleGo = !this.idleGo; this.idleT = this.idleGo ? rnd(60, 190) : rnd(35, 110); if (this.idleGo && Math.random() < 0.4) this.dir = -this.dir; }
+    if (--this.idleT <= 0) { this.idleGo = !this.idleGo; this.idleT = this.idleGo ? rnd(150, 380) : rnd(25, 80); if (this.idleGo && Math.random() < 0.3) this.dir = -this.dir; }
     if (!this.idleGo) { this.walk(0); if (this.idleT === 30 && Math.random() < 0.5) this.dir = -this.dir; return; }
-    if (Math.abs(this.x + this.dir * 0.5 - this.home[0]) > 4.5) this.dir = sign(this.home[0] - this.x);
+    if (Math.abs(this.x + this.dir * 0.5 - this.home[0]) > ROAM) this.dir = sign(this.home[0] - this.x);
     if (this.walk(this.dir * v)) { this.dir = -this.dir; this.idleT = Math.min(this.idleT, 20); }
   }
 
@@ -194,7 +207,7 @@ class Enemy {
   walkerStart() { return 'walk'; }
   walker(h) {
     const near = Math.abs(h.dx) < 2.4 && Math.abs(h.dy) < 1.6, all = this.slug === 'spore_porter';
-    if (this.st === 'walk') { this.play(0); if (this.fall() && this.walk(this.dir * 1.2)) this.dir = -this.dir; if (near && !this.cd) { this.face(h); this.go('warn'); } }
+    if (this.st === 'walk') { this.play(0); if (this.fall() && this.walk(this.dir * 1.6)) this.dir = -this.dir; if (near && !this.cd) { this.face(h); this.go('warn'); } }
     else if (this.st === 'warn') { this.play(1); if (this.t > 26) { this.go('puff'); if (all) this.sys.cloud(this.x, this.y + this.bh, this.d.col); } }
     else { this.play(2); this.atk = all ? { x0: this.x - 1.7, x1: this.x + 1.7, y0: this.y, y1: this.y + 2.4 } : this.front(2.1, 0.2, 1.5); if (this.t > 20) { this.go('walk'); this.cd = 70; } }
   }
@@ -303,7 +316,7 @@ class Enemy {
     const on = this.fall(), keen = Math.abs(h.dx) < 12 && Math.abs(h.dy) < 3;
     if (this.st === 'step') {
       this.play(0);
-      if (keen) { this.face(h); if (on) { if (Math.abs(h.dx) > 3.4) this.walk(this.dir * 2.2); else if (Math.abs(h.dx) < 2.2) this.walk(-this.dir * 1.6); } if (Math.abs(h.dx) < 4.4 && Math.abs(h.dy) < 1.5 && !this.cd) this.go('windup'); }
+      if (keen) { this.face(h); const want = 2.9 + 0.8 * Math.sin(this.t / 22 + this.ph0); if (on) { if (Math.abs(h.dx) > want + 0.3) this.walk(this.dir * 2.4); else if (Math.abs(h.dx) < want - 0.3) this.walk(-this.dir * 1.8); else this.walk(0); } if (Math.abs(h.dx) < 4.4 && Math.abs(h.dy) < 1.5 && !this.cd) this.go('windup'); }
       else { this.fr = 0; this.ft = 0; }
     } else if (this.st === 'windup') { this.play(1); if (this.t > 12) this.go('thrust'); }
     else if (this.st === 'thrust') { this.play(2); if (this.t <= 5 && on) this.walk(this.dir * 14); this.atk = this.front(2.4, 0.5, 1.4); if (this.t > 13) this.go('recover'); }
@@ -318,7 +331,8 @@ class Enemy {
       this.play(0);
       if (!keen) { this.fr = 0; this.ft = 0; return; }
       this.face(h);
-      if (on) { if (Math.abs(h.dx) > 10) this.walk(this.dir * 1.8); else if (Math.abs(h.dx) < 4) this.walk(-this.dir * 1.8); else { this.fr = 0; this.ft = 0; } }
+      const want = 7 + 2 * Math.sin(this.t / 45 + this.ph0);                    // it keeps shifting its ground
+      if (on) { if (Math.abs(h.dx) > want + 0.5) this.walk(this.dir * 2); else if (Math.abs(h.dx) < want - 0.5) this.walk(-this.dir * 2); else this.walk(0); }
       if (Math.abs(h.dx) > 1.5 && Math.abs(h.dx) < 11.5 && Math.abs(h.dy) < 1.6 && !this.cd && this.sees(h, 12)) this.go('plant');
     } else if (this.st === 'plant') { this.play(1); if (this.t > (burst ? 22 : 14)) this.go('fire'); }
     else if (this.st === 'fire') {
@@ -344,7 +358,7 @@ class Enemy {
   // Hopper: sits, crouches, jumps at her in an arc, lands, sits.
   hopperStart() { this.wait = rnd(30, 60); return 'sit'; }
   hopper(h) {
-    if (this.st === 'sit') { this.play(0); this.fall(); this.face(h); if (this.t > this.wait && Math.abs(h.dx) < 14 && Math.abs(h.dy) < 8) this.go('crouch'); }
+    if (this.st === 'sit') { this.play(0); this.fall(); const near = Math.abs(h.dx) < 14 && Math.abs(h.dy) < 8; if (near) this.face(h); if (this.t > this.wait && near) this.go('crouch'); else if (!near && this.t > 90) { this.aware = false; this.idleT = 10; } }
     else if (this.st === 'crouch') { this.play(1); if (this.t > 10) { this.vy = 15; this.vx = sign(h.dx) * clamp(Math.abs(h.dx) * 1.1, 2, 7); this.y += 0.02; this.go('air'); this.sq = 0.28; } }
     else if (this.st === 'air') {
       this.play(this.vy > 5 ? 2 : this.vy < -5 ? 4 : 3); this.drift(this.vx);
@@ -376,7 +390,7 @@ class Enemy {
         if (sign(h.dx) !== this.dir && Math.abs(h.dx) > 0.4) { if (++this.turn > 32) { this.dir = -this.dir; this.turn = 0; } } else this.turn = 0;
         if (on && !this.turn) this.walk(this.dir * 1.3);
         if (h.dx * this.dir > 0 && Math.abs(h.dx) < 2.1 && Math.abs(h.dy) < 1.6 && !this.cd) this.go('brace');
-      } else if (on && this.walk(this.dir * 0.8)) this.dir = -this.dir;
+      } else if (on && this.walk(this.dir * 1.1)) this.dir = -this.dir;
     } else if (this.st === 'brace') { this.play(1); if (this.t > 10) this.go('shove'); }
     else { this.play(2); if (this.t <= 4 && on) this.walk(this.dir * 9); if (this.t <= 8) this.atk = this.front(this.bw + 0.8, 0, 1.9); if (this.t > 14) { this.go('walk'); this.cd = 45; } }
   }
@@ -433,7 +447,7 @@ class Enemy {
       if (!on) this.drift(this.vx);
       if (this.st === 'go') {
         this.play(0);
-        if (on) { this.vx = 0; if (keen && !this.cd && Math.abs(h.dx) < 3.4 && Math.abs(h.dy) < 2) { this.face(h); this.go('spring'); } else if (this.t > this.wait) { this.dir = keen ? sign(h.dx + rnd(-1.5, 1.5)) : sign(rnd(-1, 1)); this.vx = this.dir * rnd(2.5, 4.2); this.vy = rnd(5, 7.5); this.y += 0.02; this.wait = rnd(4, 18); this.t = 0; } }
+        if (on) { this.vx = 0; if (keen && !this.cd && Math.abs(h.dx) < 3.4 && Math.abs(h.dy) < 2) { this.face(h); this.go('spring'); } else if (this.t > this.wait) { this.dir = keen ? sign(h.dx + rnd(-1.5, 1.5)) : sign(this.home[0] - this.x + rnd(-5, 5)); this.vx = this.dir * rnd(2.5, 4.2); this.vy = rnd(5, 7.5); this.y += 0.02; this.wait = rnd(4, 18); this.t = 0; } }
       } else { this.play(1); if (this.t === 4) { this.vy = 8.5; this.vx = this.dir * 8.5; this.y += 0.02; } if (this.t > 8 && on) { this.go('go'); this.cd = rnd(80, 130); } }
     }
   }
@@ -444,9 +458,10 @@ class Enemy {
     const on = this.fall(), keen = Math.abs(h.dx) < 13 && Math.abs(h.dy) < 7;
     if (this.st === 'waddle') {
       this.play(0);
-      if (!keen) { if (on && this.walk(this.dir * 0.9)) this.dir = -this.dir; return; }
+      if (!keen) { if (on && this.walk(this.dir * 1.3)) this.dir = -this.dir; return; }
       this.face(h);
-      if (on) { if (Math.abs(h.dx) < 4.5) this.walk(-this.dir * 1.3); else if (Math.abs(h.dx) > 9) this.walk(this.dir * 1.3); }
+      const want = 6.5 + 1.8 * Math.sin(this.t / 50 + this.ph0);
+      if (on) { if (Math.abs(h.dx) < want - 0.5) this.walk(-this.dir * 1.5); else if (Math.abs(h.dx) > want + 0.5) this.walk(this.dir * 1.5); else this.walk(0); }
       if (Math.abs(h.dx) > 2.5 && !this.cd) this.go('gulp');
     } else if (this.st === 'gulp') { this.play(1); if (this.t > 16) this.go('spit'); }
     else {
@@ -616,6 +631,7 @@ export class Enemies {
 
   shoot(x, y, vx, vy, o = {}) { this.shots.push({ x, y, vx, vy, r: o.r || 0.2, g: o.g || 0, glob: o.glob, long: o.long, life: 160 }); }
   burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = rnd(2, 8); this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 3, life: rnd(14, 30), col: i % 3 ? col : '#ffffff', s: i % 4 ? 2 : 3 }); } }
+  puff(x, y) { for (let i = 0; i < 3; i++) this.bits.push({ x: x + rnd(-0.2, 0.2), y: y + 0.08, vx: rnd(-1.2, 1.2), vy: rnd(0.4, 1.6), life: rnd(8, 14), col: '#8a8f9c', s: 2, soft: true, g: 0 }); }
   sparks(x, y) { for (let i = 0; i < 8; i++) this.bits.push({ x, y: y + 0.1, vx: rnd(-7, 7), vy: rnd(3, 9), life: rnd(8, 16), col: i % 2 ? '#ffb347' : '#ffffff', s: 2 }); }
   cloud(x, y, col) { for (let i = 0; i < 16; i++) { const a = Math.random() * 6.28; this.bits.push({ x: x + Math.cos(a) * 0.4, y: y + Math.sin(a) * 0.3, vx: Math.cos(a) * rnd(1, 4), vy: Math.sin(a) * rnd(1, 3) + 1, life: rnd(18, 30), col, s: 3, soft: true }); } }
   // A burst that hurts everything near it: her, and other enemies.
@@ -689,9 +705,11 @@ export class Enemies {
       const warn = WARN.has(e.st) && !e.dead, vx = (e.x - e.px) / DT, breath = e.dead ? 0 : 0.02 * Math.sin(time / 260 + e.ph0), sq = e.sq + breath;
       const hop = e.notice > 0 ? Math.sin(Math.PI * (1 - e.notice / 16)) * 0.3 : 0, jit = warn ? ((e.t >> 1) % 2 ? 1 : -1) * u : 0;
       const lean = e.rot ? e.rot * 90 : e.dead ? 0 : clamp(vx * (e.air ? 1.6 : 1.1), -9, 9);
-      s.setVisible(true).setFrame(d.anims[e.ai].first + e.fr).setFlipX(e.dir < 0).setOrigin(e.dir > 0 ? ox : 1 - ox, d.oy / d.ch)
-        .setPosition(Math.round((x + (e.rot ? e.dir * e.pw * (e.st === 'up' ? 1 : -1) : 0)) * T) + jit, Math.round((H - y - lift - hop) * T)).setAngle(lean)
-        .setScale(U * k * (1 - sq * 0.55) * (e.dead ? 1.15 : 1), U * k * (1 + sq) * (e.dead ? 1.15 : 1));
+      const face = e.rot || e.dead ? e.dir : e.look, right = face >= 0, thin = e.rot || e.dead ? 1 : Math.max(0.16, Math.abs(face));      // mid turn it is seen edge on
+      const bob = e.air || e.dead ? (e.air && !e.dead ? Math.sin(time / 190 + e.ph0) * 0.07 : 0) : e.foot * 0.07;
+      s.setVisible(true).setFrame(d.anims[e.ai].first + e.fr).setFlipX(!right).setOrigin(right ? ox : 1 - ox, d.oy / d.ch)
+        .setPosition(Math.round((x + (e.rot ? e.dir * e.pw * (e.st === 'up' ? 1 : -1) : 0)) * T) + jit, Math.round((H - y - lift - hop - bob) * T)).setAngle(lean)
+        .setScale(U * k * (1 - sq * 0.55) * thin * (e.dead ? 1.15 : 1), U * k * (1 + sq) * (e.dead ? 1.15 : 1));
       if (e.flash > 0 || warn && e.t % 8 < 2) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
     }
     for (const c of this.chunks) { c.im.setPosition(Math.round(c.x * T), Math.round((H - c.y) * T)).setAngle(c.a).setAlpha(Math.min(1, c.life / 10)); if (c.max - c.life < 4) c.im.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else c.im.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }

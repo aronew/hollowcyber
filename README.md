@@ -21,7 +21,7 @@ grid for every room, the whole world walkable in one simple style, and an older 
 | `design/enemies.md` | the forty enemies: what each does, its size, where it lives, the drawings it needs |
 | `art/enemies/concept/` | the enemy concept sheets and one cut-out picture per enemy (`tools/enemy/cut.py`) |
 | `art/enemies/sol/` | the painted enemy sheets as they came (20 of 40 so far) |
-| `public/enemies/` | those sheets cut, scaled and stood on one ground line for the game, by `tools/enemy/prep.py`; `art/enemies/check.png` shows the result |
+| `public/enemies/` | those sheets cut, scaled and stood on one ground line for the game, by `tools/enemy/prep.py`, and a stand-in sheet for each enemy not painted yet; `art/enemies/check.png` shows the result |
 | `src/enemies.js` | the enemies in the game: one behaviour per type, their shots, and how they hurt her |
 | `docs/enemy-motion-book.html` | the prompts for the enemies' animation sheets, built by `tools/enemy/build-book.cjs` from `tools/enemy/roster.cjs` |
 | `docs/dressing-book.html` | the prompts for the foliage, chains and props of every place, built by `tools/dressing/build-book.cjs` from `tools/dressing/roster.cjs`; `art/dressing/ref/` holds the screenshot each card attaches |
@@ -130,8 +130,12 @@ the room; every gate has a plate naming where it leads, framed in that place's c
 Walk out through a gate to change room, press down at a door to enter a side room. N steps to the next room, B to
 the next place, and the chips at the top jump to a place. `#R57` in the address starts in that room.
 
-**Enemies.** The twenty painted enemies (E1 to E20 in `design/enemies.md`) are in the rooms: one, or one pack, at
-each place a room marks for an enemy, drawn from those that live in that place. Each type has one behaviour in
+**Enemies.** All forty enemies of `design/enemies.md` are in the rooms: one, or one pack, at
+each place a room marks for an enemy, drawn from those that live in that place. E1 to E20 have painted sheets.
+E21 to E40 have only their concept still, so `tools/enemy/prep.py` makes each a stand-in sheet from it: the eight
+frames its card asks for, bent out of the one picture (a stride that opens and shuts, a wave down a tail, a wing
+beat, a squash, a lean, a flash), marked `standin` in the manifest. A painted sheet saved under the same name
+replaces the stand-in the next time the prep runs. Each type has one behaviour in
 `src/enemies.js` (walker, climber, floater, swooper, air shooter, chaser, lunger, ground shooter, ambusher, hopper,
 turret, shielded, exploder, splitter, spawner, swarm, lobber, teleporter, bounce target, dormant brute), and every
 attack starts with a warning pose. She has five health (the white pips under the gun's): an enemy, a shot or spikes
@@ -184,10 +188,13 @@ the place's gradient map: each layer sits part of the way from the place's deep 
 mist toward the bottom, and its white marks become lights (opposite the air's colour indoors, beside it outdoors).
 The layers slide sideways at different speeds. `?plain` shows the two code-drawn strips instead.
 
-The enemies have a life of their own (`src/enemies.js`). The kinds in `WATCHFUL` patrol near where they were put,
-walking, pausing and turning, until they see her, are struck, or she stands next to them; then they start (a hop
+The enemies have a life of their own (`src/enemies.js`). The kinds in `WATCHFUL` go their rounds, up to ten tiles
+either side of where they were put (`ROAM`), walking, pausing to look about and turning, and the hoppers hop from
+place to place, until they see her, are struck, or she stands next to them; then they start (a hop
 and a mark over the head) and their behaviour takes over, and they give up when she has been out of sight and far
-away for a few seconds. They gather and lose speed, the walk cycle keeps time with the ground covered, light ones
+away for a few seconds. One that holds a range (the lungers, shooters and lobbers) keeps stepping in and out instead of standing. They
+gather and lose speed, turn round over a few frames instead of flipping, bob with each stride, and the heavy ones
+kick up dust; the walk cycle keeps time with the ground covered, light ones
 stagger when hit, a warning pose shakes and blinks, and a kill holds for a moment and breaks the body into pieces
 of its own picture. Every blow throws blood the way it went; drops that land leave a blot on the ground, and in an
 enclosed room the wall behind is stained too, building up over a fight. A number shows the damage, and what a kill
@@ -209,7 +216,7 @@ hang, and props on long floors away from gates and from what the room holds; abo
 place's own sheet and the rest from the common one. Each is filled with the ground's own colour, and its painted
 lights stay lit. `?bare` shows the rooms without it.
 
-What is not there yet: enemies 21 to 40 are designed but not painted, enemies have no sound, the currency buys nothing,
+What is not there yet: enemies 21 to 40 are stand-ins made from their concept stills until their sheets are painted, enemies have no sound, the currency buys nothing,
 locks are drawn but stand open (the walk is for seeing every room),
 and grapple anchors are hung by a rule, not by hand. Everything is drawn by code from the room's seed; a place's
 pieces can later be replaced by painted ones, and a hand-painted room can replace its drawn one.
