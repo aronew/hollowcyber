@@ -11,7 +11,7 @@
 // The plan gives the Driftyard a dry haze (design/locations.md). The room's painting came back as a wet, rainy
 // night, and the room rains to match it until that is settled.
 import { still } from './still.js';
-export { default as grid } from '../../world/rooms/R61.json';
+export { default as grid } from './grids/R61.json';
 
 const BIG = 99, TOP = 31, YARD = 11, SHED = 13;
 export const spawn = [2, TOP];

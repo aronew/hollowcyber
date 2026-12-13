@@ -9,7 +9,7 @@
 //  - A lift well drops from the ticket hall to the cable vault under the station: the Trunk 4 feed, with a locked
 //    hatch on down (R15). A vent shaft (to R6) and a locked lift shaft (to R16) go up through the roof.
 import { still } from './still.js';
-export { default as grid } from '../../world/rooms/R5.json';
+export { default as grid } from './grids/R5.json';
 
 const F = 2, PLAT = 19, HALL = 15, BIG = 99;
 export const spawn = [3, 5];

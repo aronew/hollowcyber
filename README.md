@@ -8,14 +8,16 @@ grid for every room, the whole world walkable in one simple style, and an older 
 | `design/biomes.md` | the biome plan: 12 biomes and an intro room in 5 ability tiers, and the look of each |
 | `design/biomes.json` | the same plan as data, plus the chosen world seed |
 | `design/locations.md` | each location as a place: what it is, what is in it, what its rooms are built from, its look |
-| `design/overlay.json` | hand-made changes laid over the generated world: trunk lines, secret locks, hand-finished and pinned rooms |
-| `world/world.json` | the generated world: 188 rooms, their gates, locks, docks and abilities |
+| `design/overlay.json` | hand-made changes that were laid over the first world (seed 94). The world built as lines needs none, and this file is no longer applied |
+| `world/world.json` | the generated world: 141 rooms, their gates, locks, docks and abilities |
+| `tools/lines.js` | the world generator: lays each place out as a line of rooms with a heading (see The world) |
 | `world/map.svg` | the world map, drawn from `world.json` |
 | `world/rooms/` | the tile grid of every room, one file each, proven by the kit's movement search |
 | `world/rooms-report.json` | seed, tries, lock geometry and proof result for every room |
 | `docs/world-rooms.png` | the map with every room's grid drawn in, 1 pixel per tile |
 | `src/` | the game in Phaser 4: the world walk (`scenes/WorldScene.js`, `world/`) and the street look test (`scenes/RoomScene.js`, `look/`, `rooms/`) |
 | `public/world/pack.json` | every room packed for the game, written by `node tools/pack-world.js` |
+| `public/world/pack-web.json` | the first world (188 big rooms grown in every direction), kept as it was; `?world=web` or the `first world` chip plays it |
 | `design/hero.md` | the hero: how she looks, how she moves, her animations |
 | `docs/hero-motion-book.html` | the prompts for her animation sheets, built by `tools/hero/build-book.cjs` |
 | `design/enemies.md` | the forty enemies: what each does, its size, where it lives, the drawings it needs |
@@ -43,9 +45,9 @@ gate is solid and shows bars in its ability's colour; a one-way gate opens once 
 side. Burst gives the dash, slide and grapple, Mag-Grip the wall cling, Thruster the second jump; the Fibre Lantern
 widens what she sees in unlit rooms; the other four only open their seals so far. A bench saves the run and is
 where she comes back to when she falls, a quarter of her currency lighter. Shops sell plating (+1 health, five
-times, rising price). The line at the top of the screen names the next thing to find. In R150, at the bottom of
-the Proving Stack, the core takes eight blows; then the run is over and the world stays open. The run is kept in
-the browser's local storage. `?free` (or a room in the address, `#R57`) is the old walk-anywhere mode with
+times, rising price). The line at the top of the screen names the next thing to find. In the last room of
+the Proving Stack (`core` in the pack), the core takes eight blows; then the run is over and the world stays open. The run is kept in
+the browser's local storage, one save for each world. `?free` (or a room in the address, `#R57`) is the old walk-anywhere mode with
 everything owned and nothing sealed; the test scripts use it.
 
 ## Proving it can be played
@@ -72,11 +74,11 @@ node tools/qa/repair.mjs
 mends what the bot finds: for each stuck goal or trap it plans thin ledges (or, under low ceilings, opens a few
 cells of rock), keeps a change only if the bot then gets further and nothing it could do before is lost, and
 writes the result to `world/ledges.json`. `tools/pack-world.js` applies those to the room (only while the room is
-the one they were proved on) so the kit's room files stay as generated. Today: 34 ledges and 5 opened cells in 26
-rooms; with them the bot takes all eight abilities, enters all 188 rooms and reaches the core, with no trap left.
+the one they were proved on) so the kit's room files stay as generated. Today: 4 ledges in 2 rooms; with them the
+bot takes all eight abilities, enters all 141 rooms and reaches the core, with no trap left.
 
-Four things in the game changed with it. The run begins by dropping in through the roof gate of the first room
-(`startGate` in the pack) instead of in a pit. A gate in the ceiling is taken when her head goes up into it, as the
+Four things in the game changed with it. The run begins at the far end of the first room from its way out, a few
+tiles up, so that she drops in (`startAt` on the room in the pack) instead of in a pit. A gate in the ceiling is taken when her head goes up into it, as the
 kit measures it, not when her feet clear the room. A sealed gate in the floor is plugged at the top of its shaft,
 so the shaft is not a hole to be lost in. And the Ceramic Coat now does something: acid stops hurting.
 
@@ -92,7 +94,7 @@ node tools/qa/replay.cjs "http://localhost:4173/?foe=none" world/qa-route.json
 ```
 
 The first writes the inputs of every tick from the start to an ability with nothing in hand, the second feeds them
-to the game. From the start to Burst is 14 rooms and about 140 seconds of input. The game also has a way out of
+to the game. From the start to Burst is 13 rooms in one line and about 100 seconds of input. The game also has a way out of
 anything the bot missed: R puts her back on the last safe ground, and `back to bench` above the picture takes her
 to the last bench.
 
@@ -100,7 +102,7 @@ to the last bench.
 
 ![Twelve of the thirteen places](docs/world-places.jpg)
 
-The page opens on the world: all 188 rooms, drawn from their tile grids in one simple style and joined through
+The page opens on the world: all 141 rooms, drawn from their tile grids in one simple style and joined through
 their gates. The style is the one of the approved painting of R2: dark rock outside, a crust of chunky blocks with a
 lit rim along every edge, flat haze inside with faint silhouettes, and a little furniture (lamps, brackets, chains,
 cables, plates at the gates).
@@ -110,16 +112,16 @@ so one glance says where you are:
 
 | Place | Rooms | Signature | Air | What marks it |
 |---|---|---|---|---|
-| The Intake | 1 | steel grey | grey, rain | louvre banks, white work lamps |
-| Relay Town | 3 | amber | dusty purple, lantern motes | amber lamps and bulbs, brass plates, lit windows |
-| Trunkways | 31 | blue | deep blue, rain | truss viaducts, blue tube lights, signals |
-| Fiberwood | 21 | green | dark teal, drifting spores | glowing fibre strands, moss on every top, sprouts |
-| Saltworks | 19 | bone white | pale grey, falling flakes | salt on every top, icicles, battery racks |
-| Driftyard | 11 | tan | brown, blown dust | scrap heaps, hooks and chains, bale walls |
-| The Galleria | 27 | hot pink | magenta, rain | neon tubes, kiosks, shopfront floors |
-| Coldsink | 12 | cyan | dark cyan, drips | frost, pipes, coolant that lights the room |
-| Chargeworks | 20 | yellow | olive, sparks | crystals, capacitor banks |
-| Blackout | 15 | violet | near black | dark away from her; unlit rooms are black beyond her light |
+| The Intake | 2 | steel grey | grey, rain | louvre banks, white work lamps |
+| Relay Town | 6 | amber | dusty purple, lantern motes | amber lamps and bulbs, brass plates, lit windows |
+| Trunkways | 19 | blue | deep blue, rain | truss viaducts, blue tube lights, signals |
+| Fiberwood | 15 | green | dark teal, drifting spores | glowing fibre strands, moss on every top, sprouts |
+| Saltworks | 13 | bone white | pale grey, falling flakes | salt on every top, icicles, battery racks |
+| Driftyard | 5 | tan | brown, blown dust | scrap heaps, hooks and chains, bale walls |
+| The Galleria | 17 | hot pink | magenta, rain | neon tubes, kiosks, shopfront floors |
+| Coldsink | 9 | cyan | dark cyan, drips | frost, pipes, coolant that lights the room |
+| Chargeworks | 13 | yellow | olive, sparks | crystals, capacitor banks |
+| Blackout | 14 | violet | near black | dark away from her; unlit rooms are black beyond her light |
 | Furnace Rim | 11 | orange | red-brown, embers | glowing vents, molten pools, chimney stacks |
 | Null Core | 8 | periwinkle | pale blue, rising motes | clean blocks, monoliths, nothing else |
 | Proving Stack | 9 | red | dark crimson, scan lines | hazard stripes, striped posts, steel plate |
@@ -147,7 +149,8 @@ one kind and look at it. To add a painted sheet: save it as `art/enemies/sol/<na
 `tools/pack-world.js` keeps a short leash on the builder's rooms as it packs them (the room files stay as built):
 
 - Spikes hanging in mid-air are taken out, and air that no gate reaches is filled with rock. A gate the builder
-  walled off from its room gets a way cut through.
+  walled off from its room gets a way cut through, and a thing it set inside rock (three of the eight abilities,
+  in this world) is moved to the nearest standing place.
 - Every dead end has a reason. A branch off the way through a room that holds nothing is filled with rock, as
   long as the kit's movement proof still passes on the room afterwards (212 branches, about 21,000 tiles; what was
   decided is kept in `world/trims.json` so packing stays quick). The deepest empty branch in a room is kept and
@@ -360,37 +363,53 @@ The paint tools need Python 3 with Pillow and numpy, and `export-guides.cjs` nee
 
 ![Every room's grid](docs/world-rooms.png)
 
-188 rooms in 13 biomes and five ability tiers. Against the numbers the kit measured from a shipped game:
+141 rooms in 13 places and five ability tiers, 13 of them side rooms behind doors.
+
+### A world with a heading
+
+The first world was grown by the kit's `world.js`, which adds each room on a random side of a random room. Its
+rooms were caves three screens across and three high (median 75 by 40 tiles, the first one 200 by 80), with gates
+on every side, and the way from the start to the first ability turned back on itself over and over. Nothing in a
+room said which way was on. That world is kept (`?world=web`); this one is built another way, by `tools/lines.js`,
+and it puts the direction into the levels instead of onto the screen: there is no trail, marker or arrow.
+
+- **The places and how they join are set by hand**, in `design/biomes.json`: which place each one hangs from and
+  how far along it (`from`, `at`), the way it heads (`heading`), whether it runs down, up or level (`slope`, `steep`),
+  how often it turns round (`turn`), how many rooms its run has (`line`), what lies at its end (`end`) and whether
+  its rooms are tight or grand (`feel`). The generator only fills that plan in.
+- **Each place is a line.** A run of rooms goes one way from the place's mouth to its end: along, and now and then
+  down a level, where it may turn round. The ability (or the core) is in the last room. So in any room of a run
+  there is one way that is on and one that is back.
+- **Rooms are passages.** A run room is 45 to 80 tiles long and 20 to 30 high: two or three screens along, a little
+  over one screen high, with the way in at one end and the way on at the other. A room has at most three or four
+  ways out. The median room is 55 by 20 tiles, less than half the first world's.
+- **Exploring hangs off the line.** 54 rooms are short dead-end branches of one to three rooms, each ending in
+  something to find; 12 of them are sealed by an ability found later. Two shortcuts open from their deeper end. A
+  rail line runs from a station near the end of every place back to one hall in the hub (R5), sealed until it is
+  reached from the station.
+- **After the hub the lines are a choice.** Trunkways ends in Burst. Its run passes the sealed mouths of Fiberwood,
+  Saltworks, Driftyard and Coldsink on the way, and the sealed gate of the Proving Stack stands in the last room.
+
+Against the numbers the kit measured from a shipped game:
 
 | | This world | Measured |
 |---|---|---|
-| dead-end rooms | 32% | 31% |
-| loops per room | 0.160 | 0.165 |
-| rooms within 3 transitions of a dock | 97%, furthest 4 | 90%, never more than 5 |
-| biomes the hub links to | 8 | 6 or more |
-| rooms whose grid passes the movement proof | 188 of 188 (see Room grids) | 96% in the kit's sample run |
-
-Two things in the world are hand-made, in `design/overlay.json`, because the generator does not produce them:
-
-- **Trunk lines.** The generator only joins rooms that touch, and the hub touches three biomes. Five transit lines
-  run from a concourse in the hub (R4, between Relay Town and the first junction) to stations in Saltworks, Coldsink,
-  Chargeworks, Furnace Rim and Null Core. Each is a pair of doors. A concourse door is sealed until its line is
-  opened from the station, the way the kit's one-way shortcuts work, so a line never lets the player skip ahead.
-- **Secret branches.** 18 dead-end branches are locked by an ability found later or somewhere else, so every
-  ability opens rooms and early biomes give a reason to come back. With the two the generator made there are 20,
-  one to three in eight of the thirteen biomes. The Intake and Relay Town are the start, and Driftyard, Chargeworks
-  and Furnace Rim have no free dead end to lock.
+| dead-end rooms | 31% | 31% |
+| loops per room | 0.11 | 0.165 |
+| rooms within 3 transitions of a dock | 99%, furthest 4 | 90%, never more than 5 |
+| places the hub links to | 11, by gate or by rail | 6 or more |
+| rooms whose grid passes the kit's movement proof | 140 of 141 (see Room grids) | 96% in the kit's sample run |
 
 | Ability | Gates it opens | Rooms that cannot be reached without it |
 |---|---|---|
-| Burst | 6 | 154 |
-| Mag-Grip | 4 | 112 |
-| Thruster | 5 | 52 |
-| Phase Shift | 3 | 21 |
-| Fibre Lantern | 3 | 7 |
-| Pile Driver | 4 | 11 |
-| Rail Shunt | 4 | 11 |
-| Ceramic Coat | 6 | 10 |
+| Burst | 4 | 118 |
+| Mag-Grip | 4 | 83 |
+| Thruster | 3 | 44 |
+| Phase Shift | 3 | 18 |
+| Fibre Lantern | 2 | 4 |
+| Rail Shunt | 2 | 4 |
+| Pile Driver | 2 | 3 |
+| Ceramic Coat | 2 | 1 |
 
 ### Room grids
 
@@ -399,27 +418,28 @@ with the abilities the room's tier is reached with, and each locked gate must ne
 blockouts: the collision the game runs on and the shapes a room's look is built over.
 
 - A room takes its seeds from its own number, so rebuilding one room never changes another. A room the first 40
-  seeds do not solve gets more rounds: R9, R22 and R78 needed a second.
+  seeds do not solve gets more rounds, and after those is built without its lock geometry (the seal stays, as a
+  plain gate): R8, R18, R46, R65 and R84 needed more than 40. R11 never passed the kit's proof (it says the way
+  back up from its floor gate needs more than the start gives); the game's own bot crosses it every way with
+  nothing, and that is the proof that counts here.
 - The proof is run with the roof closed. The kit's search treats everything above a room as open air, so once the
   hero can leave through one top gate the search can walk along the roof to any other top gate; in the game a top
   gate leads to the next room. `gen-rooms.js` proves a copy of the room with spikes laid over the roof, and only
   that result counts. It changes one verdict: R87, where the open-roof search walks from an open top gate to a
   locked one, passes.
-- A room the builder cannot cut is hand-finished: `design/overlay.json` names one seed and a short list of
-  rectangles to re-cut, and the result is proven like any other. R40 is the only one.
-- A pinned room is never rebuilt. R12 is pinned, because the look test's paintings are fitted to its grid. A pinned
-  room's file can be changed by hand: `design/overlay.json` says what was changed, and `gen-rooms.js --prove R12`
-  runs the proof again. R12's street hall was raised that way from 9 and 11 tiles high to 17 and 19, a little over
-  one screen, so the deck over it is out of the frame while the hero stands on the street.
+- The street look test (`#street`) was fitted to four rooms of the first world. Their grids are kept for it in
+  `src/rooms/grids/`.
 - Lock geometry is the kit's: a spike pit for Burst, a grip shaft for Mag-Grip, a firewall barrier for Phase Shift,
   a grate for the Pile Driver, a pool for the Ceramic Coat. Where a gate's position leaves no room for the real
-  thing the kit stands a plain barrier in (`"lockAs": "key"` on the gate): 11 gates, which are four of the six Burst gates, two of the four Mag-Grip gates and all five Thruster gates. Those gates need a hand-made
-  lock before the game ships. A light lock and a sealed trunk door have no geometry at all.
+  thing the kit stands a plain barrier in (`"lockAs": "key"` or `"gate"` on the gate): 9 of the 22 sealed gates,
+  which are one Burst gate, two of the four Mag-Grip gates, all three Thruster gates, both Rail Shunt gates and one
+  Ceramic Coat gate. Those gates need a hand-made lock before the game ships. A light lock and a sealed rail door
+  have no geometry at all.
 
 ## Rebuilding the world
 
-The world and the rooms are generated by the interconnected-metroidvania-kit skill, which is not part of this
-repository. The tools look for it under `~/.claude/plugins`; set `METROIDVANIA_KIT` to the skill folder to point
+The world's layout is generated by `tools/lines.js`. The rooms are cut and proven by the interconnected-metroidvania-kit
+skill, which is not part of this repository. The tools look for it under `~/.claude/plugins`; set `METROIDVANIA_KIT` to the skill folder to point
 somewhere else. Node 18 or later, no other dependencies.
 
 ```bash
@@ -442,11 +462,19 @@ node tools/map-svg.js
 node tools/map-rooms.js
 ```
 
-- `gen-world.js` rebuilds `world/world.json` from the plan and the saved seed, then lays `design/overlay.json` over
-  it and reports any overlay entry it has to refuse (a lock on a gate that can be walked round, a door too close to
-  another, a change to a pinned room). `--search 2000` tries seeds 1 to 2000, lists the best, and writes the top
-  one; `--seed N` builds one seed and reports any check it fails. The overlay names rooms, so it applies to its
-  own seed only.
+```bash
+node tools/pack-world.js
+```
+
+```bash
+node tools/qa/repair.mjs
+```
+
+- `gen-world.js` rebuilds `world/world.json` from the plan and the saved seed with `tools/lines.js`. `--search 1200`
+  tries seeds 1 to 1200, lists the best, and writes the top one; `--seed N` builds one seed and reports any check it
+  fails. A layout is scored on how well it keeps the plan: room counts, the town high, the core low, the hub in
+  the middle, every place's mouth where the plan puts it. Any change to the generator changes what a seed gives,
+  so search again after one.
 - What a dead end holds is decided by rule, not by the kit's dice (`giveReasons` in `gen-world.js`). The longest
   walks in, and the ones behind an ability lock, end in a charm; the middle ones in a health or energy shard; the
   short ones in a chest; a dead end in the dark holds someone to rescue; one four transitions from a save gets a
@@ -456,20 +484,23 @@ node tools/map-rooms.js
 - `progression.js` plays the world through: it starts with no abilities, crosses every gate the current abilities
   allow, and reports what each new ability opens and how many rooms need it. It fails if a room can never be reached.
 - `gen-rooms.js` builds room grids into `world/rooms/`. With no switch it builds rooms that have no file; `--stale`
-  also rebuilds rooms whose size, gates or locks changed in the world; `--all` rebuilds everything but pinned rooms
-  (about three minutes on four cores); `--only R9,R53` rebuilds the rooms named; `--check` builds nothing and lists
+  also rebuilds rooms whose size, gates or locks changed in the world; `--all` rebuilds everything
+  (a minute or two on four cores); `--only R9,R53` rebuilds the rooms named; `--check` builds nothing and lists
   missing, stale and failed rooms; `--prove R12` builds nothing and runs the proof again on a room file changed by
   hand.
 - `map-svg.js` redraws the map, and `map-rooms.js` the picture of every room's grid.
+- `pack-world.js` packs the rooms for the game, and `qa/repair.mjs` plays the result, mends what it finds and packs
+  again (see Proving it can be played).
 
 To compare the rooms with the kit's measured numbers (sizes, floor runs, rises, gaps, platforms, gate sides), run the
-kit's own `scripts/check.js` on the `world` folder. Room sizes, gate sides, floor steps and gaps sit near the measured
-columns. Rooms come out more solid (median 0.64 against 0.54) with shorter halls (9 tiles against 13) and more
-floating platforms in the busiest rooms, which the kit lists as limits of its builder. Enemies per screen reads low
-there because the 35 side rooms are counted and are kept empty.
+kit's own `scripts/check.js` on the `world` folder. The rooms are smaller than the measured ones on purpose (median
+50 by 20 tiles with the side rooms counted, against 82 by 50) and nearly all of one passage: 88% of their columns
+hold a single way through, against 45% measured, and 96% of rooms have no floating platform, against 50%. Floor
+runs, floor steps, gaps, hall lengths (16 tiles against 13) and enemies for each screen (0.24 against 0.27) sit near
+the measured columns.
 
 In `world.json`, `biome` on a room is the kit's name for the biome role (the kit's room builder needs it) and `zone`
 is this game's biome id. A gate with `secret` is a lock on a dead-end branch, not a biome gate; a gate with `trunk`
-is a trunk-line door. In a room file, `grid` is the tile rows from the top down (`#` rock, `.` open, `p` platform,
+is a rail door. `lines` lists each place's run of rooms in order, and `spurs` its branches. In a room file, `grid` is the tile rows from the top down (`#` rock, `.` open, `p` platform,
 `^` spikes, `~` pool, `T` barrier, `S` firewall, `D` grate, `B` breakable, `N` rock that cannot be gripped, `C`
 collapsing floor), and positions elsewhere count tiles from the bottom left.

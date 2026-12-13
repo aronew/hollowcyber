@@ -87,6 +87,7 @@ export function arrive(room, gateId) {
     }
     return best;
   };
+  if (!g && room.startAt) return { x: room.startAt[0], y: room.startAt[1], vy: -2 };          // where a run begins: she drops in
   if (!g) { const r = room.respawns?.[0]; return (r && near(r[0], r[1], 3)) || near(room.w / 2, room.h / 2, 40) || { x: 2, y: 2 }; }
   const [x0, y0, x1, y1] = g.box;
   if (g.side === 'L') return { x: 0.9, y: y0, facing: 1 };

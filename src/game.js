@@ -10,22 +10,23 @@ const TELL = {
   dash: ['DASH: X / SHIFT   SLIDE: DOWN + DASH', 'GRAPPLE: Q / U'], wall: ['HOLD INTO A WALL TO CLING', 'JUMP TO KICK OFF IT'], doublejump: ['JUMP AGAIN IN THE AIR'],
   light: ['UNLIT ROOMS OPEN UP AROUND HER'], longdash: ['OPENS THE RAIL SEALS'], dive: ['OPENS THE DRIVER SEALS'], swim: ['ACID NO LONGER BURNS HER', 'OPENS THE FLOODED SEALS'], shadowdash: ['OPENS THE PHASE SEALS'],
 };
-const KEY = 'hollowcyber.save.v1', CORE_ROOM = 'R150', CORE_HITS = 8, PLATING = [150, 250, 400, 600, 900];
+const CORE_HITS = 8, PLATING = [150, 250, 400, 600, 900];
 
 export class Game {
   constructor(scene, pack, free) {
     this.scene = scene; this.pack = pack; this.free = free; this.g = scene.add.graphics().setDepth(12); this.bars = []; this.hint = null;
     this.at = {}; for (const a in pack.abilityAt) this.at[pack.abilityAt[a]] = a;
+    this.coreRoom = pack.core || 'R150'; this.key = 'hollowcyber.save.' + (!pack.stamp || pack.stamp === 'web94' ? 'v1' : pack.stamp);      // a run belongs to the world it was played in
     this.fresh(); if (!free) this.load();
   }
   fresh() { this.s = { has: {}, opened: {}, seen: [], taken: [], money: 0, charms: 0, plating: 0, bench: null, ticks: 0, deaths: 0, won: false, begun: false }; }
-  load() { try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.has) Object.assign(this.s, j); } catch (e) { /* no storage here: the run lasts as long as the page */ } }
+  load() { try { const j = JSON.parse(localStorage.getItem(this.key) || 'null'); if (j && j.has) Object.assign(this.s, j); } catch (e) { /* no storage here: the run lasts as long as the page */ } }
   save() {
     if (this.free) return; const sc = this.scene;
     this.s.seen = [...sc.seen]; this.s.taken = [...sc.loot.taken]; this.s.money = sc.loot.money; this.s.charms = sc.loot.charms;
-    try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch (e) { /* as above */ }
+    try { localStorage.setItem(this.key, JSON.stringify(this.s)); } catch (e) { /* as above */ }
   }
-  wipe() { try { localStorage.removeItem(KEY); } catch (e) { /* as above */ } }
+  wipe() { try { localStorage.removeItem(this.key); } catch (e) { /* as above */ } }
   has(a) { return this.free || !!this.s.has[a]; }
   get hpMax() { return 5 + this.s.plating; }
   heroHas() { return { dash: this.has('dash'), wall: this.has('wall'), doublejump: this.has('doublejump') }; }
@@ -34,14 +35,14 @@ export class Game {
     if (this.free) return null; if (this.s.won) return ['THE CORE IS DARK', '#7dffb0'];
     const a = ORDER.find(k => !this.s.has[k]);
     if (a) { const z = this.pack.rooms[this.pack.abilityAt[a]].zone; return ['FIND ' + this.pack.abilities[a] + ' - ' + this.scene.places[z].name, HUE[a]]; }
-    return ['BREAK THE CORE - ' + this.scene.places[this.pack.rooms[CORE_ROOM].zone].name, '#ff5fa8'];
+    return ['BREAK THE CORE - ' + this.scene.places[this.pack.rooms[this.coreRoom].zone].name, '#ff5fa8'];
   }
 
   // Before the room's loot is laid out: the chest an ability or the core stands in for is not there.
   claim(room) {
     this.shrine = null; this.core = null; const a = this.at[room.id], spot = kind => room.objects.findIndex(o => o[0] === kind);
     if (a && !this.has(a)) { let i = spot('ability'); if (i < 0) { i = spot('chest'); this.scene.loot.taken.add(room.id + ':' + i); } const o = room.objects[i]; this.shrine = { a, x: o[1], y: o[2] }; }
-    if (room.id === CORE_ROOM && !this.free && !this.s.won) { const i = room.objects.map(o => o[0]).lastIndexOf('chest'), o = room.objects[i]; this.scene.loot.taken.add(room.id + ':' + i); this.core = { x: o[1], y: o[2] }; }
+    if (room.id === this.coreRoom && !this.free && !this.s.won) { const i = room.objects.map(o => o[0]).lastIndexOf('chest'), o = room.objects[i]; this.scene.loot.taken.add(room.id + ':' + i); this.core = { x: o[1], y: o[2] }; }
   }
   // Once she stands in the room: the gate she came through is open for good, the rest are sealed or not.
   enter(room, gateId) {

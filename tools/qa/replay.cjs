@@ -18,7 +18,7 @@ const { chromium } = require('playwright'), fs = require('fs');
     if (s.room.id !== route.rooms[0].room) return { ok: false, why: 'starts in ' + s.room.id };
     for (const r of route.rooms) {
       if (s.room.id !== r.room) return { ok: false, why: `in ${s.room.id}, the route says ${r.room}`, log };
-      const hp = s.hp; let left = false;
+      const hp = s.hp; let left = false, snap = null;
       for (const leg of r.legs) {
         if (leg.from) {
           const f = leg.from, on = f.wall ? Math.abs(h.x - f.x) < 0.3 && Math.abs(h.y - f.y) < 0.6 : h.onGround && Math.floor(h.x) === Math.floor(f.x) && Math.abs(h.y - f.y) < 1e-6;
@@ -27,16 +27,19 @@ const { chromium } = require('playwright'), fs = require('fs');
         }
         for (const [dir, jp, jh, dp, down] of leg.inputs) {
           tick({ ...idle, dir, jumpPressed: !!jp, jumpHeld: !!jh, dashPressed: !!dp, down: !!down });
-          if (s.room.id !== r.room || (r.goal === 'shrine' && h.has[route.ability])) { left = true; break; }
+          if (s.room.id !== r.room || (r.goal === 'shrine' && h.has[route.ability])) { left = true; snap = s.room.id !== r.room ? r.keys.map(k => h[k]) : null; break; }
         }
         if (left) break;
       }
       for (let k = 0; k < 20; k++) tick(idle);
+      // the bot plans a room from the moment she arrives in it: she is put back as she came in (through a ceiling she
+      // would have fallen on during those idle ticks)
+      if (snap && s.room.id === r.to) r.keys.forEach((k, i) => { h[k] = snap[i]; });
       log.push(`${r.room} > ${r.goal === 'shrine' ? (h.has[route.ability] ? 'took the ability' : 'NO ABILITY') : s.room.id}${s.hp < hp ? ' (hurt)' : ''}`);
       if (r.goal === 'shrine' ? !h.has[route.ability] : s.room.id !== r.to) return { ok: false, why: `${r.room}: did not get to ${r.goal}`, log, at: [h.x, h.y] };
     }
     s.game.loop.wake();
-    return { ok: true, log, ticks, worst, has: h.has, room: s.room.id, saved: JSON.parse(localStorage.getItem('hollowcyber.save.v1') || '{}').has };
+    return { ok: true, log, ticks, worst, has: h.has, room: s.room.id, saved: JSON.parse(localStorage.getItem(s.play.key) || '{}').has };
   }, route);
   await p.waitForTimeout(600); if (shot) await p.screenshot({ path: shot });
   console.log(res.log ? res.log.join('\n') : '');

@@ -20,7 +20,7 @@ export function makePool() {
 }
 const spot = (r, kind, last) => { const k = r.objects.map(o => o[0]), i = last ? k.lastIndexOf(kind) : k.indexOf(kind); return i < 0 ? null : { x: r.objects[i][1], y: r.objects[i][2] }; };
 export const shrineOf = (pack, id) => (Object.values(pack.abilityAt).includes(id) ? spot(pack.rooms[id], 'ability') || spot(pack.rooms[id], 'chest') : null);
-export const coreOf = (pack, id) => (id === CORE_ROOM ? spot(pack.rooms[id], 'chest', true) : null);
+export const coreOf = (pack, id) => (id === (pack.core || CORE_ROOM) ? spot(pack.rooms[id], 'chest', true) : null);
 
 // Plays the world through. cache: results kept between calls (keyed by room content, abilities and what is sealed).
 export async function runWorld(pack, pool, cache = {}, startKey = null) {

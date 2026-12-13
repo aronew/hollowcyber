@@ -10,7 +10,7 @@
 //  - The cistern is the sunk floor in the middle of the lane, where the town's water is kept.
 // Behind the openings stand the homes across the lane (the near band), then roofs and the mast, then the city.
 import { still } from './still.js';
-export { default as grid } from '../../world/rooms/R2.json';
+export { default as grid } from './grids/R2.json';
 
 const LANE = 7, PIT = 3, TRUSS = 35, BIG = 99;
 export const spawn = [3, LANE];

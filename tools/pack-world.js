@@ -71,11 +71,34 @@ function tidy(r) {
     for (let i = 0; i < W * H; i++) if (open[i]) todo.push([i % W, (i - i % W) / W]), open[i] = 0;
     flood();
   }
+  // every gate must open onto the same air. Where the builder left two parts of a room unjoined (it does in small
+  // rooms with many gates), the shortest way through the rock between them is cut, 3 tall
+  for (let pass = 0; pass < 8; pass++) {
+    const spread = cells => { const m = new Uint8Array(W * H), st = cells.filter(([x, y]) => !solid(ch(x, y))).map(([x, y]) => at(x, y)); for (const i of st) m[i] = 1;
+      while (st.length) { const i = st.pop(), x = i % W, y = (i - x) / W; for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue; const j = at(nx, ny); if (!m[j] && !solid(ch(nx, ny))) { m[j] = 1; st.push(j); } } } return m; };
+    const first = gateCells.find(cells => cells.some(([x, y]) => !solid(ch(x, y)))); if (!first) break;
+    const part = spread(first), lost = gateCells.find(cells => cells.some(([x, y]) => !solid(ch(x, y))) && !cells.some(([x, y]) => part[at(x, y)])); if (!lost) break;
+    const goal = spread(lost), from = new Int32Array(W * H).fill(-2), q = []; for (let i = 0; i < W * H; i++) if (part[i]) { from[i] = -1; q.push(i); }
+    let hit = -1;
+    for (let k = 0; k < q.length && hit < 0; k++) { const i = q[k], x = i % W, y = (i - x) / W; for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (nx < 1 || nx >= W - 1 || ny < 1 || ny >= H - 1) continue; const j = at(nx, ny); if (from[j] !== -2) continue; from[j] = i; if (goal[j]) { hit = j; break; } q.push(j); } }
+    if (hit < 0) break;
+    for (let i = from[hit]; i >= 0 && !part[i]; i = from[i]) { const x = i % W, y = (i - x) / W; for (let d = 0; d < 3; d++) if (y + d < H - 1 && solid(ch(x, y + d))) set(x, y + d, '.'); }
+    fixed.joined = (fixed.joined || 0) + 1;
+    for (let i = 0; i < W * H; i++) open[i] = 0; todo.push(...gateCells.flat()); flood();
+  }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!solid(ch(x, y)) && !open[at(x, y)]) { set(x, y, '#'); fixed.pocketsFilled++; }
   const isOpen = (x, y) => x >= 0 && x < W && y >= 0 && y < H && open[at(x, y)] === 1;
   const floor = (x, y) => x > 1 && x < W - 2 && y > 0 && y < H - 3 && isOpen(x, y) && ch(x, y) === '.' && solid(ch(x, y - 1)) && ch(x, y + 1) === '.' && ch(x, y + 2) === '.';
   const hostile = r.objects.some(o => o.kind === 'enemy');           // the builder says which rooms are peaceful; that is kept
-  let objects = r.objects.filter(o => o.kind !== 'enemy' && isOpen(Math.floor(o.x), Math.floor(o.y)));
+  // a thing the builder set inside rock (it piles steps into a chamber after it has placed things there) is moved to
+  // the nearest standing place. An ability is never dropped: the run depends on it.
+  const settle = o => {
+    if (typeof o.x !== 'number') return false; const x0 = Math.floor(o.x), y0 = Math.floor(o.y); if (isOpen(x0, y0)) return true;
+    let best = null, bd = 1e9; for (let y = 1; y < H - 3; y++) for (let x = 2; x < W - 2; x++) if (floor(x, y)) { const d = Math.abs(x - x0) + 2 * Math.abs(y - y0); if (d < bd) { bd = d; best = [x, y]; } }
+    if (!best || (o.kind !== 'ability' && bd > 12)) return false;
+    o.x = best[0] + 0.5; o.y = best[1]; fixed.moved = (fixed.moved || 0) + 1; return true;
+  };
+  let objects = r.objects.filter(o => o.kind !== 'enemy' && settle(o));
 
   // distances through the open air, from a set of cells
   const spread = from => {
@@ -131,8 +154,8 @@ function tidy(r) {
     if (memo) gone = new Set(memo.fill);
     else {
       const before = prove(r, gridNow()); gone = new Set();
-      for (const b of cut) fill(b, '#');
-      if (prove(r, gridNow()) >= before) for (const b of cut) gone.add(b.i);
+      if (before) for (const b of cut) fill(b, '#');                 // a room the proof does not pass as it stands is left alone
+      if (!before) { /* nothing to trim against */ } else if (prove(r, gridNow()) >= before) for (const b of cut) gone.add(b.i);
       else { for (const b of cut) fill(b, '.'); for (const b of cut) { fill(b, '#'); if (prove(r, gridNow()) >= before) gone.add(b.i); else fill(b, '.'); } }
       for (const b of cut) fill(b, '.');
       trims[r.id] = { key, fill: [...gone] }; trimsChanged = true;
@@ -228,7 +251,12 @@ for (const wr of world.rooms) {
 const biomes = plan.tiers.flatMap((t, tier) => t.biomes.map(b => ({ id: b.id, name: b.name, color: b.color, role: b.role, tier, opensWith: t.opensWith, rooms: count[b.id] || 0 })));
 const abilities = Object.fromEntries(Object.entries(plan.abilities).map(([k, a]) => [k, a.name]));
 fs.mkdirSync('public/world', { recursive: true });
-fs.writeFileSync('public/world/pack.json', JSON.stringify({ start: world.start, startGate: ledges.startGate || undefined, biomes, abilities, abilityAt: world.abilityAt, rooms }));
+// Where a run begins: the far end of the first room from its way out, a few tiles up, so that she drops in.
+if (!ledges.startGate) { const r = rooms[world.start], rows = r.grid.map(row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n))), at = (x, y) => (rows[r.h - 1 - y] || '')[x], rock = c => c === '#' || c === 'p';
+  const out = r.gates.find(g => g.side !== 'D'), dir = out && out.side === 'L' ? -1 : 1;
+  for (let k = 3; k < r.w - 3 && !r.startAt; k++) { const x = dir > 0 ? k : r.w - 1 - k; for (let y = 1; y < r.h - 5; y++) if (rock(at(x, y - 1)) && [0, 1, 2, 3, 4].every(d => at(x, y + d) === '.' && at(x - 1, y + d) === '.' && at(x + 1, y + d) === '.')) { r.startAt = [x + 0.5, y + 3]; break; } } }
+// `stamp` names this world, so that a run saved in another one is never loaded into it.
+fs.writeFileSync('public/world/pack.json', JSON.stringify({ start: world.start, startGate: ledges.startGate || undefined, core: world.core || undefined, stamp: (world.lines ? 'lines' : 'web') + world.seed, biomes, abilities, abilityAt: world.abilityAt, rooms }));
 console.log(Object.keys(rooms).length, 'rooms,', biomes.length, 'biomes,', (fs.statSync('public/world/pack.json').size / 1024 | 0) + ' kB');
 if (trimsChanged) fs.writeFileSync(trimFile, JSON.stringify(trims));
 console.log('tidied:', JSON.stringify(fixed));

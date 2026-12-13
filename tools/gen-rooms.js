@@ -72,6 +72,12 @@ function buildRoom(id) {
     room = R.build(spec, k * 1000 + n); tries += room.verify.tries;
     proof = lidProof(room, base) || room.verify; if (proof.ok) break;
   }
+  // Still no good: build it with no lock geometry (no pit, pool or shaft cut for its locks). The game seals a locked
+  // gate at the gate itself, so the lock holds either way.
+  if (!hf && !proof.ok && spec.gates.some(g => g.lock)) {
+    const plain = { ...spec, gates: spec.gates.map(g => ({ ...g, lock: undefined })) };
+    for (let k = 0; k < 2 && !proof.ok; k++) { const r2 = R.build(plain, (k + 20) * 1000 + n), p2 = lidProof(r2, base) || r2.verify; tries += r2.verify.tries; if (p2.ok) { room = r2; proof = p2; } }
+  }
   const kit = room.verify; room.verify = { ok: proof.ok, problems: proof.problems, tries };
   if (hf) room.verify.hand = hf.note;
   if (proof.ok && !kit.ok) room.verify.roof = 'passes with the roof closed; with it open the search reports: ' + kit.problems[0];
@@ -84,6 +90,7 @@ function buildRoom(id) {
     for (const k of ['lockFar', 'oneWayOpen', 'trunk', 'secret']) if (wg[k] !== undefined) g[k] = wg[k];
     if (wg.side === 'D' && wg.lock) { g.lock = wg.lock; g.lockAs = 'door'; }
     if (wg.lock === 'light') { g.lock = 'light'; g.lockAs = 'light'; }
+    if (wg.lock && !g.lock) { g.lock = wg.lock; g.lockAs = 'gate'; }
     for (const k of Object.keys(g)) if (g[k] === undefined) delete g[k]; }
   room.sig = sigOf(W);
   return room;

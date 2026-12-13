@@ -1,7 +1,7 @@
 {
   "rooms": 150,
-  "seed": 94,
-  "note": "Biome plan for the world generator. `archetype` is the measured biome role in the interconnected-metroidvania-kit that supplies room sizes, density and enemy HP. Names and themes are ours.",
+  "seed": 126,
+  "note": "Biome plan for the world generator (tools/lines.js). Each place is a line: `from` is the place whose run it hangs off and `at` how far along that run (0 to 1), `heading` the way its run goes, `slope` whether it steps down or up, `line` how many rooms the run has, `end` what stands in its last room, `feel` the build of its rooms (tight, grand), `steep` a run that drops at almost every room, `turn` how often a drop turns the run round, `early` a place laid straight after the one it hangs off. Biome plan: `archetype` is the measured biome role in the interconnected-metroidvania-kit that supplies room sizes, density and enemy HP. Names and themes are ours.",
   "abilities": {
     "dash":       { "name": "Burst",         "kind": "ladder", "does": "short air dash; crosses 11-wide hazard pits" },
     "wall":       { "name": "Mag-Grip",      "kind": "ladder", "does": "cling to and kick off ferrous walls; climbs 4-wide shafts" },
@@ -16,39 +16,52 @@
     {
       "opensWith": null,
       "biomes": [
-        { "id": "intake",     "name": "The Intake",  "archetype": "tutorial-pass", "role": "intro",       "color": "#8d99ae", "sky": "open",    "wet": 1.0 },
-        { "id": "relay-town", "name": "Relay Town",  "archetype": "surface-town",  "role": "town",        "color": "#f2c14e", "sky": "open",    "wet": 1.0 },
-        { "id": "trunkways",  "name": "Trunkways",   "archetype": "hub-caverns",   "role": "hub",         "color": "#5b8def", "sky": "open",    "wet": 1.0 }
+        { "id": "intake",     "name": "The Intake",  "archetype": "tutorial-pass", "role": "intro",       "color": "#8d99ae", "sky": "open",    "wet": 1.0,
+            "heading": "R", "slope": "flat", "line": 1 },
+        { "id": "relay-town", "name": "Relay Town",  "archetype": "surface-town",  "role": "town",        "color": "#f2c14e", "sky": "open",    "wet": 1.0,
+            "from": "intake", "heading": "R", "slope": "flat", "line": 3 },
+        { "id": "trunkways",  "name": "Trunkways",   "archetype": "hub-caverns",   "role": "hub",         "color": "#5b8def", "sky": "open",    "wet": 1.0,
+            "from": "relay-town", "at": 1, "side": "B", "heading": "R", "slope": "down", "turn": 0.5, "line": 9, "end": "dash", "terminus": true }
       ]
     },
     {
       "opensWith": "dash",
       "biomes": [
-        { "id": "fiberwood",  "name": "Fiberwood",   "archetype": "overgrown-garden", "role": "first ring", "color": "#3ddc97", "sky": "broken",  "wet": 0.7 },
-        { "id": "saltworks",  "name": "Saltworks",   "archetype": "fungal-caves",     "role": "first ring", "color": "#e8e4c9", "sky": "sealed",  "wet": 0.1 },
-        { "id": "driftyard",  "name": "Driftyard",   "archetype": "mist-canyon",      "role": "swarm",      "color": "#b08968", "sky": "open",    "wet": 0.6 }
+        { "id": "fiberwood",  "name": "Fiberwood",   "archetype": "overgrown-garden", "role": "first ring", "color": "#3ddc97", "sky": "broken",  "wet": 0.7,
+            "from": "trunkways", "at": 0.35, "heading": "L", "slope": "down", "line": 7, "end": "light", "station": true },
+        { "id": "saltworks",  "name": "Saltworks",   "archetype": "fungal-caves",     "role": "first ring", "color": "#e8e4c9", "sky": "sealed",  "wet": 0.1,
+            "from": "trunkways", "at": 0.55, "heading": "R", "slope": "down", "line": 6, "end": "wall", "station": true, "feel": "tight" },
+        { "id": "driftyard",  "name": "Driftyard",   "archetype": "mist-canyon",      "role": "swarm",      "color": "#b08968", "sky": "open",    "wet": 0.6,
+            "from": "trunkways", "at": 0.8, "heading": "L", "slope": "up", "line": 4, "station": true }
       ]
     },
     {
       "opensWith": "wall",
       "biomes": [
-        { "id": "galleria",    "name": "The Galleria", "archetype": "rain-city",      "role": "second ring", "color": "#ff5fa2", "sky": "broken",  "wet": 0.8 },
-        { "id": "coldsink",    "name": "Coldsink",     "archetype": "flooded-sewers", "role": "second ring", "color": "#35c9d6", "sky": "sealed",  "wet": 1.0 },
-        { "id": "chargeworks", "name": "Chargeworks",  "archetype": "crystal-mines",  "role": "second ring", "color": "#ffe14d", "sky": "sealed",  "wet": 0.1 }
+        { "id": "galleria",    "name": "The Galleria", "archetype": "rain-city",      "role": "second ring", "color": "#ff5fa2", "sky": "broken",  "wet": 0.8,
+            "from": "fiberwood", "at": 0.6, "heading": "L", "slope": "up", "line": 8, "end": "longdash", "station": true, "feel": "grand" },
+        { "id": "coldsink",    "name": "Coldsink",     "archetype": "flooded-sewers", "role": "second ring", "color": "#35c9d6", "sky": "sealed",  "wet": 1.0,
+            "from": "trunkways", "at": 0.7, "heading": "R", "slope": "down", "line": 5, "end": "doublejump", "station": true, "feel": "tight" },
+        { "id": "chargeworks", "name": "Chargeworks",  "archetype": "crystal-mines",  "role": "second ring", "color": "#ffe14d", "sky": "sealed",  "wet": 0.1,
+            "from": "saltworks", "at": 0.6, "heading": "R", "slope": "down", "line": 6, "end": "dive", "station": true }
       ]
     },
     {
       "opensWith": "doublejump",
       "biomes": [
-        { "id": "blackout",    "name": "Blackout",    "archetype": "dark-nest", "role": "dark",     "color": "#7b61c9", "sky": "sealed",  "wet": 0.3 },
-        { "id": "furnace-rim", "name": "Furnace Rim", "archetype": "ash-edge",  "role": "vertical", "color": "#ff7a3d", "sky": "sealed",  "wet": 0.0 }
+        { "id": "blackout",    "name": "Blackout",    "archetype": "dark-nest", "role": "dark",     "color": "#7b61c9", "sky": "sealed",  "wet": 0.3,
+            "from": "coldsink", "at": 0.6, "heading": "L", "slope": "down", "line": 7, "end": "shadowdash", "station": true, "feel": "tight" },
+        { "id": "furnace-rim", "name": "Furnace Rim", "archetype": "ash-edge",  "role": "vertical", "color": "#ff7a3d", "sky": "sealed",  "wet": 0.0,
+            "from": "chargeworks", "at": 0.6, "heading": "R", "slope": "down", "steep": true, "line": 6, "end": "swim", "station": true }
       ]
     },
     {
       "opensWith": "shadowdash",
       "biomes": [
-        { "id": "null-core",     "name": "Null Core",     "archetype": "abyss",       "role": "deep",     "color": "#aab4ff", "sky": "sealed",  "wet": 0.0 },
-        { "id": "proving-stack", "name": "Proving Stack", "archetype": "trap-palace", "role": "gauntlet", "color": "#ff4d4d", "sky": "sealed",  "wet": 0.0 }
+        { "id": "null-core",     "name": "Null Core",     "archetype": "abyss",       "role": "deep",     "color": "#aab4ff", "sky": "sealed",  "wet": 0.0,
+            "from": "blackout", "at": 0.7, "heading": "L", "slope": "down", "line": 5, "station": true, "feel": "grand" },
+        { "id": "proving-stack", "name": "Proving Stack", "archetype": "trap-palace", "role": "gauntlet", "color": "#ff4d4d", "sky": "sealed",  "wet": 0.0,
+            "from": "trunkways", "at": 0.95, "heading": "R", "slope": "down", "steep": true, "line": 7, "end": "core", "station": true, "early": true }
       ]
     }
   ]

@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 'use strict';
-// Builds world/world.json from design/biomes.json with the interconnected-metroidvania-kit's world generator.
+// Builds world/world.json from design/biomes.json. The map is laid out by tools/lines.js (every place a line with a
+// heading, side branches, shortcuts and a rail door home); room sizes, rates and the ladder come from the
+// interconnected-metroidvania-kit's measured data.
 //   node tools/gen-world.js                 rebuild the world from the seed saved in design/biomes.json
 //   node tools/gen-world.js --seed 42       use another seed, and report any check it fails
 //   node tools/gen-world.js --search 2000   try seeds 1..2000, list the best ones, write the top one
-// What this adds on top of the kit's world.js:
+// What this adds on top of the layout:
 //   - our biome ids, names and colours on every room (`zone`), next to the kit's archetype (`biome`);
 //   - the four side abilities (light, dive, long dash, swim) placed at dead ends of their home biomes,
 //     because the kit places only the four ladder abilities;
@@ -15,7 +17,7 @@
 const fs = require('fs'), path = require('path');
 const kit = require('./kit.js');
 const { simulate, benchHops, needs } = require('./progression.js');
-const { generate, LADDER } = kit.world();
+const { LADDER } = kit.world(), { generate } = require('./lines.js');
 const BIOMES = kit.data('biomes.json'), WORLD = kit.data('world.json');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 
@@ -33,6 +35,11 @@ plan.tiers.forEach((t, i) => {
 // room targets per biome, the same formula the kit uses
 const flat = tiers.flat(), shareTot = flat.reduce((a, b) => a + BIOMES[b].rooms, 0);
 const target = Object.fromEntries(flat.map(b => [b, Math.max(b === 'tutorial-pass' ? 1 : 3, Math.round(plan.rooms * BIOMES[b].rooms / shareTot))]));
+// the places in the order they are laid, each with its line (design/biomes.json) and how many rooms it should have
+const stations = plan.tiers.flatMap(t => t.biomes).filter(b => b.station).length;
+const planned = plan.tiers.flatMap((t, i) => t.biomes.map(b => ({ ...b, tier: i, rooms: Math.max(b.line || 1, Math.min(target[b.archetype], 2 * (b.line || 1))), stations })));   // at most one branch room for each room of the run
+// a place marked `early` is laid straight after the one it hangs off, while there is still room beside that one
+const zones = []; { const put = z => { zones.push(z); for (const q of planned) if (q.early && q.from === z.id && !zones.includes(q)) put(q); }; for (const z of planned) if (!zones.includes(z)) put(z); }
 
 function hopsFromStart(world) {
   const byId = new Map(world.rooms.map(r => [r.id, r])); const d = new Map([[world.start, 0]]); const q = [world.start];
@@ -45,7 +52,7 @@ function placeSideAbilities(world) {
   const base = simulate(world), depth = hopsFromStart(world), problems = [], away = [];
   const stageOfTier = t => (t === 0 ? 0 : base.order.indexOf(LADDER[t - 1]) + 1);
   for (const [key, a] of Object.entries(plan.abilities)) {
-    if (a.kind !== 'side') continue;
+    if (a.kind !== 'side' || world.abilityAt[key]) continue;          // the line plan may already have put it at its place's end
     const home = Object.values(zoneOf).find(z => z.id === a.home);
     const ok = r => !r.interior && !r.ability && r.links.length === 1 && base.firstStage.has(r.id) && base.firstStage.get(r.id) <= stageOfTier(r.tier);
     let cands = world.rooms.filter(r => r.biome === home.archetype && ok(r));
@@ -134,7 +141,7 @@ function giveReasons(world) {
   const bh = new Map(world.rooms.filter(r => r.bench).map(r => [r.id, 0])); { const q = [...bh.keys()]; while (q.length) { const x = q.shift(); for (const g of byId.get(x).gates) if (!bh.has(g.to)) { bh.set(g.to, bh.get(x) + 1); q.push(g.to); } } }
   const set = (r, k, v) => { if ((r[k] || null) !== (v || null)) { r[k] = v; changed.add(r.id); } };
   // dead-end rooms
-  const leaves = world.rooms.filter(r => !r.interior && ways(r).length === 1 && !r.ability && !r.station && r.id !== world.start);
+  const leaves = world.rooms.filter(r => !r.interior && ways(r).length === 1 && !r.ability && !r.station && r.id !== world.start && r.id !== world.core);
   const walk = r => { let n = 1, prev = r, cur = byId.get(ways(r)[0].a === r.id ? ways(r)[0].b : ways(r)[0].a); while (ways(cur).length === 2 && n < 9) { const e = ways(cur).find(e => e.a !== prev.id && e.b !== prev.id); if (!e) break; prev = cur; cur = byId.get(e.a === cur.id ? e.b : e.a); n++; } return n; };
   const locked = r => byId.get(r.gates.find(g => g.side !== 'D').to).gates.some(g => g.to === r.id && g.secret);
   const open = leaves.filter(r => !r.gates.some(g => g.side === 'D'));
@@ -158,7 +165,7 @@ function giveReasons(world) {
     else c = turn++ % 2 ? 'stash' : 'npc';
     set(d, 'content', c); d.reason = c;
   }
-  for (const r of world.rooms) if (!r.interior && ways(r).length === 1 && !r.reason) r.reason = r.ability ? 'ability' : r.station ? 'station' : r.gates.filter(g => g.side === 'D').map(g => byId.get(g.to).content).join('+') || null;
+  for (const r of world.rooms) if (!r.interior && ways(r).length === 1 && !r.reason) r.reason = r.id === world.core ? 'core' : r.id === world.start ? 'start' : r.ability ? 'ability' : r.station ? 'station' : r.gates.filter(g => g.side === 'D').map(g => byId.get(g.to).content).join('+') || null;
   world.stats.benches = world.rooms.filter(r => r.bench).length;
   return [...changed].sort((a, b) => +a.slice(1) - +b.slice(1));
 }
@@ -183,10 +190,11 @@ function pinnedProblems(world) {
 }
 
 function build(seed) {
-  const world = generate({ rooms: plan.rooms, seed, tiers });
+  const world = generate({ seed, tiers, zones, abilities: plan.abilities });
+  if (!world) return { failed: true, problems: ['the lines could not be laid'] };
   for (const r of world.rooms) r.zone = zoneOf[r.biome].id;
   const { problems, away } = placeSideAbilities(world);
-  const overlaid = !!overlay && overlay.seed === seed;
+  const overlaid = !!overlay && overlay.seed === seed && overlay.world === 'lines';   // the old overlay was made for the kit's own layout
   if (overlaid) problems.push(...applyOverlay(world), ...pinnedProblems(world));
   const secrets = markSecrets(world), need = needs(world);
   const recast = giveReasons(world);
@@ -200,25 +208,27 @@ function build(seed) {
   if (bench.within3 < 0.9 || bench.max > 5) problems.push(`bench rule: ${(100 * bench.within3).toFixed(0)}% within 3, furthest ${bench.max}`);
   // rooms per biome (side rooms behind doors not counted)
   const have = {}; for (const r of world.rooms) if (!r.interior) have[r.biome] = (have[r.biome] || 0) + 1;
-  for (const b of flat) if ((have[b] || 0) < Math.max(1, Math.ceil(0.6 * target[b]))) problems.push(`${zoneOf[b].id} has ${have[b] || 0} rooms, wants about ${target[b]}`);
+  for (const b of flat) if ((have[b] || 0) < Math.max(1, Math.ceil(0.5 * target[b]))) problems.push(`${zoneOf[b].id} has ${have[b] || 0} rooms, wants about ${target[b]}`);
   // measures
   const byId = new Map(world.rooms.map(r => [r.id, r]));
   const deadEnd = world.rooms.filter(r => r.links.length === 1).length / n, loops = world.stats.loops / n;
   const hubTouches = new Set(); for (const r of world.rooms) if (r.biome === 'hub-caverns') for (const g of r.gates) { const o = byId.get(g.to); if (o.biome !== r.biome) hubTouches.add(o.biome); }
   const placed = world.rooms.filter(r => r.x !== null), ys = placed.map(r => r.y + r.h / 2).sort((a, b) => a - b);
   const rank = b => { const mine = placed.filter(r => r.biome === b).map(r => r.y + r.h / 2); if (!mine.length) return 0.5; const m = mine.reduce((a, v) => a + v, 0) / mine.length; return ys.filter(v => v < m).length / ys.length; };
-  const townHigh = rank('surface-town'), coreLow = rank('abyss'); // 1 = top of the map, 0 = bottom
+  const coreRoom = byId.get(world.core), townHigh = rank('surface-town'), coreLow = coreRoom ? ys.filter(v => v < coreRoom.y + coreRoom.h / 2).length / ys.length : rank('abyss'); // 1 = top of the map, 0 = bottom
   const countErr = flat.reduce((a, b) => a + Math.abs((have[b] || 0) - target[b]) / target[b], 0) / flat.length;
   // how many other biomes each biome touches (measured: 2 to 5), and how central the hub sits left to right
   const touches = {}; for (const r of world.rooms) for (const g of r.gates) { const o = byId.get(g.to); if (o.biome !== r.biome) (touches[r.biome] = touches[r.biome] || new Set()).add(o.biome); }
   const lonely = flat.filter(b => b !== 'tutorial-pass' && (touches[b] ? touches[b].size : 0) < 2).length;
   const xa = Math.min(...placed.map(r => r.x)), xb = Math.max(...placed.map(r => r.x + r.w)), hub = placed.filter(r => r.biome === 'hub-caverns');
   const hubX = (hub.reduce((a, r) => a + r.x + r.w / 2, 0) / hub.length - xa) / (xb - xa);
-  // lower is better: distance from the kit's measured targets, then the layout the fiction wants (town on top, core at the bottom, hub in the middle)
-  const score = 4 * Math.abs(deadEnd - WORLD.deadEndShare) / WORLD.deadEndShare + 2 * Math.abs(loops - WORLD.loopsPerRoom) / WORLD.loopsPerRoom
-    + 2 * countErr + 0.15 * Math.max(0, 6 - hubTouches.size) + 0.25 * lonely + 0.5 * away.length + (1 - townHigh) + coreLow + Math.abs(hubX - 0.5);
+  // lower is better: every place with its rooms, every ability with something to open, a map about as tall as it is
+  // wide, and the layout the fiction wants (town on top, core at the bottom, hub in the middle)
+  const ya = Math.min(...placed.map(r => r.y)), yb = Math.max(...placed.map(r => r.y + r.h)), aspect = (xb - xa) / (yb - ya);
+  const idle = Object.values(need).filter(v => v.gates < 2).length;
+  const score = 2 * countErr + 0.5 * idle + 0.6 * Math.max(0, aspect - 2.2) + (1 - townHigh) + 1.5 * coreLow + Math.abs(hubX - 0.5) + 0.5 * (world.mouthMiss || 0);
   const touchCount = Object.fromEntries(flat.map(b => [zoneOf[b].id, touches[b] ? touches[b].size : 0]));
-  return { world, sim, bench, problems, score, overlaid, secrets, need, recast, measures: { deadEnd, loops, hubTouches: hubTouches.size, townHigh, coreLow, countErr, have, lonely, hubX, touchCount } };
+  return { world, sim, bench, problems, score, overlaid, secrets, need, recast, measures: { deadEnd, loops, hubTouches: hubTouches.size, townHigh, coreLow, countErr, have, lonely, hubX, touchCount, aspect, idle } };
 }
 
 let best = null, passed = 0, tried = 0; const failed = {}, ranked = [];
@@ -227,8 +237,9 @@ const seeds = searching ? Array.from({ length: +arg('search') }, (_, i) => i + 1
 if (!searching && !Number.isFinite(seeds[0])) throw new Error('no seed: add "seed" to design/biomes.json, or pass --seed or --search');
 for (const seed of seeds) {
   const b = build(seed); tried++;
+  if (b.failed) { failed[b.problems[0]] = (failed[b.problems[0]] || 0) + 1; continue; }
   if (b.problems.length && searching) { const k = b.problems[0].replace(/ in .*| has .*|:.*/, '').replace(/[0-9]+/g, 'N'); failed[k] = (failed[k] || 0) + 1; continue; }
-  passed++; ranked.push({ seed, score: +b.score.toFixed(3), deadEnd: +b.measures.deadEnd.toFixed(2), loops: +b.measures.loops.toFixed(3), hub: b.measures.hubTouches, town: +b.measures.townHigh.toFixed(2), core: +b.measures.coreLow.toFixed(2), within3: +b.bench.within3.toFixed(2), lonely: b.measures.lonely, hubX: +b.measures.hubX.toFixed(2) });
+  passed++; ranked.push({ seed, score: +b.score.toFixed(3), deadEnd: +b.measures.deadEnd.toFixed(2), loops: +b.measures.loops.toFixed(3), hub: b.measures.hubTouches, town: +b.measures.townHigh.toFixed(2), core: +b.measures.coreLow.toFixed(2), within3: +b.bench.within3.toFixed(2), aspect: +b.measures.aspect.toFixed(1), idle: b.measures.idle, hubX: +b.measures.hubX.toFixed(2) });
   if (!best || b.score < best.score) best = b;
 }
 if (searching) console.table(ranked.sort((a, b) => a.score - b.score).slice(0, 12));
@@ -257,7 +268,8 @@ console.log(`hub touches ${measures.hubTouches} biomes; biomes touching fewer th
 for (const b of world.biomes) console.log(`  tier ${b.tier}  ${b.name.padEnd(14)} ${String(b.rooms).padStart(3)} rooms (target ${b.target})`);
 for (const s of world.stats.progression) console.log(`  ${(s.ability ? '+ ' + plan.abilities[s.ability].name : 'start').padEnd(16)} @${s.at.padEnd(5)} opens ${String(s.newRooms).padStart(3)} rooms (${(100 * s.newRooms / n).toFixed(0)}%)` + (s.ability ? `, ${world.abilities[s.ability].gates} gates, ${world.abilities[s.ability].neededBy} rooms need it` : ''));
 if (best.overlaid) console.log(`overlay: ${world.trunk.lines.length} trunk lines from ${world.trunk.terminus} to ${world.trunk.lines.map(l => l.zone).join(', ')}; secret gates by biome ${JSON.stringify(best.secrets)}`);
-else if (overlay) console.log(`overlay not applied: it was made for seed ${overlay.seed}`);
+console.log(`rail: ${world.trunk.lines.length} lines from ${world.trunk.terminus} to ${world.trunk.lines.map(l => l.zone).join(', ')}; the core is in ${world.core}`);
+for (const z of zones) console.log(`  ${z.name.padEnd(14)} run ${world.lines[z.id].join(' ')}`);
 { const tally = {}; for (const r of world.rooms) if (r.reason) tally[r.reason] = (tally[r.reason] || 0) + 1;
   console.log('dead ends and doors, by reason:', JSON.stringify(tally)); }
 console.log('contents decided by rule differ from the kit\'s dice in', best.recast.length, 'rooms. Rebuild the ones not yet rebuilt with:\n  node tools/gen-rooms.js --only ' + best.recast.join(','));

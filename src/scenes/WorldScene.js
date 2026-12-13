@@ -27,7 +27,7 @@ const unpack = row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n));
 export class WorldScene extends Phaser.Scene {
   constructor() { super('world'); }
 
-  preload() { preloadHero(this); preloadEnemies(this); this.load.json('pack', 'world/pack.json'); this.load.json('dress', 'dressing/manifest.json');
+  preload() { preloadHero(this); preloadEnemies(this); this.load.json('pack', FLAGS.get('world') === 'web' ? 'world/pack-web.json' : 'world/pack.json');      // `?world=web` is the first world, kept as it was this.load.json('dress', 'dressing/manifest.json');
     this.load.json('terrain', 'terrain/manifest.json');
     this.load.json('walls', 'walls/manifest.json');
     this.load.once('filecomplete-json-walls', (k, t, m) => { for (const p in m.places) this.load.image(`wall_${p}`, `walls/${p}.png`); for (const p of m.surfaces || []) this.load.image(`wsurf_${p}`, `walls/${p}_surface.png`); });
@@ -218,7 +218,7 @@ export class WorldScene extends Phaser.Scene {
       bt.onclick = () => { this.enter(this.firstRoom(b.id), null); bt.blur(); }; el.appendChild(bt);
     }
     let sure = 0; const again = e => { if (!sure++) { e.target.textContent = 'erase the run?'; return; } this.play.wipe(); this.play.save = () => {}; location.hash = ''; location.reload(); }, walk = () => { location.href = location.pathname + '?free'; };
-    for (const [name, fn] of this.free ? [['next room', () => this.step(1)], ['map', () => this.toggleMap()], ['play', () => { location.href = location.pathname; }]] : [['map', () => this.toggleMap()], ['back to bench', () => { this.hp = this.play.hpMax; this.home(); this.say([['BACK AT THE BENCH', 3, '#9fffd8']], 1400); }], ['walk freely', walk], ['new run', again]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = e => { fn(e); bt.blur(); }; el.appendChild(bt); }
+    for (const [name, fn] of this.free ? [['next room', () => this.step(1)], ['map', () => this.toggleMap()], ['play', () => { location.href = location.pathname; }]] : [['map', () => this.toggleMap()], ['back to bench', () => { this.hp = this.play.hpMax; this.home(); this.say([['BACK AT THE BENCH', 3, '#9fffd8']], 1400); }], ['walk freely', walk], ['new run', again], [FLAGS.get('world') === 'web' ? 'new world' : 'first world', () => { location.href = location.pathname + (FLAGS.get('world') === 'web' ? '' : '?world=web'); }]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = e => { fn(e); bt.blur(); }; el.appendChild(bt); }
     const help = document.getElementById('help');
     if (help) help.innerHTML = 'move ← → / A D · jump Z / Space · dash X / Shift · attack C / J · sword E / I · grapple Q / U · shoot V / F · down S / ↓<br>walk out through a gate to change room · ↓ at a door to go in · N next room · B next place · M map (caves, then the whole world) · R back to the last safe spot<br>five health (white pips): enemies and spikes take one, a bench gives them all back · strike the gold caches and chests';
     if (help && !this.free) help.innerHTML = 'move ← → / A D · jump Z / Space · attack C / J · sword E / I · shoot V / F · down S / ↓ · map M<br>find the eight abilities, open the sealed gates, break the core · rest at a bench to save · falling costs a quarter of what she carries · stuck? R goes back to the last safe ground, the button above to the last bench';
