@@ -43,7 +43,7 @@ function wallPlans(has, side) {
   return P;
 }
 
-// opt: { has: { dash, wall, doublejump, swim }, shut: [gate ids that are rock], shrine: { x, y } | null, core: { x, y } | null }
+// opt: { has: { dash, wall, doublejump, swim }, shut: [gate ids that are rock], noDoor: [doors that will not open], shrine: { x, y } | null, core: { x, y } | null }
 export function explore(json, id, opt) {
   const room = new WorldRoom({ ...json, id, grid: json.grid.map(unpack) });
   room.seal(opt.shut || []); room.coat = !!opt.has.swim;
@@ -52,10 +52,10 @@ export function explore(json, id, opt) {
   const snap = () => KEYS.map(k => h[k]);
   const load = s => { for (let i = 0; i < KEYS.length; i++) h[KEYS[i]] = s[i]; h.atk = null; h.grap = null; h.exit = null; h.chain = null; h.aim = null; h.events.length = 0; h.shots.length = 0; };
   const hurt = () => { for (let y = Math.floor(h.y + 0.15); y <= Math.floor(h.y + h.ht - 0.1); y++) for (let x = Math.floor(h.x - M.HW); x <= Math.floor(h.x + M.HW); x++) if (room.hazard(x, y)) return true; return false; };
-  const benches = json.objects.filter(o => o[0] === 'bench'), doors = json.gates.filter(g => g.side === 'D');
+  const benches = json.objects.filter(o => o[0] === 'bench'), doors = json.gates.filter(g => g.side === 'D' && !(opt.noDoor || []).includes(g.id));      // a door that will not open is no way out
   const touch = Hs => {
     if (opt.shrine && Math.abs(h.x - opt.shrine.x) < 0.9 && h.y < opt.shrine.y + 2 && h.y + h.ht > opt.shrine.y) Hs.add('shrine');
-    if (opt.core && Math.abs(h.x - opt.core.x) < 2.2 && Math.abs(h.y - opt.core.y) < 2) Hs.add('core');
+    if (opt.core && h.onGround && Math.abs(h.x - opt.core.x) < 2.2 && Math.abs(h.y - opt.core.y) < 2) Hs.add('core');      // standing by it: it has to be struck
     for (const b of benches) if (Math.abs(h.x - b[1]) < 1 && Math.abs(h.y - b[2]) < 1.5) Hs.add('bench');
   };
   const ids = new Map(), nodes = [], adj = [], via = [], how = [], hits = [], Q = []; let REC = null;

@@ -1,5 +1,6 @@
 // Mending a room the bot could not cross: plan a few thin ledges from where she is held to where she needs to be,
-// put them in, and let the bot prove the room again before they are kept.
+// put them in, and let the bot prove the room again before they are kept. Where no ledge will do it opens a little
+// rock, and where a spike pit is too wide to cross it fills the pit in from one end, a cell at a time.
 import { explore, unpack } from './sim.mjs';
 
 // rows: the grid, top row first. A, B: standing cells [x, y] (y up). Returns [{ x, y, w }] slabs of platform, or null.
@@ -67,19 +68,27 @@ export function planCut(rows, A, B, max = 14) {
 }
 const cutOut = (rows, cells) => { const g = rows.map(r => r.split('')), H = rows.length; for (const [x, y] of cells) g[H - 1 - y][x] = '.'; return g.map(r => r.join('')); };
 
+const fillIn = (rows, cells) => { const g = rows.map(r => r.split('')), H = rows.length; for (const [x, y] of cells) g[H - 1 - y][x] = '#'; return g.map(r => r.join('')); };
+// The ends of every long run of spikes, as the cells to fill for a pit 1, 2 or 3 narrower: the least first.
+function pitEnds(rows) {
+  const H = rows.length, out = [];
+  for (let n = 1; n <= 3; n++) rows.forEach((row, ry) => { for (const m of row.matchAll(/\^{8,}/g)) for (const x0 of [m.index + m[0].length - n, m.index]) out.push(Array.from({ length: n }, (_, i) => [x0 + i, H - 1 - ry])); });
+  return out;
+}
+
 const put = (rows, slabs) => { const g = rows.map(r => r.split('')), H = rows.length; for (const s of slabs) for (let i = 0; i < s.w; i++) g[H - 1 - s.y][s.x + i] = 'p'; return g.map(r => r.join('')); };
 const summary = res => Object.fromEntries(Object.entries(res.starts).filter(([k]) => !k.startsWith('seed:') && k !== '@').map(([k, s]) => [k, { exits: s.exits, doors: s.doors, shrine: s.shrine, core: s.core, stood: s.stood }]));
 const worse = (a, b) => { for (const k in a) { const x = a[k], y = b[k]; if (!y) return true; for (const e of x.exits) if (!y.exits.includes(e)) return true; for (const e of x.doors) if (!y.doors.includes(e)) return true; if ((x.shrine && !y.shrine) || (x.core && !y.core) || y.stood < x.stood - 3) return true; } return false; };
 
 // tasks: [{ has, shut, goal: 'x:g2' | 'd:g9' | 'shrine' | 'core' | 'free', from: [start keys] | 'gates', shrine, core }]
-// Returns { slabs: [[x, y, w]], done: [...], failed: [...] }.
+// Returns { slabs: [[x, y, w]], cuts: [[x, y]], fills: [[x, y]], done: [...], failed: [...] }.
 export function mendRoom(json, id, tasks) {
-  let rows = json.grid.map(unpack); const all = [], cuts = [], done = [], failed = [];
-  const look = (t, grid) => explore({ ...json, grid }, id, { has: t.has, shut: t.shut, shrine: t.shrine, core: t.core, seeds: [t.shrine, t.core].filter(Boolean).map(o => [o.x, o.y]), detail: { from: t.from, goal: t.goal } });
+  let rows = json.grid.map(unpack); const all = [], cuts = [], fills = [], done = [], failed = [];
+  const look = (t, grid) => explore({ ...json, grid }, id, { has: t.has, shut: t.shut, noDoor: t.noDoor, shrine: t.shrine, core: t.core, seeds: [t.shrine, t.core].filter(Boolean).map(o => [o.x, o.y]), detail: { from: t.from, goal: t.goal } });
   const left = res => res.detail.A.length;
   for (const t of tasks) {
     const avoid = new Set(), gate = t.goal.startsWith('x:') ? json.gates.find(g => g.id === t.goal.slice(2)) : null, top = gate && gate.side === 'T' ? [gate.box[0], gate.box[2]] : null;
-    let res = look(t, rows), tries = 0, why = '', cutTried = false;
+    let res = look(t, rows), tries = 0, why = '', cutTried = false, pitTried = false;
     while (left(res) && tries < 12) {
       tries++;
       const plan = planLedges(rows, res.detail.A, res.detail.B, { avoid, top });
@@ -92,9 +101,15 @@ export function mendRoom(json, id, tasks) {
       // no ledge will do: is there rock in the way of a body? open it
       const cut = cutTried ? null : planCut(rows, res.detail.A, res.detail.B); cutTried = true;
       if (cut && cut.length) { const trial = cutOut(rows, cut), res2 = look(t, trial); if (left(res2) < left(res) && !worse(summary(res), summary(res2))) { rows = trial; res = res2; cuts.push(...cut); cutTried = false; continue; } }
+      // a pit she cannot cross: narrow it
+      if (!pitTried) {
+        pitTried = true; let took = false;
+        for (const cells of pitEnds(rows)) { const trial = fillIn(rows, cells), res2 = look(t, trial); if (left(res2) < left(res) && !worse(summary(res), summary(res2))) { rows = trial; res = res2; fills.push(...cells); took = true; break; } }
+        if (took) continue;
+      }
       if (!plan) { why = res.detail.B.length || top ? 'no way to place ledges' : 'nowhere known to climb to'; break; }
     }
     (left(res) ? failed : done).push({ goal: t.goal, has: Object.keys(t.has).join('+') || 'none', left: left(res), why: left(res) ? why || 'ran out of tries' : undefined });
   }
-  return { slabs: all, cuts, done, failed };
+  return { slabs: all, cuts, fills, done, failed };
 }

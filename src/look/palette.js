@@ -8,10 +8,9 @@ export function mix(a, b, t) { const A = hexToRgb(a), B = hexToRgb(b); return rg
 export const num = h => parseInt(h.slice(1), 16);
 
 export function biomeInfo(id) {
-  for (const t of plan.tiers) for (const b of t.biomes) if (b.id === id) return b;
-  return plan.tiers[0].biomes[2];
+  return plan.places.find(b => b.id === id) || plan.places.find(b => b.id === 'trunkways');
 }
-export const biomeIds = plan.tiers.flatMap(t => t.biomes.map(b => b.id));
+export const biomeIds = plan.places.map(b => b.id);
 
 // Guide colours are mid-tone and clearly apart, so a painter (or an image model) can tell every shape from its
 // neighbours. They carry layout, not mood.

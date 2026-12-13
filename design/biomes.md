@@ -1,9 +1,15 @@
 # Biome plan
 
+> **The tiers below are the first plan and no longer hold.** The game is now a run downward (see the README): the
+> places are levels at a depth, joined by lifts, and the abilities are tools kept in vaults that open sealed lifts
+> and branches on later runs. `design/biomes.json` is the plan the worlds are built from: depths, lifts, which tool
+> seals what, and the seeds. What this file still decides is each place's look, hazards and enemy ideas; its room
+> counts, tier table and unlock order are history.
+
 Twelve biomes and a one-room intro, in five tiers. Each tier after the first is opened by one movement ability,
 found at the deepest dead end of the tier before it.
 
-The machine-readable version is `design/biomes.json`. `tools/gen-world.js` reads it to build `world/world.json`.
+`tools/gen-world.js` reads `design/biomes.json` to build `world/world.json`.
 `design/locations.md` describes each biome as a place: what it is, what is in it, what its rooms are built from.
 
 **Where the numbers come from.** Room sizes, enemy density, enemy HP and the share of unlit rooms are the measured

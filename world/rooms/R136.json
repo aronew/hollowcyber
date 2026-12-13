@@ -1,4 +1,4 @@
-{"id":"R136","zone":"driftyard","biome":"mist-canyon","tier":1,"w":40,"h":25,"grid":[
+{"id":"R136","zone":"galleria","biome":"rain-city","tier":0,"w":40,"h":25,"grid":[
 "########################################",
 "########################################",
 "########################################",
@@ -24,4 +24,4 @@
 "########################################",
 "########################################",
 "########################################"
-],"floaty":false,"gates":[{"id":"g303","side":"L","pos":3,"box":[-1,3,0,7],"to":"R34","entry":"g302"}],"objects":[{"kind":"map-seller","x":30,"y":4}],"respawns":[[2.5,3]],"cams":[[7,3,23,14],[23,4,38,14]],"chambers":[[7,3,22,13],[23,4,37,13]],"goal":[23,4,37,13],"seed":137000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g303:L@3>R34"}
+],"floaty":false,"gates":[{"id":"g289","side":"L","pos":3,"box":[-1,3,0,7],"to":"R36","entry":"g288"}],"objects":[{"kind":"health-shard","x":30,"y":4}],"respawns":[[2.5,3]],"cams":[[7,3,23,14],[23,4,38,14]],"chambers":[[7,3,22,13],[23,4,37,13]],"goal":[23,4,37,13],"seed":137000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g289:L@3>R36"}

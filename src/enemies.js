@@ -37,6 +37,13 @@ const FIT = {
   guard: ['Dormant brute', 'Shielded', 'Ambusher', 'Turret', 'Lunger', 'Spawner', 'Ground chaser'],
 };
 const CAP = { Swarm: 2, Spawner: 1, 'Dormant brute': 1, Ambusher: 2, 'Bounce target': 2, Turret: 2 };      // the most of a type in one room
+// A guard (a vault's, a gatehouse's warden, the core's) is one of these kinds from its place, half as big again
+// and three times as hard to put down (its kind's health is taken as between 3 and 6 blows, so that the first warden
+// is a fight and the last is not a wall).
+const GUARDS = ['Ground chaser', 'Lunger', 'Shielded', 'Ground shooter', 'Lobber', 'Dormant brute', 'Hopper', 'Splitter', 'Passive walker'], BIG = 1.5, BIG_HP = 3;
+// Kinds lent to places whose own roster is thin: on the ground (the first level has only its gnats otherwise) or in
+// the air (nothing of the Trunkways' own flies, which left its shafts and open halls empty).
+const LEND = { trunkways: ['glass_gnat', 'neon_vesper', 'ribbon_leech'], intake: ['spore_porter', 'spore_porter', 'springgut', 'rivet_rat', 'sump_pilgrim'], 'null-core': ['chrome_duelist', 'doorbreaker', 'patchwork_eel'], 'proving-stack': ['gutter_maw', 'ash_broker'], driftyard: ['springgut', 'traffic_witch'], fiberwood: ['hookstep'] };
 const BLOOD = ['#e0213f', '#b0122e', '#ff4a5c', '#8c0d25'], STAIN = [0x8a0e26, 0x6d0a1e, 0xa3142e];
 export const HEALTH = 5, INVULN = 65;              // the kit's: five health, 1.3 s safe after a hit
 
@@ -50,13 +57,15 @@ export function preloadEnemies(scene) {
 class Enemy {
   constructor(sys, slug, x, y, o = {}) {
     const d = sys.man[slug];
-    Object.assign(this, { sys, slug, d, x, y, px: x, py: y, vx: 0, vy: 0, dir: o.dir || 1, small: !!o.small, parent: o.parent || null, air: d.air && !o.small });
+    Object.assign(this, { sys, slug, d, x, y, px: x, py: y, vx: 0, vy: 0, dir: o.dir || 1, small: !!o.small, parent: o.parent || null, air: d.air && !o.small, elite: !!o.elite, src: o.src });
     this.brain = o.small ? (d.type === 'Spawner' ? 'grub' : 'mite') : BRAIN[d.type];
-    const k = o.small ? (d.type === 'Spawner' ? 0.22 : 0.36) : 1;
+    const k = o.small ? (d.type === 'Spawner' ? 0.22 : 0.36) : o.elite ? BIG : 1; this.k = o.elite ? BIG : 1;
     this.w = d.w * k; this.h = d.h * k; this.bw = this.w * 0.36; this.bh = this.h * 0.85;      // the body that hits and is hit
     this.pw = Math.min(this.bw, 0.45); this.ph = Math.min(this.bh, 1.5);                         // the body that meets walls
-    // health: a card's "blows" are cuts of her sword (5 each), and each tier of the world adds a sixth; the one-blow kinds stay one blow
-    this.hp = o.small || d.tough <= 1 ? 1 : Math.round(d.tough * 5 * (1 + (sys.room.tier || 0) / 6)); this.immortal = !d.tough;
+    // health: a card's "blows" are cuts of her sword (5 each); each depth of the world adds an eighth and each level of
+    // overclock three tenths; the one-blow kinds stay one blow. A guard has four times its kind's.
+    const hard = (1 + (sys.room.depth || 0) / 8) * (1 + 0.3 * sys.over);
+    this.hp = o.small || (d.tough <= 1 && !o.elite) ? 1 : Math.round(o.elite ? Math.min(6, Math.max(3, d.tough)) * 5 * hard * BIG_HP : d.tough * 5 * hard); this.hpMax = this.hp; this.immortal = !d.tough && !o.elite;
     this.st = ''; this.t = 0; this.cd = 0; this.ai = 0; this.fr = 0; this.ft = 0; this.done = false;
     this.flash = 0; this.lastId = 0; this.dead = false; this.gone = false; this.hidden = false; this.atk = null; this.rot = 0; this.struck = false;
     this.home = [x, y]; this.ph0 = Math.random() * 6.28; this.n = sys.count++;
@@ -115,10 +124,10 @@ class Enemy {
     this.lastId = box.id; this.struck = true;
     if (this.brain === 'shielded' && box.m.name !== 'dive' && ((box.x0 + box.x1) / 2 - this.x) * this.dir > 0 && (box.y0 + box.y1) / 2 < this.y + this.bh) { this.flash = 2; return 'block'; }
     if (this.immortal) return 'hit';
-    this.hp -= box.m.dmg || 1; this.flash = 5;
-    this.sys.wound(this, box.dir || 1, box.m.dmg || 1, this.hp <= 0);
+    const dmg = (box.m.dmg || 1) + this.sys.edge; this.hp -= dmg; this.flash = 5;
+    this.sys.wound(this, box.dir || 1, dmg, this.hp <= 0);
     this.sq = -0.22; this.aware = true;
-    if (this.bw < 0.7 && this.st !== 'hide' && this.st !== 'sleep' && this.brain !== 'turret' && this.brain !== 'bounce') { this.kb = box.dir * 7; if (!WARN.has(this.st) && !STRIKE.has(this.st)) this.stun = 6; }       // light ones stagger and are pushed back
+    if (this.bw < 0.7 && !this.elite && this.st !== 'hide' && this.st !== 'sleep' && this.brain !== 'turret' && this.brain !== 'bounce') { this.kb = box.dir * 7; if (!WARN.has(this.st) && !STRIKE.has(this.st)) this.stun = 6; }       // light ones stagger and are pushed back
     if (this.hp <= 0) { this.die(box.dir); return 'kill'; }
     return 'hit';
   }
@@ -126,7 +135,10 @@ class Enemy {
   die(dir = 1) {
     const d = this.d, last = d.anims.length - 1;
     this.sys.burst(this.x, this.mid(), d.col, this.small ? 5 : 12);
-    this.sys.spill(this.x, this.mid(), this.small ? 1 : Math.max(2, d.tough * 3));           // what it was worth: orbs that fly to her
+    // what it was worth: charge, as orbs that fly to her. More from the tough, from the deep and under overclock
+    const worth = this.small ? 0 : this.elite ? 10 + 3 * (this.sys.room.depth || 0) : Math.max(1, Math.round(d.tough / 2));
+    if (worth) this.sys.spill(this.x, this.mid(), Math.round(worth * (1 + 0.25 * this.sys.over)));
+    if (!this.small) this.sys.fell.push(this);
     if (this.brain === 'splitter') { this.go('split'); this.play(1); this.dead = true; return; }
     if (this.brain === 'grub' || this.brain === 'exploder' && this.st === 'boom') { this.gone = true; return; }
     this.dead = true; this.atk = null; this.go('dead'); this.play(last); this.vx = dir; this.sq = 0.3;      // held white for a moment, then it flies apart
@@ -528,11 +540,12 @@ class Enemy {
 // Everything hostile in the room she is in: the enemies, their shots, and the sparks they throw.
 export class Enemies {
   constructor(scene) {
-    this.scene = scene; this.man = scene.cache.json.get('enemies').enemies; this.list = []; this.shots = []; this.bits = []; this.rings = []; this.chunks = []; this.marks = []; this.drops = []; this.decals = []; this.nums = []; this.orbs = []; this.count = 0; this.depth = 104; this.bounty = 0;
+    this.scene = scene; this.man = scene.cache.json.get('enemies').enemies; this.list = []; this.shots = []; this.bits = []; this.rings = []; this.chunks = []; this.marks = []; this.drops = []; this.decals = []; this.nums = []; this.orbs = []; this.count = 0; this.depth = 104; this.bounty = 0; this.fell = []; this.edge = 0; this.over = 0;
     this.goreTextures();
     this.g = scene.add.graphics().setDepth(152);
     this.pools = {};
     for (const [slug, d] of Object.entries(this.man)) { (this.pools[d.home] ||= []).push(slug, slug, slug); for (const z of d.also) (this.pools[z] ||= []).push(slug); }
+    for (const z in LEND) for (const slug of LEND[z]) if (this.man[slug]) (this.pools[z] ||= []).push(slug);
   }
 
   // The pictures a splash leaves: four blots for a wall, two flat ones for a floor. White, tinted when used.
@@ -582,7 +595,7 @@ export class Enemies {
     for (const e of this.list) e.sprite.destroy(); for (const c of this.chunks) c.im.destroy(); this.list = []; this.shots = []; this.bits = []; this.rings = []; this.chunks = []; this.marks = []; }
   // A kill: the body breaks into the pieces of its own picture, thrown the way the blow went, with a ring and a burst.
   shatter(e, dir) {
-    const d = e.d, fw = d.cw, fh = d.ch, frame = d.anims[e.ai].first + e.fr, k = 1, nx = e.small ? 2 : fw > 60 ? 5 : 4, ny = e.small ? 2 : fh > 50 ? 4 : 3;
+    const d = e.d, fw = d.cw, fh = d.ch, frame = d.anims[e.ai].first + e.fr, k = e.k, nx = e.small ? 2 : fw > 60 ? 5 : 4, ny = e.small ? 2 : fh > 50 ? 4 : 3;
     const ox = (e.dir > 0 ? d.ox : fw - d.ox), left = e.x - ox / TILE * U * k, top = (e.air ? e.y : e.y) + d.oy / TILE * U * k, pw = fw / nx, ph = fh / ny;
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const cx = i * pw, cy = j * ph, mx = cx + pw / 2, my = cy + ph / 2, px = e.dir > 0 ? mx : fw - mx;
@@ -598,18 +611,30 @@ export class Enemies {
 
   // Fill a room: one enemy (or one pack) at each place the room marks, drawn from those that live in its biome.
   // `keep` is where she comes in: nothing is put on top of her. `only` puts one kind everywhere, to look at it ('none' leaves the rooms empty).
-  enter(room, keep, gloom, only) {
-    this.clear(); this.room = room; this.depth = gloom ? 152 : 104;
+  // `gone` is the marks whose enemies she has already put down this run: they do not come back.
+  enter(room, keep, gloom, only, gone) {
+    this.clear(); this.room = room; this.depth = gloom ? 152 : 104; this.fell = [];
     const pool = only === 'none' ? [] : only && this.man[only] ? [only] : this.pools[room.zone] || [];
     if (!pool.length) return;
     let s = (room.seed || 1) * 2654435761 >>> 0; const rand = () => ((s = (s ^ s << 13) >>> 0, s = (s ^ s >>> 17) >>> 0, s = (s ^ s << 5) >>> 0) / 4294967296);
     const had = this.had = {};
-    for (const [kind, ox, oy, fit] of room.objects) {
-      if (kind !== 'enemy') continue;
+    for (const [src, [kind, ox, oy, fit]] of room.objects.entries()) {
+      if (kind !== 'enemy' && kind !== 'elite' || gone && gone.has(src)) continue;
+      this.src = src;
+      if (kind === 'elite') {                                        // a guard: one of the tougher kinds here that walk
+        const x = Math.floor(ox) + 0.5; let y = Math.floor(oy); while (y > 0 && !room.solid(Math.floor(x), y - 1)) y--;
+        let cand = (only && only !== 'none' ? pool : pool.filter(k => GUARDS.includes(this.man[k].type) && !this.man[k].air)).filter(k => !room.boxHit(x - 0.4, y + 0.1, x + 0.4, y + Math.min(this.man[k].h * BIG * 0.8, 2.4)));
+        if (!cand.length) cand = pool.filter(k => !this.man[k].air && this.man[k].tough > 0);
+        if (!cand.length) continue;
+        const strong = cand.filter(k => this.man[k].tough >= 4), best = [...new Set(strong.length ? strong : cand)];      // any of the tougher kinds: each level's warden is its own
+        this.add(best[Math.floor(rand() * best.length)], x, y, { elite: true, src, dir: keep[0] < x ? -1 : 1 }); continue;
+      }
       // the room says what ground this encounter stands on; the kind is one that lives here and suits that ground
       const airy = fit === 'air' || fit === 'shaft' || fit === 'pit', free = k => !(had[this.man[k].type] >= (CAP[this.man[k].type] || 99));
       let cand = only ? pool : pool.filter(k => (FIT[fit] || []).includes(this.man[k].type) && this.man[k].air === airy && free(k));
       if (!cand.length) cand = pool.filter(k => this.man[k].air === airy && free(k) && this.man[k].type !== 'Bounce target');
+      let under = false;                                             // nothing here flies (or no more of them may): something stands under the mark instead
+      if (!cand.length && airy) { cand = pool.filter(k => !this.man[k].air && free(k) && FIT.floor.includes(this.man[k].type)); under = true; }
       if (!cand.length) continue;
       const slug = cand[Math.floor(rand() * cand.length)];
       if (airy && this.man[slug].air) { if (!room.boxHit(ox - 0.5, oy - 0.6, ox + 0.5, oy + 0.6) && !(Math.abs(ox - keep[0]) < 5 && Math.abs(oy - keep[1]) < 4)) this.pack(slug, this.man[slug], ox, oy, room, rand); continue; }
@@ -618,6 +643,7 @@ export class Enemies {
       while (y < room.h - 3 && room.solid(Math.floor(x), y)) y++;
       while (y > 0 && !room.solid(Math.floor(x), y - 1)) y--;
       if (y <= 0 || room.hazard(Math.floor(x), y) || Math.abs(x - keep[0]) < 5 && Math.abs(y - keep[1]) < 4) continue;
+      if (under && this.list.some(e => Math.abs(e.x - x) < 3 && Math.abs(e.y - y) < 2)) continue;
       if (!d.air) { if (!room.boxHit(x - 0.4, y, x + 0.4, y + Math.min(d.h * 0.8, 1.5))) this.pack(slug, d, x, y, room, rand); continue; }
       let lift = { Floater: 2.6, 'Air swooper': 5, 'Air shooter': 3.6, Swarm: 2.4, Teleporter: 1.3, 'Bounce target': 3 }[d.type] || 3;
       while (lift > 1 && room.boxHit(x - 0.6, y + lift - d.h * 0.5, x + 0.6, y + lift + d.h * 0.5)) lift -= 0.5;
@@ -626,7 +652,7 @@ export class Enemies {
   }
   pack(slug, d, x, y, room, rand) {
     const n = d.type === 'Swarm' ? (room.zone === 'intake' ? 1 : 5) : 1; this.had[d.type] = (this.had[d.type] || 0) + 1;
-    for (let i = 0; i < n; i++) { const e = this.add(slug, x + (n > 1 ? (i - 2) * 0.5 : 0), y, { dir: rand() < 0.5 ? -1 : 1 }); if (n > 1 && !d.air && room.boxHit(e.x - 0.3, e.y, e.x + 0.3, e.y + 0.5)) e.x = x; }
+    for (let i = 0; i < n; i++) { const e = this.add(slug, x + (n > 1 ? (i - 2) * 0.5 : 0), y, { dir: rand() < 0.5 ? -1 : 1, src: this.src }); if (n > 1 && !d.air && room.boxHit(e.x - 0.3, e.y, e.x + 0.3, e.y + 0.5)) e.x = x; }
   }
 
   shoot(x, y, vx, vy, o = {}) { this.shots.push({ x, y, vx, vy, r: o.r || 0.2, g: o.g || 0, glob: o.glob, long: o.long, life: 160 }); }
@@ -700,7 +726,12 @@ export class Enemies {
     for (const e of this.list) {
       const s = e.sprite, d = e.d, x = e.px + (e.x - e.px) * a, y = e.py + (e.y - e.py) * a;
       if (e.hidden) { s.setVisible(false); continue; }
-      const ox = d.ox / d.cw, lift = e.rot ? 0.45 : 0, k = 1;
+      const ox = d.ox / d.cw, lift = e.rot ? 0.45 : 0, k = e.k;
+      if (e.elite && !e.dead) {                                       // a guard: a ring on the ground under it, and its health over its head
+        const bx = Math.round(x * T), by = Math.round((H - y) * T), p = 0.6 + 0.4 * Math.sin(time / 200), bw = Math.round(T * 2.4), top = Math.round((H - y - e.bh - 0.9) * T);
+        g.lineStyle(2 * u, 0xff5a6e, 0.35 + 0.3 * p); g.strokeEllipse(bx, by - u, e.bw * 2.6 * T, 6 * u);
+        g.fillStyle(0x05060a, 0.85); g.fillRect(bx - bw / 2 - u, top - u, bw + 2 * u, 5 * u); g.fillStyle(0xff5a6e, 1); g.fillRect(bx - bw / 2, top, Math.max(0, Math.round(bw * e.hp / e.hpMax)), 3 * u);
+      }
       // life in the body: it breathes, leans into its walk, squashes and stretches, hops when it notices her, and shakes before a blow
       const warn = WARN.has(e.st) && !e.dead, vx = (e.x - e.px) / DT, breath = e.dead ? 0 : 0.02 * Math.sin(time / 260 + e.ph0), sq = e.sq + breath;
       const hop = e.notice > 0 ? Math.sin(Math.PI * (1 - e.notice / 16)) * 0.3 : 0, jit = warn ? ((e.t >> 1) % 2 ? 1 : -1) * u : 0;

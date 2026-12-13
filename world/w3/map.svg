@@ -1,0 +1,361 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 1010" width="1480" height="1010" font-family="ui-monospace, Menlo, Consolas, monospace">
+<rect width="1480" height="1010" fill="#0b0d12"/>
+<path d="M604 62 C604 104.5 430 104.5 430 147" stroke="#5b8def" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from The Intake down to Trunkways</title></path>
+<path d="M390 207 C390 244.5 380 244.5 380 282" stroke="#3ddc97" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Trunkways down to Fiberwood</title></path>
+<path d="M409 207 C409 247 440 247 440 287" stroke="#ffb14a" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="6 5" fill="none"><title>lift from Trunkways down to Saltworks, sealed: needs Burst</title></path>
+<path d="M427 207 C427 264.5 1030 264.5 1030 322" stroke="#ff7a5a" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="6 5" fill="none"><title>lift from Trunkways down to Driftyard, sealed: needs Rail Shunt</title></path>
+<path d="M63 322 C63 392 65 392 65 462" stroke="#ff5fa2" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Fiberwood down to The Galleria</title></path>
+<path d="M84 322 C84 384.5 740 384.5 740 447" stroke="#5fd0ff" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="6 5" fill="none"><title>lift from Fiberwood down to Coldsink, sealed: needs Mag-Grip</title></path>
+<path d="M454 332 C454 389.5 800 389.5 800 447" stroke="#ffe14d" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Saltworks down to Chargeworks</title></path>
+<path d="M478 332 C478 389.5 732 389.5 732 447" stroke="#35c9d6" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Saltworks down to Coldsink</title></path>
+<path d="M761 292 C761 369.5 808 369.5 808 447" stroke="#ffe14d" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Driftyard down to Chargeworks</title></path>
+<path d="M786 292 C786 377 73 377 73 462" stroke="#ff5fa2" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Driftyard down to The Galleria</title></path>
+<path d="M103 502 C103 537 265 537 265 572" stroke="#ff7a3d" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from The Galleria down to Furnace Rim</title></path>
+<path d="M124 502 C124 552 875 552 875 602" stroke="#fff2a8" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="6 5" fill="none"><title>lift from The Galleria down to Blackout, sealed: needs Fibre Lantern</title></path>
+<path d="M444 482 C444 542 867 542 867 602" stroke="#7b61c9" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Coldsink down to Blackout</title></path>
+<path d="M468 482 C468 527 273 527 273 572" stroke="#ff7a3d" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Coldsink down to Furnace Rim</title></path>
+<path d="M823 482 C823 527 281 527 281 572" stroke="#ff7a3d" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Chargeworks down to Furnace Rim</title></path>
+<path d="M844 482 C844 542 859 542 859 602" stroke="#fff2a8" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="6 5" fill="none"><title>lift from Chargeworks down to Blackout, sealed: needs Fibre Lantern</title></path>
+<path d="M344 632 C344 697 650 697 650 762" stroke="#aab4ff" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Furnace Rim down to Null Core</title></path>
+<path d="M606 642 C606 702 642 702 642 762" stroke="#aab4ff" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Blackout down to Null Core</title></path>
+<path d="M456 812 C456 847 455 847 455 882" stroke="#ff4d4d" stroke-opacity="0.7" stroke-width="2.2" fill="none"><title>lift from Null Core down to Proving Stack</title></path>
+<rect x="440" y="50" width="75" height="20" fill="#8d99ae" fill-opacity="0.5" stroke="#8d99ae" stroke-width="2.4"><title>R0 The Intake relay 75x20</title></rect>
+<text x="443" y="60" font-size="8" fill="#8d99ae" fill-opacity="0.8">R0 relay</text>
+<rect x="515" y="50" width="55" height="20" fill="#8d99ae" fill-opacity="0.24" stroke="#8d99ae" stroke-width="1.2"><title>R1 The Intake  55x20</title></rect>
+<text x="518" y="60" font-size="8" fill="#8d99ae" fill-opacity="0.8">R1</text>
+<rect x="570" y="40" width="65" height="25" fill="#8d99ae" fill-opacity="0.24" stroke="#8d99ae" stroke-width="2.4"><title>R2 The Intake gatehouse 65x25</title></rect>
+<text x="573" y="50" font-size="8" fill="#8d99ae" fill-opacity="0.8">R2 gate</text>
+<rect x="420" y="130" width="50" height="20" fill="#5b8def" fill-opacity="0.5" stroke="#5b8def" stroke-width="2.4"><title>R3 Trunkways relay 50x20</title></rect>
+<text x="423" y="140" font-size="8" fill="#5b8def" fill-opacity="0.8">R3 relay</text>
+<rect x="470" y="125" width="55" height="25" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R4 Trunkways  55x25</title></rect>
+<text x="473" y="135" font-size="8" fill="#5b8def" fill-opacity="0.8">R4</text>
+<circle cx="511" cy="147" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R132: health-shard</title></circle>
+<rect x="525" y="130" width="70" height="25" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R5 Trunkways  70x25</title></rect>
+<text x="528" y="140" font-size="8" fill="#5b8def" fill-opacity="0.8">R5</text>
+<rect x="560" y="155" width="30" height="45" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R6 Trunkways  30x45</title></rect>
+<text x="563" y="165" font-size="8" fill="#5b8def" fill-opacity="0.8">R6</text>
+<rect x="495" y="180" width="65" height="20" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R7 Trunkways  65x20</title></rect>
+<text x="498" y="190" font-size="8" fill="#5b8def" fill-opacity="0.8">R7</text>
+<rect x="445" y="185" width="50" height="20" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R8 Trunkways  50x20</title></rect>
+<text x="448" y="195" font-size="8" fill="#5b8def" fill-opacity="0.8">R8</text>
+<rect x="370" y="185" width="75" height="25" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="2.4"><title>R9 Trunkways gatehouse 75x25</title></rect>
+<text x="373" y="195" font-size="8" fill="#5b8def" fill-opacity="0.8">R9 gate</text>
+<rect x="590" y="170" width="55" height="20" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R10 Trunkways  55x20</title></rect>
+<text x="593" y="180" font-size="8" fill="#5b8def" fill-opacity="0.8">R10</text>
+<rect x="645" y="170" width="55" height="25" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R11 Trunkways vault 55x25</title></rect>
+<text x="648" y="180" font-size="8" fill="#5b8def" fill-opacity="0.8">R11</text>
+<path d="M672.5 175.5 L679.5 182.5 L672.5 189.5 L665.5 182.5 Z" fill="#ffb14a" stroke="#0b0d12"/><text x="672.5" y="171.5" font-size="11" font-weight="700" text-anchor="middle" fill="#ffb14a" stroke="#0b0d12" stroke-width="3" paint-order="stroke">Burst</text>
+<rect x="340" y="265" width="50" height="20" fill="#3ddc97" fill-opacity="0.5" stroke="#3ddc97" stroke-width="2.4"><title>R12 Fiberwood relay 50x20</title></rect>
+<text x="343" y="275" font-size="8" fill="#3ddc97" fill-opacity="0.8">R12 relay</text>
+<rect x="270" y="265" width="70" height="25" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="1.2"><title>R13 Fiberwood  70x25</title></rect>
+<text x="273" y="275" font-size="8" fill="#3ddc97" fill-opacity="0.8">R13</text>
+<rect x="210" y="270" width="60" height="25" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="1.2"><title>R14 Fiberwood  60x25</title></rect>
+<text x="213" y="280" font-size="8" fill="#3ddc97" fill-opacity="0.8">R14</text>
+<circle cx="231" cy="292" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R133: chest</title></circle>
+<rect x="165" y="295" width="65" height="25" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="1.2"><title>R15 Fiberwood  65x25</title></rect>
+<text x="168" y="305" font-size="8" fill="#3ddc97" fill-opacity="0.8">R15</text>
+<rect x="105" y="300" width="60" height="20" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="1.2"><title>R16 Fiberwood  60x20</title></rect>
+<text x="108" y="310" font-size="8" fill="#3ddc97" fill-opacity="0.8">R16</text>
+<rect x="40" y="300" width="65" height="25" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="2.4"><title>R17 Fiberwood gatehouse 65x25</title></rect>
+<text x="43" y="310" font-size="8" fill="#3ddc97" fill-opacity="0.8">R17 gate</text>
+<rect x="155" y="250" width="75" height="20" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="1.2"><title>R18 Fiberwood  75x20</title></rect>
+<text x="158" y="260" font-size="8" fill="#3ddc97" fill-opacity="0.8">R18</text>
+<rect x="105" y="250" width="50" height="25" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="1.2"><title>R19 Fiberwood vault 50x25</title></rect>
+<text x="108" y="260" font-size="8" fill="#3ddc97" fill-opacity="0.8">R19</text>
+<path d="M130 255.5 L137 262.5 L130 269.5 L123 262.5 Z" fill="#fff2a8" stroke="#0b0d12"/><text x="130" y="251.5" font-size="11" font-weight="700" text-anchor="middle" fill="#fff2a8" stroke="#0b0d12" stroke-width="3" paint-order="stroke">Fibre Lantern</text>
+<rect x="430" y="270" width="50" height="20" fill="#e8e4c9" fill-opacity="0.5" stroke="#e8e4c9" stroke-width="2.4"><title>R20 Saltworks relay 50x20</title></rect>
+<text x="433" y="280" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R20 relay</text>
+<rect x="480" y="270" width="50" height="20" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="1.2"><title>R21 Saltworks  50x20</title></rect>
+<text x="483" y="280" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R21</text>
+<rect x="530" y="275" width="60" height="20" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="1.2"><title>R22 Saltworks  60x20</title></rect>
+<text x="533" y="285" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R22</text>
+<rect x="555" y="295" width="35" height="45" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="1.2"><title>R23 Saltworks  35x45</title></rect>
+<text x="558" y="305" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R23</text>
+<rect x="500" y="315" width="55" height="20" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="1.2"><title>R24 Saltworks  55x20</title></rect>
+<text x="503" y="325" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R24</text>
+<rect x="516" y="314" width="6" height="6" fill="#7dffb0" stroke="#0b0d12"><title>R24 to R93: sealed, needs doublejump</title></rect>
+<rect x="430" y="310" width="70" height="25" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="2.4"><title>R25 Saltworks gatehouse 70x25</title></rect>
+<text x="433" y="320" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R25 gate</text>
+<rect x="590" y="275" width="55" height="20" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="1.2"><title>R26 Saltworks  55x20</title></rect>
+<text x="593" y="285" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R26</text>
+<rect x="645" y="275" width="50" height="25" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="1.2"><title>R27 Saltworks vault 50x25</title></rect>
+<text x="648" y="285" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R27</text>
+<path d="M670 280.5 L677 287.5 L670 294.5 L663 287.5 Z" fill="#5fd0ff" stroke="#0b0d12"/><text x="670" y="276.5" font-size="11" font-weight="700" text-anchor="middle" fill="#5fd0ff" stroke="#0b0d12" stroke-width="3" paint-order="stroke">Mag-Grip</text>
+<rect x="990" y="305" width="50" height="20" fill="#b08968" fill-opacity="0.5" stroke="#b08968" stroke-width="2.4"><title>R28 Driftyard relay 50x20</title></rect>
+<text x="993" y="315" font-size="8" fill="#b08968" fill-opacity="0.8">R28 relay</text>
+<rect x="925" y="300" width="65" height="25" fill="#b08968" fill-opacity="0.24" stroke="#b08968" stroke-width="1.2"><title>R29 Driftyard  65x25</title></rect>
+<text x="928" y="310" font-size="8" fill="#b08968" fill-opacity="0.8">R29</text>
+<rect x="860" y="300" width="65" height="20" fill="#b08968" fill-opacity="0.24" stroke="#b08968" stroke-width="1.2"><title>R30 Driftyard  65x20</title></rect>
+<text x="863" y="310" font-size="8" fill="#b08968" fill-opacity="0.8">R30</text>
+<rect x="810" y="280" width="65" height="20" fill="#b08968" fill-opacity="0.24" stroke="#b08968" stroke-width="1.2"><title>R31 Driftyard  65x20</title></rect>
+<text x="813" y="290" font-size="8" fill="#b08968" fill-opacity="0.8">R31</text>
+<rect x="735" y="270" width="75" height="25" fill="#b08968" fill-opacity="0.24" stroke="#b08968" stroke-width="2.4"><title>R32 Driftyard gatehouse 75x25</title></rect>
+<text x="738" y="280" font-size="8" fill="#b08968" fill-opacity="0.8">R32 gate</text>
+<rect x="55" y="445" width="50" height="20" fill="#ff5fa2" fill-opacity="0.5" stroke="#ff5fa2" stroke-width="2.4"><title>R33 The Galleria relay 50x20</title></rect>
+<text x="58" y="455" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R33 relay</text>
+<rect x="105" y="440" width="75" height="25" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="1.2"><title>R34 The Galleria  75x25</title></rect>
+<text x="108" y="450" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R34</text>
+<rect x="143" y="439" width="6" height="6" fill="#5fd0ff" stroke="#0b0d12"><title>R34 to R105: sealed, needs wall</title></rect>
+<rect x="180" y="445" width="75" height="25" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="1.2"><title>R35 The Galleria  75x25</title></rect>
+<text x="183" y="455" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R35</text>
+<circle cx="229" cy="467" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R136: health-shard</title></circle>
+<rect x="220" y="470" width="35" height="40" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="1.2"><title>R36 The Galleria  35x40</title></rect>
+<text x="223" y="480" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R36</text>
+<rect x="250" y="490" width="6" height="6" fill="#6fe3e0" stroke="#0b0d12"><title>R36 to R103: sealed, needs swim</title></rect>
+<rect x="145" y="475" width="75" height="30" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="1.2"><title>R37 The Galleria  75x30</title></rect>
+<text x="148" y="485" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R37</text>
+<rect x="80" y="480" width="65" height="25" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="2.4"><title>R38 The Galleria gatehouse 65x25</title></rect>
+<text x="83" y="490" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R38 gate</text>
+<rect x="255" y="450" width="75" height="25" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="1.2"><title>R39 The Galleria  75x25</title></rect>
+<text x="258" y="460" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R39</text>
+<rect x="330" y="450" width="50" height="25" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="1.2"><title>R40 The Galleria vault 50x25</title></rect>
+<text x="333" y="460" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R40</text>
+<path d="M355 455.5 L362 462.5 L355 469.5 L348 462.5 Z" fill="#ff7a5a" stroke="#0b0d12"/><text x="355" y="451.5" font-size="11" font-weight="700" text-anchor="middle" fill="#ff7a5a" stroke="#0b0d12" stroke-width="3" paint-order="stroke">Rail Shunt</text>
+<rect x="700" y="430" width="50" height="20" fill="#35c9d6" fill-opacity="0.5" stroke="#35c9d6" stroke-width="2.4"><title>R41 Coldsink relay 50x20</title></rect>
+<text x="703" y="440" font-size="8" fill="#35c9d6" fill-opacity="0.8">R41 relay</text>
+<rect x="650" y="430" width="50" height="20" fill="#35c9d6" fill-opacity="0.24" stroke="#35c9d6" stroke-width="1.2"><title>R42 Coldsink  50x20</title></rect>
+<text x="653" y="440" font-size="8" fill="#35c9d6" fill-opacity="0.8">R42</text>
+<rect x="590" y="435" width="60" height="20" fill="#35c9d6" fill-opacity="0.1" stroke="#35c9d6" stroke-width="1.2"><title>R43 Coldsink  60x20 unlit</title></rect>
+<text x="593" y="445" font-size="8" fill="#35c9d6" fill-opacity="0.8">R43</text>
+<rect x="550" y="455" width="60" height="20" fill="#35c9d6" fill-opacity="0.24" stroke="#35c9d6" stroke-width="1.2"><title>R44 Coldsink  60x20</title></rect>
+<text x="553" y="465" font-size="8" fill="#35c9d6" fill-opacity="0.8">R44</text>
+<rect x="490" y="460" width="60" height="20" fill="#35c9d6" fill-opacity="0.24" stroke="#35c9d6" stroke-width="1.2"><title>R45 Coldsink  60x20</title></rect>
+<text x="493" y="470" font-size="8" fill="#35c9d6" fill-opacity="0.8">R45</text>
+<rect x="541" y="475" width="6" height="6" fill="#ff5fa8" stroke="#0b0d12"><title>R45 to R108: sealed, needs shadowdash</title></rect>
+<circle cx="515" cy="477" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R137: chest</title></circle>
+<rect x="420" y="460" width="70" height="25" fill="#35c9d6" fill-opacity="0.24" stroke="#35c9d6" stroke-width="2.4"><title>R46 Coldsink gatehouse 70x25</title></rect>
+<text x="423" y="470" font-size="8" fill="#35c9d6" fill-opacity="0.8">R46 gate</text>
+<rect x="525" y="435" width="45" height="20" fill="#35c9d6" fill-opacity="0.24" stroke="#35c9d6" stroke-width="1.2"><title>R47 Coldsink  45x20</title></rect>
+<text x="528" y="445" font-size="8" fill="#35c9d6" fill-opacity="0.8">R47</text>
+<rect x="475" y="430" width="50" height="25" fill="#35c9d6" fill-opacity="0.24" stroke="#35c9d6" stroke-width="1.2"><title>R48 Coldsink vault 50x25</title></rect>
+<text x="478" y="440" font-size="8" fill="#35c9d6" fill-opacity="0.8">R48</text>
+<path d="M500 435.5 L507 442.5 L500 449.5 L493 442.5 Z" fill="#7dffb0" stroke="#0b0d12"/><text x="500" y="431.5" font-size="11" font-weight="700" text-anchor="middle" fill="#7dffb0" stroke="#0b0d12" stroke-width="3" paint-order="stroke">Thruster</text>
+<rect x="790" y="430" width="50" height="20" fill="#ffe14d" fill-opacity="0.5" stroke="#ffe14d" stroke-width="2.4"><title>R49 Chargeworks relay 50x20</title></rect>
+<text x="793" y="440" font-size="8" fill="#ffe14d" fill-opacity="0.8">R49 relay</text>
+<rect x="840" y="430" width="75" height="25" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="1.2"><title>R50 Chargeworks  75x25</title></rect>
+<text x="843" y="440" font-size="8" fill="#ffe14d" fill-opacity="0.8">R50</text>
+<rect x="915" y="435" width="70" height="20" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="1.2"><title>R51 Chargeworks  70x20</title></rect>
+<text x="918" y="445" font-size="8" fill="#ffe14d" fill-opacity="0.8">R51</text>
+<rect x="920" y="455" width="70" height="25" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="1.2"><title>R52 Chargeworks  70x25</title></rect>
+<text x="923" y="465" font-size="8" fill="#ffe14d" fill-opacity="0.8">R52</text>
+<rect x="865" y="460" width="55" height="20" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="1.2"><title>R53 Chargeworks  55x20</title></rect>
+<text x="868" y="470" font-size="8" fill="#ffe14d" fill-opacity="0.8">R53</text>
+<rect x="800" y="460" width="65" height="25" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="2.4"><title>R54 Chargeworks gatehouse 65x25</title></rect>
+<text x="803" y="470" font-size="8" fill="#ffe14d" fill-opacity="0.8">R54 gate</text>
+<rect x="970" y="415" width="55" height="20" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="1.2"><title>R55 Chargeworks  55x20</title></rect>
+<text x="973" y="425" font-size="8" fill="#ffe14d" fill-opacity="0.8">R55</text>
+<rect x="915" y="410" width="55" height="25" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="1.2"><title>R56 Chargeworks vault 55x25</title></rect>
+<text x="918" y="420" font-size="8" fill="#ffe14d" fill-opacity="0.8">R56</text>
+<path d="M942.5 415.5 L949.5 422.5 L942.5 429.5 L935.5 422.5 Z" fill="#c58bff" stroke="#0b0d12"/><text x="942.5" y="411.5" font-size="11" font-weight="700" text-anchor="middle" fill="#c58bff" stroke="#0b0d12" stroke-width="3" paint-order="stroke">Pile Driver</text>
+<rect x="255" y="555" width="50" height="20" fill="#ff7a3d" fill-opacity="0.5" stroke="#ff7a3d" stroke-width="2.4"><title>R57 Furnace Rim relay 50x20</title></rect>
+<text x="258" y="565" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R57 relay</text>
+<rect x="305" y="555" width="50" height="20" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="1.2"><title>R58 Furnace Rim  50x20</title></rect>
+<text x="308" y="565" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R58</text>
+<rect x="350" y="567" width="6" height="6" fill="#ff7a5a" stroke="#0b0d12"><title>R58 to R115: sealed, needs longdash</title></rect>
+<rect x="325" y="575" width="30" height="35" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="1.2"><title>R59 Furnace Rim  30x35</title></rect>
+<text x="328" y="585" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R59</text>
+<rect x="355" y="585" width="50" height="20" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="1.2"><title>R60 Furnace Rim  50x20</title></rect>
+<text x="358" y="595" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R60</text>
+<rect x="375" y="605" width="30" height="35" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="1.2"><title>R61 Furnace Rim  30x35</title></rect>
+<text x="378" y="615" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R61</text>
+<rect x="310" y="610" width="65" height="25" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="2.4"><title>R62 Furnace Rim gatehouse 65x25</title></rect>
+<text x="313" y="620" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R62 gate</text>
+<rect x="250" y="575" width="75" height="25" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="1.2"><title>R63 Furnace Rim  75x25</title></rect>
+<text x="253" y="585" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R63</text>
+<rect x="195" y="575" width="55" height="25" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="1.2"><title>R64 Furnace Rim vault 55x25</title></rect>
+<text x="198" y="585" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R64</text>
+<path d="M222.5 580.5 L229.5 587.5 L222.5 594.5 L215.5 587.5 Z" fill="#6fe3e0" stroke="#0b0d12"/><text x="222.5" y="576.5" font-size="11" font-weight="700" text-anchor="middle" fill="#6fe3e0" stroke="#0b0d12" stroke-width="3" paint-order="stroke">Ceramic Coat</text>
+<rect x="835" y="585" width="50" height="20" fill="#7b61c9" fill-opacity="0.5" stroke="#7b61c9" stroke-width="2.4"><title>R65 Blackout relay 50x20</title></rect>
+<text x="838" y="595" font-size="8" fill="#7b61c9" fill-opacity="0.8">R65 relay</text>
+<rect x="780" y="590" width="55" height="20" fill="#7b61c9" fill-opacity="0.24" stroke="#7b61c9" stroke-width="1.2"><title>R66 Blackout  55x20</title></rect>
+<text x="783" y="600" font-size="8" fill="#7b61c9" fill-opacity="0.8">R66</text>
+<rect x="730" y="595" width="50" height="20" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.2"><title>R67 Blackout  50x20 unlit</title></rect>
+<text x="733" y="605" font-size="8" fill="#7b61c9" fill-opacity="0.8">R67</text>
+<rect x="700" y="615" width="45" height="20" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.2"><title>R68 Blackout  45x20 unlit</title></rect>
+<text x="703" y="625" font-size="8" fill="#7b61c9" fill-opacity="0.8">R68</text>
+<rect x="640" y="620" width="60" height="20" fill="#7b61c9" fill-opacity="0.24" stroke="#7b61c9" stroke-width="1.2"><title>R69 Blackout  60x20</title></rect>
+<text x="643" y="630" font-size="8" fill="#7b61c9" fill-opacity="0.8">R69</text>
+<rect x="643" y="619" width="6" height="6" fill="#fff2a8" stroke="#0b0d12"><title>R69 to R119: sealed, needs light</title></rect>
+<rect x="570" y="620" width="70" height="25" fill="#7b61c9" fill-opacity="0.24" stroke="#7b61c9" stroke-width="2.4"><title>R70 Blackout gatehouse 70x25</title></rect>
+<text x="573" y="630" font-size="8" fill="#7b61c9" fill-opacity="0.8">R70 gate</text>
+<rect x="745" y="615" width="60" height="20" fill="#7b61c9" fill-opacity="0.24" stroke="#7b61c9" stroke-width="1.2"><title>R71 Blackout  60x20</title></rect>
+<text x="748" y="625" font-size="8" fill="#7b61c9" fill-opacity="0.8">R71</text>
+<rect x="805" y="610" width="50" height="25" fill="#7b61c9" fill-opacity="0.24" stroke="#7b61c9" stroke-width="1.2"><title>R72 Blackout vault 50x25</title></rect>
+<text x="808" y="620" font-size="8" fill="#7b61c9" fill-opacity="0.8">R72</text>
+<path d="M830 615.5 L837 622.5 L830 629.5 L823 622.5 Z" fill="#ff5fa8" stroke="#0b0d12"/><text x="830" y="611.5" font-size="11" font-weight="700" text-anchor="middle" fill="#ff5fa8" stroke="#0b0d12" stroke-width="3" paint-order="stroke">Phase Shift</text>
+<rect x="610" y="745" width="50" height="20" fill="#aab4ff" fill-opacity="0.5" stroke="#aab4ff" stroke-width="2.4"><title>R73 Null Core relay 50x20</title></rect>
+<text x="613" y="755" font-size="8" fill="#aab4ff" fill-opacity="0.8">R73 relay</text>
+<rect x="550" y="740" width="60" height="25" fill="#aab4ff" fill-opacity="0.24" stroke="#aab4ff" stroke-width="1.2"><title>R74 Null Core  60x25</title></rect>
+<text x="553" y="750" font-size="8" fill="#aab4ff" fill-opacity="0.8">R74</text>
+<rect x="576" y="760" width="6" height="6" fill="#c58bff" stroke="#0b0d12"><title>R74 to R124: sealed, needs dive</title></rect>
+<rect x="490" y="745" width="60" height="25" fill="#aab4ff" fill-opacity="0.24" stroke="#aab4ff" stroke-width="1.2"><title>R75 Null Core  60x25</title></rect>
+<text x="493" y="755" font-size="8" fill="#aab4ff" fill-opacity="0.8">R75</text>
+<rect x="490" y="770" width="30" height="45" fill="#aab4ff" fill-opacity="0.1" stroke="#aab4ff" stroke-width="1.2"><title>R76 Null Core  30x45 unlit</title></rect>
+<text x="493" y="780" font-size="8" fill="#aab4ff" fill-opacity="0.8">R76</text>
+<rect x="515" y="795" width="6" height="6" fill="#ffb14a" stroke="#0b0d12"><title>R76 to R123: sealed, needs dash</title></rect>
+<rect x="420" y="790" width="70" height="25" fill="#aab4ff" fill-opacity="0.24" stroke="#aab4ff" stroke-width="2.4"><title>R77 Null Core gatehouse 70x25</title></rect>
+<text x="423" y="800" font-size="8" fill="#aab4ff" fill-opacity="0.8">R77 gate</text>
+<rect x="445" y="865" width="50" height="20" fill="#ff4d4d" fill-opacity="0.5" stroke="#ff4d4d" stroke-width="2.4"><title>R78 Proving Stack relay 50x20</title></rect>
+<text x="448" y="875" font-size="8" fill="#ff4d4d" fill-opacity="0.8">R78 relay</text>
+<rect x="495" y="865" width="50" height="20" fill="#ff4d4d" fill-opacity="0.24" stroke="#ff4d4d" stroke-width="1.2"><title>R79 Proving Stack  50x20</title></rect>
+<text x="498" y="875" font-size="8" fill="#ff4d4d" fill-opacity="0.8">R79</text>
+<rect x="505" y="885" width="35" height="40" fill="#ff4d4d" fill-opacity="0.24" stroke="#ff4d4d" stroke-width="1.2"><title>R80 Proving Stack  35x40</title></rect>
+<text x="508" y="895" font-size="8" fill="#ff4d4d" fill-opacity="0.8">R80</text>
+<rect x="510" y="920" width="6" height="6" fill="#9aa3b2" stroke="#0b0d12"><title>R80 to R127: sealed, needs lever</title></rect>
+<rect x="540" y="895" width="65" height="25" fill="#ff4d4d" fill-opacity="0.24" stroke="#ff4d4d" stroke-width="1.2"><title>R81 Proving Stack  65x25</title></rect>
+<text x="543" y="905" font-size="8" fill="#ff4d4d" fill-opacity="0.8">R81</text>
+<rect x="565" y="920" width="35" height="40" fill="#ff4d4d" fill-opacity="0.24" stroke="#ff4d4d" stroke-width="1.2"><title>R82 Proving Stack  35x40</title></rect>
+<text x="568" y="930" font-size="8" fill="#ff4d4d" fill-opacity="0.8">R82</text>
+<rect x="600" y="935" width="60" height="25" fill="#ff4d4d" fill-opacity="0.24" stroke="#ff4d4d" stroke-width="1.2"><title>R83 Proving Stack  60x25</title></rect>
+<text x="603" y="945" font-size="8" fill="#ff4d4d" fill-opacity="0.8">R83</text>
+<circle cx="630" cy="947.5" r="8" fill="none" stroke="#ff5fa8" stroke-width="2"/><text x="630" y="935.5" font-size="12" font-weight="700" text-anchor="middle" fill="#ff5fa8" stroke="#0b0d12" stroke-width="3" paint-order="stroke">THE CORE</text>
+<rect x="500" y="200" width="70" height="20" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R84 Trunkways  70x20 · health-shard</title></rect>
+<text x="503" y="210" font-size="8" fill="#5b8def" fill-opacity="0.8">R84</text>
+<rect x="445" y="100" width="50" height="25" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R85 Trunkways  50x25</title></rect>
+<text x="448" y="110" font-size="8" fill="#5b8def" fill-opacity="0.8">R85</text>
+<circle cx="466" cy="122" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R131: chest</title></circle>
+<rect x="495" y="105" width="50" height="20" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R86 Trunkways  50x20 · chest</title></rect>
+<text x="498" y="115" font-size="8" fill="#5b8def" fill-opacity="0.8">R86</text>
+<rect x="595" y="140" width="65" height="20" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R87 Trunkways  65x20</title></rect>
+<text x="598" y="150" font-size="8" fill="#5b8def" fill-opacity="0.8">R87</text>
+<rect x="660" y="145" width="45" height="20" fill="#5b8def" fill-opacity="0.24" stroke="#5b8def" stroke-width="1.2"><title>R88 Trunkways  45x20 · energy-shard</title></rect>
+<text x="663" y="155" font-size="8" fill="#5b8def" fill-opacity="0.8">R88</text>
+<rect x="135" y="320" width="60" height="20" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="1.2"><title>R89 Fiberwood  60x20</title></rect>
+<text x="138" y="330" font-size="8" fill="#3ddc97" fill-opacity="0.8">R89</text>
+<rect x="130" y="340" width="50" height="20" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="1.2"><title>R90 Fiberwood  50x20</title></rect>
+<text x="133" y="350" font-size="8" fill="#3ddc97" fill-opacity="0.8">R90</text>
+<rect x="85" y="340" width="45" height="20" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="1.2"><title>R91 Fiberwood  45x20 · chest</title></rect>
+<text x="88" y="350" font-size="8" fill="#3ddc97" fill-opacity="0.8">R91</text>
+<rect x="295" y="290" width="40" height="20" fill="#3ddc97" fill-opacity="0.24" stroke="#3ddc97" stroke-width="1.2"><title>R92 Fiberwood  40x20 · health-shard</title></rect>
+<text x="298" y="300" font-size="8" fill="#3ddc97" fill-opacity="0.8">R92</text>
+<rect x="500" y="295" width="55" height="20" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="1.2"><title>R93 Saltworks  55x20</title></rect>
+<text x="503" y="305" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R93</text>
+<circle cx="510" cy="312" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R134: energy-shard</title></circle>
+<rect x="565" y="340" width="50" height="20" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="1.2"><title>R94 Saltworks  50x20</title></rect>
+<text x="568" y="350" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R94</text>
+<rect x="520" y="345" width="45" height="20" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="1.2"><title>R95 Saltworks  45x20 · charm</title></rect>
+<text x="523" y="355" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R95</text>
+<rect x="490" y="250" width="40" height="20" fill="#e8e4c9" fill-opacity="0.24" stroke="#e8e4c9" stroke-width="1.2"><title>R96 Saltworks  40x20 · health-shard</title></rect>
+<text x="493" y="260" font-size="8" fill="#e8e4c9" fill-opacity="0.8">R96</text>
+<rect x="900" y="280" width="50" height="20" fill="#b08968" fill-opacity="0.24" stroke="#b08968" stroke-width="1.2"><title>R97 Driftyard  50x20</title></rect>
+<text x="903" y="290" font-size="8" fill="#b08968" fill-opacity="0.8">R97</text>
+<rect x="930" y="260" width="45" height="20" fill="#b08968" fill-opacity="0.24" stroke="#b08968" stroke-width="1.2"><title>R98 Driftyard  45x20</title></rect>
+<text x="933" y="270" font-size="8" fill="#b08968" fill-opacity="0.8">R98</text>
+<circle cx="962" cy="277" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R135: chest</title></circle>
+<rect x="955" y="280" width="40" height="20" fill="#b08968" fill-opacity="0.24" stroke="#b08968" stroke-width="1.2"><title>R99 Driftyard  40x20 · chest</title></rect>
+<text x="958" y="290" font-size="8" fill="#b08968" fill-opacity="0.8">R99</text>
+<rect x="940" y="325" width="50" height="25" fill="#b08968" fill-opacity="0.24" stroke="#b08968" stroke-width="1.2"><title>R100 Driftyard  50x25</title></rect>
+<text x="943" y="335" font-size="8" fill="#b08968" fill-opacity="0.8">R100</text>
+<rect x="990" y="330" width="40" height="20" fill="#b08968" fill-opacity="0.24" stroke="#b08968" stroke-width="1.2"><title>R101 Driftyard  40x20 · energy-shard</title></rect>
+<text x="993" y="340" font-size="8" fill="#b08968" fill-opacity="0.8">R101</text>
+<rect x="780" y="300" width="50" height="20" fill="#b08968" fill-opacity="0.24" stroke="#b08968" stroke-width="1.2"><title>R102 Driftyard  50x20 · chest</title></rect>
+<text x="783" y="310" font-size="8" fill="#b08968" fill-opacity="0.8">R102</text>
+<rect x="255" y="480" width="50" height="20" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="1.2"><title>R103 The Galleria  50x20 · charm</title></rect>
+<text x="258" y="490" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R103</text>
+<rect x="115" y="505" width="50" height="20" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="1.2"><title>R104 The Galleria  50x20 · health-shard</title></rect>
+<text x="118" y="515" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R104</text>
+<rect x="135" y="415" width="70" height="25" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="1.2"><title>R105 The Galleria  70x25</title></rect>
+<text x="138" y="425" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R105</text>
+<rect x="160" y="395" width="45" height="20" fill="#ff5fa2" fill-opacity="0.24" stroke="#ff5fa2" stroke-width="1.2"><title>R106 The Galleria  45x20 · charm</title></rect>
+<text x="163" y="405" font-size="8" fill="#ff5fa2" fill-opacity="0.8">R106</text>
+<rect x="570" y="415" width="55" height="20" fill="#35c9d6" fill-opacity="0.1" stroke="#35c9d6" stroke-width="1.2"><title>R107 Coldsink  55x20 unlit</title></rect>
+<text x="573" y="425" font-size="8" fill="#35c9d6" fill-opacity="0.8">R107</text>
+<rect x="525" y="480" width="40" height="20" fill="#35c9d6" fill-opacity="0.24" stroke="#35c9d6" stroke-width="1.2"><title>R108 Coldsink  40x20 · charm</title></rect>
+<text x="528" y="490" font-size="8" fill="#35c9d6" fill-opacity="0.8">R108</text>
+<rect x="685" y="450" width="40" height="20" fill="#35c9d6" fill-opacity="0.24" stroke="#35c9d6" stroke-width="1.2"><title>R109 Coldsink  40x20 · charm</title></rect>
+<text x="688" y="460" font-size="8" fill="#35c9d6" fill-opacity="0.8">R109</text>
+<rect x="525" y="415" width="45" height="20" fill="#35c9d6" fill-opacity="0.24" stroke="#35c9d6" stroke-width="1.2"><title>R110 Coldsink  45x20</title></rect>
+<text x="528" y="425" font-size="8" fill="#35c9d6" fill-opacity="0.8">R110</text>
+<rect x="890" y="480" width="50" height="25" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="1.2"><title>R111 Chargeworks  50x25</title></rect>
+<text x="893" y="490" font-size="8" fill="#ffe14d" fill-opacity="0.8">R111</text>
+<rect x="840" y="490" width="50" height="20" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="1.2"><title>R112 Chargeworks  50x20</title></rect>
+<text x="843" y="500" font-size="8" fill="#ffe14d" fill-opacity="0.8">R112</text>
+<circle cx="868" cy="507" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R138: energy-shard</title></circle>
+<rect x="815" y="410" width="50" height="20" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="1.2"><title>R113 Chargeworks  50x20</title></rect>
+<text x="818" y="420" font-size="8" fill="#ffe14d" fill-opacity="0.8">R113</text>
+<rect x="865" y="405" width="50" height="20" fill="#ffe14d" fill-opacity="0.24" stroke="#ffe14d" stroke-width="1.2"><title>R114 Chargeworks  50x20 · health-shard</title></rect>
+<text x="868" y="415" font-size="8" fill="#ffe14d" fill-opacity="0.8">R114</text>
+<rect x="355" y="555" width="40" height="20" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="1.2"><title>R115 Furnace Rim  40x20 · charm</title></rect>
+<text x="358" y="565" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R115</text>
+<rect x="405" y="585" width="75" height="20" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="1.2"><title>R116 Furnace Rim  75x20</title></rect>
+<text x="408" y="595" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R116</text>
+<circle cx="427" cy="602" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R139: chest</title></circle>
+<rect x="480" y="580" width="50" height="20" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="1.2"><title>R117 Furnace Rim  50x20 · chest</title></rect>
+<text x="483" y="590" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R117</text>
+<rect x="360" y="640" width="40" height="20" fill="#ff7a3d" fill-opacity="0.24" stroke="#ff7a3d" stroke-width="1.2"><title>R118 Furnace Rim  40x20 · energy-shard</title></rect>
+<text x="363" y="650" font-size="8" fill="#ff7a3d" fill-opacity="0.8">R118</text>
+<rect x="610" y="600" width="45" height="20" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.2"><title>R119 Blackout  45x20 unlit · charm</title></rect>
+<text x="613" y="610" font-size="8" fill="#7b61c9" fill-opacity="0.8">R119</text>
+<rect x="680" y="595" width="50" height="20" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.2"><title>R120 Blackout  50x20 unlit · chest</title></rect>
+<text x="683" y="605" font-size="8" fill="#7b61c9" fill-opacity="0.8">R120</text>
+<rect x="780" y="570" width="45" height="20" fill="#7b61c9" fill-opacity="0.1" stroke="#7b61c9" stroke-width="1.2"><title>R121 Blackout  45x20 unlit</title></rect>
+<text x="783" y="580" font-size="8" fill="#7b61c9" fill-opacity="0.8">R121</text>
+<circle cx="809" cy="587" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R140: health-shard</title></circle>
+<rect x="740" y="570" width="40" height="20" fill="#7b61c9" fill-opacity="0.24" stroke="#7b61c9" stroke-width="1.2"><title>R122 Blackout  40x20 · health-shard</title></rect>
+<text x="743" y="580" font-size="8" fill="#7b61c9" fill-opacity="0.8">R122</text>
+<rect x="520" y="785" width="50" height="20" fill="#aab4ff" fill-opacity="0.24" stroke="#aab4ff" stroke-width="1.2"><title>R123 Null Core  50x20 · charm</title></rect>
+<text x="523" y="795" font-size="8" fill="#aab4ff" fill-opacity="0.8">R123</text>
+<rect x="560" y="765" width="45" height="20" fill="#aab4ff" fill-opacity="0.24" stroke="#aab4ff" stroke-width="1.2"><title>R124 Null Core  45x20</title></rect>
+<text x="563" y="775" font-size="8" fill="#aab4ff" fill-opacity="0.8">R124</text>
+<circle cx="586" cy="782" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R141: chest</title></circle>
+<rect x="510" y="710" width="75" height="30" fill="#aab4ff" fill-opacity="0.24" stroke="#aab4ff" stroke-width="1.2"><title>R125 Null Core  75x30</title></rect>
+<text x="513" y="720" font-size="8" fill="#aab4ff" fill-opacity="0.8">R125</text>
+<rect x="495" y="690" width="50" height="20" fill="#aab4ff" fill-opacity="0.24" stroke="#aab4ff" stroke-width="1.2"><title>R126 Null Core  50x20 · charm</title></rect>
+<text x="498" y="700" font-size="8" fill="#aab4ff" fill-opacity="0.8">R126</text>
+<rect x="505" y="925" width="60" height="20" fill="#ff4d4d" fill-opacity="0.24" stroke="#ff4d4d" stroke-width="1.2"><title>R127 Proving Stack  60x20</title></rect>
+<text x="508" y="935" font-size="8" fill="#ff4d4d" fill-opacity="0.8">R127</text>
+<rect x="430" y="930" width="75" height="20" fill="#ff4d4d" fill-opacity="0.24" stroke="#ff4d4d" stroke-width="1.2"><title>R128 Proving Stack  75x20</title></rect>
+<text x="433" y="940" font-size="8" fill="#ff4d4d" fill-opacity="0.8">R128</text>
+<circle cx="461" cy="947" r="2.4" fill="#0b0d12" stroke="#e6e9ef"><title>door to R142: energy-shard</title></circle>
+<rect x="415" y="950" width="50" height="20" fill="#ff4d4d" fill-opacity="0.24" stroke="#ff4d4d" stroke-width="1.2"><title>R129 Proving Stack  50x20 · health-shard</title></rect>
+<text x="418" y="960" font-size="8" fill="#ff4d4d" fill-opacity="0.8">R129</text>
+<rect x="480" y="845" width="50" height="20" fill="#ff4d4d" fill-opacity="0.24" stroke="#ff4d4d" stroke-width="1.2"><title>R130 Proving Stack  50x20 · chest</title></rect>
+<text x="483" y="855" font-size="8" fill="#ff4d4d" fill-opacity="0.8">R130</text>
+<text x="440" y="42" font-size="15" font-weight="700" fill="#8d99ae" stroke="#0b0d12" stroke-width="4" paint-order="stroke">THE INTAKE</text>
+<text x="420" y="122" font-size="15" font-weight="700" fill="#5b8def" stroke="#0b0d12" stroke-width="4" paint-order="stroke">TRUNKWAYS</text>
+<text x="340" y="257" font-size="15" font-weight="700" fill="#3ddc97" stroke="#0b0d12" stroke-width="4" paint-order="stroke">FIBERWOOD</text>
+<text x="430" y="262" font-size="15" font-weight="700" fill="#e8e4c9" stroke="#0b0d12" stroke-width="4" paint-order="stroke">SALTWORKS</text>
+<text x="990" y="297" font-size="15" font-weight="700" fill="#b08968" stroke="#0b0d12" stroke-width="4" paint-order="stroke">DRIFTYARD</text>
+<text x="55" y="437" font-size="15" font-weight="700" fill="#ff5fa2" stroke="#0b0d12" stroke-width="4" paint-order="stroke">THE GALLERIA</text>
+<text x="700" y="422" font-size="15" font-weight="700" fill="#35c9d6" stroke="#0b0d12" stroke-width="4" paint-order="stroke">COLDSINK</text>
+<text x="790" y="422" font-size="15" font-weight="700" fill="#ffe14d" stroke="#0b0d12" stroke-width="4" paint-order="stroke">CHARGEWORKS</text>
+<text x="255" y="547" font-size="15" font-weight="700" fill="#ff7a3d" stroke="#0b0d12" stroke-width="4" paint-order="stroke">FURNACE RIM</text>
+<text x="835" y="577" font-size="15" font-weight="700" fill="#7b61c9" stroke="#0b0d12" stroke-width="4" paint-order="stroke">BLACKOUT</text>
+<text x="610" y="737" font-size="15" font-weight="700" fill="#aab4ff" stroke="#0b0d12" stroke-width="4" paint-order="stroke">NULL CORE</text>
+<text x="445" y="857" font-size="15" font-weight="700" fill="#ff4d4d" stroke="#0b0d12" stroke-width="4" paint-order="stroke">PROVING STACK</text>
+<text x="1090" y="46" font-size="20" font-weight="700" fill="#ffffff">THE DESCENT</text>
+<text x="1090" y="73" font-size="12" font-weight="400" fill="#9aa3b2">seed 211 · 143 rooms · every run starts at the top</text>
+<text x="1090" y="100" font-size="12" font-weight="700" fill="#9aa3b2">LEVELS (depth · rooms · lifts down)</text>
+<rect x="1090" y="108" width="14" height="12" fill="#8d99ae" fill-opacity="0.35" stroke="#8d99ae"/><text x="1112" y="119" font-size="13" fill="#e6e9ef">The Intake</text><text x="1260" y="119" font-size="12" fill="#9aa3b2">depth 0 · 2</text>
+<text x="1112" y="134" font-size="10.5" fill="#6d7686">down to Trunkways</text>
+<rect x="1090" y="142" width="14" height="12" fill="#5b8def" fill-opacity="0.35" stroke="#5b8def"/><text x="1112" y="153" font-size="13" fill="#e6e9ef">Trunkways</text><text x="1260" y="153" font-size="12" fill="#9aa3b2">depth 1 · 15</text>
+<text x="1112" y="168" font-size="10.5" fill="#6d7686">down to Fiberwood, Saltworks (Burst), Driftyard (Rail Shunt) · vault: Burst</text>
+<rect x="1090" y="176" width="14" height="12" fill="#3ddc97" fill-opacity="0.35" stroke="#3ddc97"/><text x="1112" y="187" font-size="13" fill="#e6e9ef">Fiberwood</text><text x="1260" y="187" font-size="12" fill="#9aa3b2">depth 2 · 12</text>
+<text x="1112" y="202" font-size="10.5" fill="#6d7686">down to The Galleria, Coldsink (Mag-Grip) · vault: Fibre Lantern</text>
+<rect x="1090" y="210" width="14" height="12" fill="#e8e4c9" fill-opacity="0.35" stroke="#e8e4c9"/><text x="1112" y="221" font-size="13" fill="#e6e9ef">Saltworks</text><text x="1260" y="221" font-size="12" fill="#9aa3b2">depth 2 · 12</text>
+<text x="1112" y="236" font-size="10.5" fill="#6d7686">down to Chargeworks, Coldsink · vault: Mag-Grip</text>
+<rect x="1090" y="244" width="14" height="12" fill="#b08968" fill-opacity="0.35" stroke="#b08968"/><text x="1112" y="255" font-size="13" fill="#e6e9ef">Driftyard</text><text x="1260" y="255" font-size="12" fill="#9aa3b2">depth 2 · 11</text>
+<text x="1112" y="270" font-size="10.5" fill="#6d7686">down to Chargeworks, The Galleria</text>
+<rect x="1090" y="278" width="14" height="12" fill="#ff5fa2" fill-opacity="0.35" stroke="#ff5fa2"/><text x="1112" y="289" font-size="13" fill="#e6e9ef">The Galleria</text><text x="1260" y="289" font-size="12" fill="#9aa3b2">depth 3 · 12</text>
+<text x="1112" y="304" font-size="10.5" fill="#6d7686">down to Furnace Rim, Blackout (Fibre Lantern) · vault: Rail Shunt</text>
+<rect x="1090" y="312" width="14" height="12" fill="#35c9d6" fill-opacity="0.35" stroke="#35c9d6"/><text x="1112" y="323" font-size="13" fill="#e6e9ef">Coldsink</text><text x="1260" y="323" font-size="12" fill="#9aa3b2">depth 3 · 12</text>
+<text x="1112" y="338" font-size="10.5" fill="#6d7686">down to Blackout, Furnace Rim · vault: Thruster</text>
+<rect x="1090" y="346" width="14" height="12" fill="#ffe14d" fill-opacity="0.35" stroke="#ffe14d"/><text x="1112" y="357" font-size="13" fill="#e6e9ef">Chargeworks</text><text x="1260" y="357" font-size="12" fill="#9aa3b2">depth 3 · 12</text>
+<text x="1112" y="372" font-size="10.5" fill="#6d7686">down to Furnace Rim, Blackout (Fibre Lantern) · vault: Pile Driver</text>
+<rect x="1090" y="380" width="14" height="12" fill="#ff7a3d" fill-opacity="0.35" stroke="#ff7a3d"/><text x="1112" y="391" font-size="13" fill="#e6e9ef">Furnace Rim</text><text x="1260" y="391" font-size="12" fill="#9aa3b2">depth 4 · 12</text>
+<text x="1112" y="406" font-size="10.5" fill="#6d7686">down to Null Core · vault: Ceramic Coat</text>
+<rect x="1090" y="414" width="14" height="12" fill="#7b61c9" fill-opacity="0.35" stroke="#7b61c9"/><text x="1112" y="425" font-size="13" fill="#e6e9ef">Blackout</text><text x="1260" y="425" font-size="12" fill="#9aa3b2">depth 4 · 12</text>
+<text x="1112" y="440" font-size="10.5" fill="#6d7686">down to Null Core · vault: Phase Shift</text>
+<rect x="1090" y="448" width="14" height="12" fill="#aab4ff" fill-opacity="0.35" stroke="#aab4ff"/><text x="1112" y="459" font-size="13" fill="#e6e9ef">Null Core</text><text x="1260" y="459" font-size="12" fill="#9aa3b2">depth 5 · 9</text>
+<text x="1112" y="474" font-size="10.5" fill="#6d7686">down to Proving Stack</text>
+<rect x="1090" y="482" width="14" height="12" fill="#ff4d4d" fill-opacity="0.35" stroke="#ff4d4d"/><text x="1112" y="493" font-size="13" fill="#e6e9ef">Proving Stack</text><text x="1260" y="493" font-size="12" fill="#9aa3b2">depth 6 · 10</text>
+<text x="1112" y="508" font-size="10.5" fill="#6d7686">the core</text>
+<text x="1090" y="535" font-size="12" font-weight="700" fill="#9aa3b2">MARKS</text>
+<path d="M1090 549 h14" stroke="#e6e9ef" stroke-width="2.2"/><text x="1112" y="554" font-size="13" fill="#e6e9ef">lift, open on the first run</text>
+<path d="M1090 549 h14" stroke="#ffb14a" stroke-width="1.6" stroke-dasharray="4 3"/><text x="1112" y="574" font-size="13" fill="#e6e9ef">lift sealed by a tool (its colour)</text>
+<rect x="1093" y="545" width="7" height="7" fill="#c58bff"/><text x="1112" y="594" font-size="13" fill="#e6e9ef">sealed branch: a tool opens it</text>
+<path d="M1097 543 l6 6 l-6 6 l-6 -6 Z" fill="#5fd0ff"/><text x="1112" y="614" font-size="13" fill="#e6e9ef">vault: a tool, kept for good</text>
+<circle cx="1097" cy="549" r="3" fill="#0b0d12" stroke="#e6e9ef"/><text x="1112" y="634" font-size="13" fill="#e6e9ef">door to a side room</text>
+<text x="1090" y="664" font-size="11" font-weight="400" fill="#9aa3b2">1 px = 1 tile · a screen is 29 x 17 tiles</text>
+<rect x="1090" y="676" width="29.2" height="16.6" fill="none" stroke="#9aa3b2"/>
+</svg>

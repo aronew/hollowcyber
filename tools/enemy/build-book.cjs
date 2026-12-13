@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..'), M = require('./roster.cjs');
 const plan = JSON.parse(fs.readFileSync(path.join(ROOT, 'design', 'biomes.json'), 'utf8'));
-const places = plan.tiers.flatMap(t => t.biomes), placeName = id => places.find(b => b.id === id).name;
+const places = plan.places, placeName = id => places.find(b => b.id === id).name;
 const tiles = px => (px / M.TILE).toFixed(1);
 
 const STYLE = e => [

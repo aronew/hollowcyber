@@ -1,17 +1,18 @@
-// Packs the world for the game: every room's grid, gates and contents in one file (public/world/pack.json).
+// Packs a world for the game: every room's grid, gates and contents in one file (public/world/pack-<n>.json).
 // Rows are run-length coded ("12#30.5#"), which takes the 1.7 MB of room files down to a few hundred kB.
-//   node tools/pack-world.js
+//   node tools/pack-world.js [--world N]
 const fs = require('node:fs');
-const world = JSON.parse(fs.readFileSync('world/world.json', 'utf8'));
-const plan = JSON.parse(fs.readFileSync('design/biomes.json', 'utf8'));
+const P = require('./paths.js'), NO = P.worldNo(), WD = P.worldDir(NO);
+const world = JSON.parse(fs.readFileSync(WD + '/world.json', 'utf8'));
+const plan = JSON.parse(fs.readFileSync(P.root + '/design/biomes.json', 'utf8'));
 const rle = row => row.replace(/(.)\1+/g, (m, c) => m.length + c);
-const rooms = {}, count = {}, fixed = { spikesCut: 0, pocketsFilled: 0, reasons: 0, branchesFilled: 0, cellsFilled: 0, chests: 0, enemies: 0, guards: 0, anchors: 0 };
+const rooms = {}, count = {}, fixed = { spikesCut: 0, pocketsFilled: 0, reasons: 0, branchesFilled: 0, cellsFilled: 0, chests: 0, enemies: 0, elites: 0, guards: 0, anchors: 0 };
 
 // The kit's movement proof, with the roof closed the way tools/gen-rooms.js closes it. Returns 1 when every pair of
 // gates still connects. Proving is slow, so what was decided for a room is remembered in world/trims.json and used
 // again while the room's grid and gates are the same.
 const path = require('node:path'), KIT = require('./kit.js'), RB = require(path.join(KIT.dir, 'scripts', 'room.js'));
-const trimFile = 'world/trims.json', trims = fs.existsSync(trimFile) ? JSON.parse(fs.readFileSync(trimFile, 'utf8')) : {}; let trimsChanged = false;
+const trimFile = WD + '/trims.json', trims = fs.existsSync(trimFile) ? JSON.parse(fs.readFileSync(trimFile, 'utf8')) : {}; let trimsChanged = false;
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
 function prove(r, grid) {
   const base = RB.abilitiesForTier(r.tier || 0), room = { ...r, grid }, tops = r.gates.filter(g => g.side === 'T');
@@ -23,16 +24,19 @@ function prove(r, grid) {
 // The builder's rooms are blockouts: right in their shape, careless in what they hold. Each room is finished here,
 // by rule, so the room files stay as the builder made them and every placed thing has a reason:
 //   spikes     ones hanging in mid-air are taken out
+//   things     what the builder set inside rock or over a pit is moved to the nearest standing place
 //   pockets    air that no gate connects to is filled with rock
 //   dead ends  a branch off the way through a room, or a room with one gate, must hold something worth the walk.
 //              Where the builder left nothing, a cache of currency goes at its far end (a chest in the deep ones)
-//   enemies    the builder's marks are dropped. Encounters are set along the way through the room at a steady
-//              pace, each tagged with the ground it stands on (run, floor, perch, air, shaft, pit) so the game can
-//              pick a kind that suits it; rewards get a guard
+//   enemies    the builder's marks are dropped. Every room of a run is fought through, from the first one: an
+//              encounter every dozen tiles of the way or so, closer together the deeper the level, each tagged
+//              with the ground it stands on (run, floor, perch, air, shaft, pit) so the game can pick a kind that
+//              suits it; rewards get a guard. Relays and the small rooms behind doors are left in peace
+//   elites     a vault's tool, a gatehouse's lifts and the core each have a guard that has to fall first
 //   anchors    grapple points go only where they do something: over a gap, and above a ledge too tall to jump
 const REWARD = new Set(['bench', 'pickup', 'currency-rock', 'health-shard', 'energy-shard', 'charm', 'chest', 'stash', 'ability', 'arena', 'energy-totem', 'npc', 'map-seller', 'shop', 'rescue']);
 const GUARDED = new Set(['chest', 'charm', 'health-shard', 'energy-shard']);
-function tidy(r) {
+function tidy(r, wr) {
   const W = r.w, H = r.h, g = r.grid.map(row => row.split(''));
   let seed = (r.seed || 1) * 2654435761 >>> 0; const rand = () => ((seed = (seed ^ seed << 13) >>> 0, seed = (seed ^ seed >>> 17) >>> 0, seed = (seed ^ seed << 5) >>> 0) / 4294967296);
   const ch = (x, y) => (x < 0 || x >= W || y < 0 || y >= H ? '#' : g[H - 1 - y][x]), set = (x, y, c) => { g[H - 1 - y][x] = c; };
@@ -89,11 +93,12 @@ function tidy(r) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!solid(ch(x, y)) && !open[at(x, y)]) { set(x, y, '#'); fixed.pocketsFilled++; }
   const isOpen = (x, y) => x >= 0 && x < W && y >= 0 && y < H && open[at(x, y)] === 1;
   const floor = (x, y) => x > 1 && x < W - 2 && y > 0 && y < H - 3 && isOpen(x, y) && ch(x, y) === '.' && solid(ch(x, y - 1)) && ch(x, y + 1) === '.' && ch(x, y + 2) === '.';
-  const hostile = r.objects.some(o => o.kind === 'enemy');           // the builder says which rooms are peaceful; that is kept
+  const hostile = !wr.relay && !wr.interior, depth = wr.depth || 0;
   // a thing the builder set inside rock (it piles steps into a chamber after it has placed things there) is moved to
   // the nearest standing place. An ability is never dropped: the run depends on it.
+  const STANDS = new Set(['ability', 'chest', 'currency-rock', 'bench', 'shop', 'health-shard', 'energy-shard', 'charm']);       // these stand on ground, never over a pit
   const settle = o => {
-    if (typeof o.x !== 'number') return false; const x0 = Math.floor(o.x), y0 = Math.floor(o.y); if (isOpen(x0, y0)) return true;
+    if (typeof o.x !== 'number') return false; const x0 = Math.floor(o.x), y0 = Math.floor(o.y); if (STANDS.has(o.kind) ? floor(x0, y0) : isOpen(x0, y0)) return true;
     let best = null, bd = 1e9; for (let y = 1; y < H - 3; y++) for (let x = 2; x < W - 2; x++) if (floor(x, y)) { const d = Math.abs(x - x0) + 2 * Math.abs(y - y0); if (d < bd) { bd = d; best = [x, y]; } }
     if (!best || (o.kind !== 'ability' && bd > 12)) return false;
     o.x = best[0] + 0.5; o.y = best[1]; fixed.moved = (fixed.moved || 0) + 1; return true;
@@ -166,8 +171,8 @@ function tidy(r) {
   for (const b of branches) if (!b.has && !b.gone && b.tip >= 0 && (b === kept1 || b.depth >= 20)) { objects.push({ kind: b.depth >= 45 ? 'chest' : 'currency-rock', x: b.tip % W + 0.5, y: (b.tip - b.tip % W) / W }); fixed.reasons++; }
 
   // encounters
-  const gates = r.gates.map(gt => [(gt.box[0] + gt.box[2]) / 2, (gt.box[1] + gt.box[3]) / 2]), kept = [];
-  const apart = (x, y, d = 8) => gates.every(([gx, gy]) => Math.abs(gx - x) > 8 || Math.abs(gy - y) > 5) && kept.every(([kx, ky]) => Math.abs(kx - x) > d || Math.abs(ky - y) > 4);
+  const gates = r.gates.map(gt => [(gt.box[0] + gt.box[2]) / 2, (gt.box[1] + gt.box[3]) / 2]), kept = [], bosses = [];
+  const apart = (x, y, d = 5) => gates.every(([gx, gy]) => Math.abs(gx - x) > 8 || Math.abs(gy - y) > 5) && kept.every(([kx, ky]) => Math.abs(kx - x) > d || Math.abs(ky - y) > 4) && bosses.every(([kx, ky]) => Math.abs(kx - x) > 9 || Math.abs(ky - y) > 5);
   const size = (x, y) => { let a = x, b = x; while (x - a < 20 && floor(a - 1, y)) a--; while (b - x < 20 && floor(b + 1, y)) b++; return b - a + 1; };
   const place = (x, y) => {                                          // what kind of ground is under this piece of the way
     for (let d = 0; d <= 12; d++) {
@@ -183,16 +188,45 @@ function tidy(r) {
     let a = x, b = x; while (x - a < 8 && isOpen(a - 1, y)) a--; while (b - x < 8 && isOpen(b + 1, y)) b++;
     return isOpen(x, y + 1) && isOpen(x, y - 1) && rand() < 0.5 ? { fit: b - a <= 7 ? 'shaft' : 'air', x: x + 0.5, y: y + 0.5 } : null;
   };
+  // the guards: each stands a few steps before what it keeps, on the way she comes in by
+  if (wr.elite) {
+    const core = wr.id === world.core ? objects.filter(o => o.kind === 'chest')[0] : null, tool = objects.find(o => o.kind === 'ability');
+    // the core, and a tool in its vault, stand in the middle of a clear stretch of floor: there is a fight to be had round them.
+    // The core takes the stretch furthest from the way in, so that the last room is crossed to reach it.
+    const clear = (x, y, n) => { for (let d = -n; d <= n; d++) if (!floor(x + d, y)) return false; return true; };
+    for (const [o, n] of [[core, 3], [tool, 2]]) {
+      if (!o || (o !== core && clear(Math.floor(o.x), Math.floor(o.y), n))) continue;
+      let best = null, bd = 1e9; for (let y = 1; y < H - 3; y++) for (let x = 2; x < W - 2; x++) if (clear(x, y, n) && fromGate.dist[at(x, y)] >= 0) { const d = o === core ? -fromGate.dist[at(x, y)] : Math.abs(x - o.x) + 3 * Math.abs(y - o.y); if (d < bd) { bd = d; best = [x, y]; } }
+      if (best) { o.x = best[0] + 0.5; o.y = best[1]; fixed.moved = (fixed.moved || 0) + 1; }
+    }
+    if (core) core.kind = 'core';
+    const lifts = r.gates.filter(gt => gt.lift).map(gt => ({ x: (gt.box[0] + gt.box[2]) / 2, y: gt.box[1] }));
+    const keeps = core ? [core] : tool ? [tool] : lifts.length ? [lifts[Math.floor(lifts.length / 2)]] : [];
+    for (let k = 0; k < wr.elite && keeps.length; k++) {
+      let c = at(Math.floor(keeps[0].x), Math.floor(keeps[0].y)), spot = null;
+      if (fromGate.dist[c] < 0) { let best = -1; for (let i = 0; i < W * H; i++) if (fromGate.dist[i] >= 0 && floor(i % W, (i - i % W) / W) && (best < 0 || Math.abs(i % W - keeps[0].x) + Math.abs((i - i % W) / W - keeps[0].y) < Math.abs(best % W - keeps[0].x) + Math.abs((best - best % W) / W - keeps[0].y))) best = i; c = best; }
+      for (let i = 0; i < 6 + 7 * k && c >= 0 && fromGate.par[c] >= 0; i++) c = fromGate.par[c];
+      for (let i = 0; i < 40 && c >= 0 && !spot; i++, c = fromGate.par[c]) {
+        for (let d = 0; d <= 10 && !spot; d++) { const x = c % W, fy = (c - x) / W - d; if (floor(x, fy) && size(x, fy) >= 4 && bosses.every(([bx]) => Math.abs(bx - x) > 4) && gates.every(([gx, gy]) => Math.abs(gx - x) > 6 || Math.abs(gy - fy) > 5 || lifts.some(l => Math.abs(l.x - gx) < 0.1))) spot = [x + 0.5, fy]; if (solid(ch(x, (c - x) / W - d))) break; }
+      }
+      if (!spot) continue;
+      bosses.push(spot); objects.push({ kind: 'elite', x: spot[0], y: spot[1], fit: 'guard' }); fixed.elites++;
+    }
+    if (bosses.length < wr.elite) console.log('  no place for a guard in', wr.id);
+  }
   const walked = new Uint8Array(W * H), walks = paths.slice();
   for (const b of branches) if (!b.gone && b.depth >= 24 && b.tip >= 0) { const p = []; for (let c = b.tip; c >= 0; c = off.par[c]) p.push(c); walks.push(p.reverse()); }      // and the way into each deep branch
+  const gap = () => Math.max(8, 13 - depth) + Math.floor(rand() * 5);
   for (const p of hostile ? walks : []) {
-    let next = 12 + Math.floor(rand() * 6), n = 0;
+    let next = 9 + Math.floor(rand() * 4), n = 0, pair = false;
     for (const c of p) {
       if (walked[c]) continue; walked[c] = 1;
       if (++n < next) continue;
       const x = c % W, y = (c - x) / W, s = place(x, y);
-      if (!s || !apart(s.x, s.y)) continue;                           // try the next step of the way
-      kept.push([s.x, s.y]); objects.push({ kind: 'enemy', ...s }); fixed.enemies++; n = 0; next = 28 + Math.floor(rand() * 14);
+      if (!s || !apart(s.x, s.y, pair ? 2 : 5)) continue;              // try the next step of the way
+      kept.push([s.x, s.y]); objects.push({ kind: 'enemy', ...s }); fixed.enemies++; n = 0;
+      pair = !pair && depth >= 2 && rand() < 0.12 + 0.04 * depth;      // deeper down, some come in twos
+      next = pair ? 3 : gap();
     }
   }
   for (const o of hostile ? objects.filter(o => GUARDED.has(o.kind)) : []) {       // a guard a few steps before each reward
@@ -228,36 +262,63 @@ function tidy(r) {
 // Ledges the QA bot added (tools/qa/repair.mjs) where a room could not be crossed, or held her for good: thin slabs
 // of platform, each proven by the bot with the game's own movement. They are kept for a room only while the room
 // under them is the same.
-const ledgeFile = 'world/ledges.json', ledges = fs.existsSync(ledgeFile) ? JSON.parse(fs.readFileSync(ledgeFile, 'utf8')) : { rooms: {} };
+const ledgeFile = WD + '/ledges.json', ledges = fs.existsSync(ledgeFile) ? JSON.parse(fs.readFileSync(ledgeFile, 'utf8')) : { rooms: {} };
 function ledge(r) {
   const L = ledges.rooms[r.id], key = hash(r.grid.join('') + JSON.stringify(r.gates)); r.ledgeKey = key;
   if (!L || L.key !== key) return;
   const g = r.grid.map(row => row.split('')), taken = new Set();
   for (const [x, y] of L.cuts || []) { g[r.h - 1 - y][x] = '.'; fixed.cuts = (fixed.cuts || 0) + 1; }
+  for (const [x, y] of L.fills || []) { g[r.h - 1 - y][x] = '#'; fixed.fills = (fixed.fills || 0) + 1; }
   for (const [x, y, w] of L.slabs) for (let i = 0; i < w; i++) { g[r.h - 1 - y][x + i] = 'p'; taken.add((x + i) + ',' + y); fixed.ledges = (fixed.ledges || 0) + 1; }
   r.grid = g.map(row => row.join('')); r.objects = r.objects.filter(o => !taken.has(Math.floor(o.x) + ',' + Math.floor(o.y)));
 }
 
+// A relay is where a level begins: nothing hunts her there. It holds a dock (rest: health and patches whole, the
+// charge she carries banked) and a stall; the first one, where every run starts, also holds the uplinks, where banked
+// charge buys what lasts from run to run. They stand in a row along the floor, clear of the doors.
+function furnish(r, wr) {
+  const W = r.w, H = r.h, ch = (x, y) => (x < 0 || x >= W || y < 0 || y >= H ? '#' : r.grid[H - 1 - y][x]), rock = c => c === '#' || c === 'p';
+  const stand = x => { for (let y = 1; y < H - 4; y++) if (rock(ch(x, y - 1)) && [0, 1, 2].every(d => ch(x, y + d) === '.')) return y; return -1; };
+  const doors = r.gates.filter(g => g.side === 'D').map(g => (g.box[0] + g.box[2]) / 2), out = r.gates.find(g => g.side !== 'D');
+  const ok = []; for (let x = wr.home ? 12 : 4; x < W - 6; x++) { const y = stand(x); if (y > 0 && stand(x - 1) === y && stand(x + 1) === y && doors.every(d => Math.abs(d - x - 0.5) > 3)) ok.push([x, y]); }
+  const things = wr.home ? [['bench'], ['uplink', 'patch'], ['uplink', 'plate'], ['uplink', 'edge'], ['uplink', 'keep'], ['uplink', 'over'], ['shop']] : [['bench'], ['shop']];
+  if (out && out.side === 'L') things.reverse();                     // the stall is by the way out, the dock at the far end
+  const lo = ok[0][0], hi = ok[ok.length - 1][0], put = [];
+  things.forEach(([kind, what], i) => {
+    const want = lo + (i + 0.5) * (hi - lo) / things.length; let best = null;
+    for (const [x, y] of ok) if (put.every(p => Math.abs(p - x) >= 4) && (!best || Math.abs(x - want) < Math.abs(best[0] - want))) best = [x, y];
+    if (!best) { console.log('  no room for', kind, what || '', 'in', wr.id); return; }
+    put.push(best[0]); r.objects.push(what ? { kind, x: best[0] + 0.5, y: best[1], fit: what } : { kind, x: best[0] + 0.5, y: best[1] });
+  });
+}
+
 for (const wr of world.rooms) {
-  const r = JSON.parse(fs.readFileSync(`world/rooms/${wr.id}.json`, 'utf8'));
-  tidy(r); ledge(r);
-  count[r.zone] = (count[r.zone] || 0) + 1;
+  const r = JSON.parse(fs.readFileSync(`${WD}/rooms/${wr.id}.json`, 'utf8'));
+  tidy(r, wr);
+  if (wr.relay) { r.objects = r.objects.filter(o => o.kind === 'anchor'); furnish(r, wr); }
+  ledge(r);
+  count[wr.place || r.zone] = (count[wr.place || r.zone] || 0) + 1;
   rooms[r.id] = {
-    zone: r.zone, tier: r.tier, w: r.w, h: r.h, seed: r.seed, dark: !!r.dark, grid: r.grid.map(rle),
+    zone: r.zone, place: wr.place || r.zone, depth: wr.depth || 0, w: r.w, h: r.h, seed: r.seed, dark: !!r.dark, grid: r.grid.map(rle),
     gates: r.gates, objects: r.objects.map(o => (o.fit ? [o.kind, o.x, o.y, o.fit] : [o.kind, o.x, o.y])), respawns: r.respawns,
-    map: [wr.x, wr.y], ledgeKey: r.ledgeKey, interior: r.interior || undefined, station: r.station || undefined, terminus: r.terminus || undefined,
+    map: [wr.x, wr.y], ledgeKey: r.ledgeKey, interior: r.interior || undefined, relay: wr.relay || undefined, home: wr.home || undefined,
+    gatehouse: wr.gatehouse || undefined, vault: wr.ability || undefined, elite: wr.elite || undefined,
   };
 }
-const biomes = plan.tiers.flatMap((t, tier) => t.biomes.map(b => ({ id: b.id, name: b.name, color: b.color, role: b.role, tier, opensWith: t.opensWith, rooms: count[b.id] || 0 })));
+const biomes = world.biomes.map(b => ({ id: b.id, name: b.name, color: b.color, role: b.role, depth: b.depth, tool: b.tool, rooms: count[b.id] || 0 }));
 const abilities = Object.fromEntries(Object.entries(plan.abilities).map(([k, a]) => [k, a.name]));
-fs.mkdirSync('public/world', { recursive: true });
+fs.mkdirSync(P.root + '/public/world', { recursive: true });
 // Where a run begins: the far end of the first room from its way out, a few tiles up, so that she drops in.
-if (!ledges.startGate) { const r = rooms[world.start], rows = r.grid.map(row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n))), at = (x, y) => (rows[r.h - 1 - y] || '')[x], rock = c => c === '#' || c === 'p';
+{ const r = rooms[world.start], rows = r.grid.map(row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n))), at = (x, y) => (rows[r.h - 1 - y] || '')[x], rock = c => c === '#' || c === 'p';
   const out = r.gates.find(g => g.side !== 'D'), dir = out && out.side === 'L' ? -1 : 1;
   for (let k = 3; k < r.w - 3 && !r.startAt; k++) { const x = dir > 0 ? k : r.w - 1 - k; for (let y = 1; y < r.h - 5; y++) if (rock(at(x, y - 1)) && [0, 1, 2, 3, 4].every(d => at(x, y + d) === '.' && at(x - 1, y + d) === '.' && at(x + 1, y + d) === '.')) { r.startAt = [x + 0.5, y + 3]; break; } } }
 // `stamp` names this world, so that a run saved in another one is never loaded into it.
-fs.writeFileSync('public/world/pack.json', JSON.stringify({ start: world.start, startGate: ledges.startGate || undefined, core: world.core || undefined, stamp: (world.lines ? 'lines' : 'web') + world.seed, biomes, abilities, abilityAt: world.abilityAt, rooms }));
-console.log(Object.keys(rooms).length, 'rooms,', biomes.length, 'biomes,', (fs.statSync('public/world/pack.json').size / 1024 | 0) + ' kB');
+const file = P.packFile(NO);
+fs.writeFileSync(file, JSON.stringify({ no: NO, seed: world.seed, stamp: 'descent' + world.seed, start: world.start, core: world.core, biomes, abilities, abilityAt: world.abilityAt, lifts: world.lifts, relays: world.relays, rooms }));
+// the worlds the game can pick from: every pack that is there
+fs.writeFileSync(P.root + '/public/world/index.json', JSON.stringify({ worlds: fs.readdirSync(P.root + '/public/world').map(f => /^pack-(\d+)\.json$/.exec(f)).filter(Boolean).map(m => +m[1]).sort((x, y) => x - y) }));
+const list = Object.values(rooms), foes = list.reduce((n, r) => n + r.objects.filter(o => o[0] === 'enemy').length, 0), fought = list.filter(r => !r.relay && !r.interior);
+console.log(`world ${NO}: ${list.length} rooms, ${biomes.length} places, ${foes} enemies (${(foes / fought.length).toFixed(1)} a room, ${fought.filter(r => !r.objects.some(o => o[0] === 'enemy')).length} of ${fought.length} fought rooms empty), ${fixed.elites} guards, ${(fs.statSync(file).size / 1024 | 0)} kB -> ${file.replace(P.root + '/', '')}`);
 if (trimsChanged) fs.writeFileSync(trimFile, JSON.stringify(trims));
 console.log('tidied:', JSON.stringify(fixed));
-for (const b of biomes) console.log(' ', b.id.padEnd(14), String(b.rooms).padStart(3), 'tier', b.tier);
+for (const b of biomes) console.log(' ', b.id.padEnd(14), String(b.rooms).padStart(3), 'depth', b.depth);

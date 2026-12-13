@@ -1,5 +1,7 @@
-// The whole world, one room at a time. Every room is drawn from its tile grid in the simple style (src/world/paint.js)
-// in the colours and furniture of its place (src/world/biomes.js). Walk out through a gate and the next room is built.
+// A run through a world, one room at a time. Every room is drawn from its tile grid in the simple style
+// (src/world/paint.js) in the colours and furniture of its place (src/world/biomes.js). Walk out through a gate and
+// the next room is built. The rules of a run are in src/game.js; this is the screen, the clock and the camera.
+// The game ships several worlds (public/world/pack-<n>.json), and each run is played in one that is not the last.
 import * as Phaser from 'phaser';
 import { TILE, W, H, VIEW_TW, VIEW_TH, MOVE, CAM, QUERY } from '../config.js';
 import { WorldRoom, arrive } from '../room.js';
@@ -14,7 +16,7 @@ import { styleOf, backLight, enclosed, wallPlates, MIST } from '../world/biomes.
 import { paintRoom, paintBackdrop, tintBackdrop, paintWall } from '../world/paint.js';
 import { text, textWidth } from '../world/font.js';
 import { Enemies, preloadEnemies, INVULN } from '../enemies.js';
-import { Game } from '../game.js';
+import { Game, CELL, CHARGE, GOLD } from '../game.js';
 import { Loot } from '../loot.js';
 import { GUN } from '../gun.js';
 
@@ -23,11 +25,22 @@ const DRESS = ['common', 'intake', 'relay-town', 'trunkways', 'fiberwood', 'salt
 const FLAGS = new URLSearchParams(location.search);
 const unpack = row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n));
 
-// Locks stand open here: the walk-through is for seeing every room, so barriers are drawn but do not stop her.
+// What each place has to say for itself, the first time a run reaches it.
+const LORE = {
+  intake: 'THE CITY WAS POURED IN HERE. NOTHING CAME BACK OUT', trunkways: 'THE LINES STILL CARRY ITS ORDERS DOWN', fiberwood: 'IT GREW ITS OWN CABLE WHEN THE CREWS STOPPED COMING',
+  saltworks: 'THEY BRINED THE DEAD RACKS TO KEEP THEM QUIET', driftyard: 'WHAT THE CORE THREW AWAY, IT STILL COUNTS', galleria: 'THE SHOPS OPEN EVERY MORNING FOR NO ONE',
+  coldsink: 'ALL ITS HEAT ENDS HERE. SO DID THE ENGINEERS', chargeworks: 'IT PAID ITS CREWS IN CHARGE. IT PAYS YOU THE SAME', 'furnace-rim': 'IT BURNS THE RECORDS OF WHO BUILT IT',
+  blackout: 'LIGHT WAS THE FIRST THING IT LEARNED TO DO WITHOUT', 'null-core': 'IT WAS TOLD TO KEEP THE CITY RUNNING. IT NEVER STOPPED', 'proving-stack': 'IT TESTS WHATEVER COMES DOWN. NOTHING HAS PASSED',
+};
+
 export class WorldScene extends Phaser.Scene {
   constructor() { super('world'); }
 
-  preload() { preloadHero(this); preloadEnemies(this); this.load.json('pack', FLAGS.get('world') === 'web' ? 'world/pack-web.json' : 'world/pack.json');      // `?world=web` is the first world, kept as it was this.load.json('dress', 'dressing/manifest.json');
+  preload() {
+    preloadHero(this); preloadEnemies(this);
+    this.load.json('worlds', 'world/index.json');
+    this.load.once('filecomplete-json-worlds', (k, t, m) => { for (const n of m.worlds) this.load.json('pack_' + n, `world/pack-${n}.json`); });
+    this.load.json('dress', 'dressing/manifest.json');
     this.load.json('terrain', 'terrain/manifest.json');
     this.load.json('walls', 'walls/manifest.json');
     this.load.once('filecomplete-json-walls', (k, t, m) => { for (const p in m.places) this.load.image(`wall_${p}`, `walls/${p}.png`); for (const p of m.surfaces || []) this.load.image(`wsurf_${p}`, `walls/${p}_surface.png`); });
@@ -37,10 +50,8 @@ export class WorldScene extends Phaser.Scene {
     for (const id of DRESS) { this.load.image('dress_' + id, `dressing/${id}.png`); this.load.image('dress_' + id + '_l', `dressing/${id}_l.png`); } }
 
   create() {
-    const pack = this.pack = this.cache.json.get('pack');
-    this.places = Object.fromEntries(pack.biomes.map(b => [b.id, b]));
-    this.ids = Object.keys(pack.rooms).sort((a, b) => a.slice(1) - b.slice(1));
-    this.cache2 = {}; this.built = []; this.keys = []; this.lights = []; this.seen = new Set();
+    this.worlds = this.cache.json.get('worlds').worlds;
+    this.built = []; this.keys = []; this.lights = []; this.seen = new Set();
 
     const glow = document.createElement('canvas'); glow.width = glow.height = 128;
     const gg = glow.getContext('2d'), gr = gg.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -78,28 +89,48 @@ export class WorldScene extends Phaser.Scene {
     const free = this.free = FLAGS.has('free') || /R\d+/.test(location.hash) || FLAGS.has('at');
     this.note = this.add.image(W / 2, Math.round(H * 0.7), '__WHITE').setScrollFactor(0).setDepth(211).setVisible(false);
     this.tip = this.add.image(W / 2, Math.round(H * 0.84), '__WHITE').setScrollFactor(0).setDepth(206).setVisible(false); this.tipText = null;
-    this.goalI = this.add.image(W / 2, 5, '__WHITE').setOrigin(0.5, 0).setScrollFactor(0).setDepth(204).setVisible(false); this.goal = null;
-    this.play = new Game(this, pack, free);
-    const id = free ? (location.hash.match(/R\d+/) || [QUERY.get('at') || pack.start])[0] : (this.play.s.bench || {}).room || pack.start;
-    this.room = this.roomOf(pack.rooms[id] ? id : pack.start);
+    this.play = new Game(this, free);
+    this.usePack(this.play.start(this.worlds, +QUERY.get('w') || 0));
+    this.room = this.roomOf(this.pack.start);
     const pal = palette('trunkways');
-    this.hero = new Hero(this.room, 2, 2); this.hero.has = this.play.heroHas();
+    this.hero = new Hero(this.room, 2, 2);
     for (const pose of ['a', 'b', 'j']) heroTexture(this, pal, 'hero_' + pose, pose);
     this.heroView = new HeroView(this, this.hero, { a: 'hero_a', b: 'hero_b', j: 'hero_j' });
-    this.foes = new Enemies(this); this.loot = new Loot(this); this.purse = this.add.image(0, 0, '__WHITE').setOrigin(0, 0).setScrollFactor(0).setDepth(201).setVisible(false); this.shown = -1;
-    for (const k of this.play.s.taken) this.loot.taken.add(k); this.loot.money = this.play.s.money; this.loot.charms = this.play.s.charms; for (const k of this.play.s.seen) this.seen.add(k);
-    this.hp = this.play.hpMax; this.inv = 0; this.grace = 0;     // her health, ticks she cannot be hurt, ticks after a bounce that touching is forgiven
+    this.foes = new Enemies(this); this.loot = new Loot(this); this.purse = this.add.image(0, 0, '__WHITE').setOrigin(0, 0).setScrollFactor(0).setDepth(201).setVisible(false); this.shown = '';
     this.hud = this.add.graphics().setScrollFactor(0).setDepth(201);
-    this.bolts = new Bolts(); this.hitstop = 0; this.acc = 0; this.lookX = 0; this.lookY = 0;
+    this.bolts = new Bolts(); this.hitstop = 0; this.acc = 0; this.lookX = 0; this.lookY = 0; this.ending = 0; this.fallen = false;
     this.input2 = makeInput(this);
     if (free) { this.input.keyboard.on('keydown-N', () => this.step(1)); this.input.keyboard.on('keydown-B', () => this.nextPlace(1)); }
     this.input.keyboard.on('keydown-M', () => this.toggleMap());
-    this.chips();
-    const b = free ? null : this.play.s.bench;            // a new run drops her in through the roof of the first room
-    this.enter(this.room.id, !free && !b && this.room.id === pack.start ? pack.startGate || null : null);
-    if (b) this.putAt(b.x, b.y);
-    if (!free && !this.play.s.begun) { this.play.s.begun = true; this.say([['HOLLOWCYBER', 6, '#5fd0ff'], ['THE CORE BELOW IS STILL RUNNING'], ['GO DOWN AND BREAK IT'], ], 5200); }
+    this.chips(); this.fresh(); this.arriveRun();
   }
+
+  // ---- a run begins, and ends ------------------------------------------------------------------------------------
+  usePack(n) {
+    const pack = this.pack = this.cache.json.get('pack_' + n);
+    this.places = Object.fromEntries(pack.biomes.map(b => [b.id, b]));
+    this.ids = Object.keys(pack.rooms).sort((a, b) => a.slice(1) - b.slice(1));
+    this.cache2 = {}; this.charts = {}; this.zone = undefined; this.mapAt = null; this.play.attach(pack);
+  }
+  // What the run holds, as the screen keeps it.
+  fresh() {
+    const play = this.play, r = play.run;
+    this.loot.taken = new Set(r.taken); this.loot.money = r.credits; this.seen = new Set(r.seen); this.hp = Math.min(r.hp, play.hpMax);
+    this.foes.edge = play.edge; this.foes.over = play.overclock; this.hero.has = play.heroHas(); this.inv = 0; this.grace = 0;     // her health, ticks she cannot be hurt, ticks after a bounce that touching is forgiven
+  }
+  // She drops into the first relay (or, in a run picked up again, stands at the dock she last rested at).
+  arriveRun() {
+    const play = this.play, pack = this.pack, free = this.free, want = free ? (location.hash.match(/R\d+/) || [QUERY.get('at') || pack.start])[0] : play.run.at || pack.start;
+    this.enter(pack.rooms[want] ? want : pack.start, null);
+    const dock = !free && play.resumed && this.room.objects.find(o => o[0] === 'bench'); if (dock) this.putAt(dock[1], dock[2]);
+    if (free || play.resumed) return;
+    const m = play.meta, tools = Object.keys(m.tools).length;
+    if (m.runs <= 1) this.say([['HOLLOWCYBER', 6, '#5fd0ff'], ['THE CORE BELOW IS STILL RUNNING'], ['GO DOWN. STAY ALIVE. BREAK IT'], ], 5200);
+    else this.say([['RUN ' + m.runs, 5, '#5fd0ff'], [`DEEPEST ${m.best}   TOOLS ${tools}   BANK ${m.bank}` + (play.run.over ? `   OVERCLOCK ${play.run.over}` : ''), 2, '#d8dee8'], [m.bank ? 'THE UPLINKS HERE TAKE BANKED CHARGE' : 'A DIFFERENT WAY DOWN THIS TIME']], 3600);
+  }
+  // The run is over (she fell, or the core is dark): say what it came to, then start the next one at the top.
+  endRun(lines, ms) { this.ending = ms; this.say(lines, ms - 900); this.tip.setVisible(false); this.tipText = null; this.play.hint = null; }
+  newRun() { this.fallen = false; this.fading = false; this.usePack(this.play.start(this.worlds)); this.fresh(); this.heroView.sprite.setAlpha(1); this.arriveRun(); }
 
   // A few lines in the middle of the screen for a while (an ability, a rest, the end).
   say(lines, ms) {
@@ -144,7 +175,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(S.rock);
 
     // the room itself, cut into pieces a graphics card will take; plain rock is one flat rectangle
-    const { canvas, lights, deep } = paintRoom(room, S, T, this.places, rid => this.pack.rooms[rid]?.zone, this.dressing(), this.terrain());
+    const { canvas, lights, deep } = paintRoom(room, S, T, this.places, rid => { const r = this.pack.rooms[rid]; return r && (r.relay ? r.place : r.zone); }, this.dressing(), this.terrain());      // a lift is named for the place it goes down to
     const per = CHUNK - CHUNK % T;                                    // whole tiles to a piece
     for (let y = 0, j = 0; y < canvas.height; y += per, j++) for (let x = 0, i = 0; x < canvas.width; x += per, i++) {
       const cw = Math.min(per, canvas.width - x), ch = Math.min(per, canvas.height - y);
@@ -158,14 +189,14 @@ export class WorldScene extends Phaser.Scene {
       const im = this.add.image(l.x, l.y, 'w_glow').setBlendMode(ADD).setTint(num(l.col)).setAlpha(l.a).setDisplaySize(l.r * 2, l.r * 2).setDepth(gloom ? 151 : 20);
       im.base = l.a; im.ph = (l.x * 0.37 + l.y * 0.11) % 6.28; this.built.push(im); this.lights.push(im);
     }
-    this.dark.setVisible(gloom > 0).setAlpha(gloom).setScale(unlit && !this.free && this.play.s.has.light ? 1.8 : 1);
+    this.dark.setVisible(gloom > 0).setAlpha(gloom).setScale(unlit && !this.free && this.play.has('light') ? 1.8 : 1);
 
     // her, where she came in
     room.seal([]); room.coat = this.play.has('swim'); const h = this.hero, at = this.arrive(room, gateId);
     h.room = room; h.spawn = [at.x, at.y]; h.anchors = room.objects.filter(o => o[0] === 'anchor').map(o => ({ x: o[1], y: o[2] }));
     h.reset(); h.facing = at.facing || 1; if (at.vy) h.vy = at.vy;
     this.safe = [at.x, at.y]; this.cameFrom = gateId; this.inv = 0; this.grace = 50;       // a second's peace as she comes in
-    this.play.claim(room); this.foes.enter(room, [at.x, at.y], gloom > 0, QUERY.get('foe')); this.loot.enter(room, S.glow, gloom > 0); this.seen.add(room.id); this.play.enter(room, gateId);
+    this.play.claim(room); this.foes.enter(room, [at.x, at.y], gloom > 0, QUERY.get('foe'), this.play.dead(room)); this.loot.enter(room, S.glow, gloom > 0); this.seen.add(room.id); this.play.enter(room, gateId);
     this.heroView.reset(); this.bolts.reset(); this.acc = 0; this.hitstop = 0; this.lookY = 0;
     if (this.anchorView) for (const o of this.anchorView.objects) o.destroy();
     this.anchorView = new AnchorView(this, h.anchors);
@@ -174,8 +205,8 @@ export class WorldScene extends Phaser.Scene {
 
     // where she is: a card when the place changes, a label in the corner always
     const fresh = this.zone !== room.zone; this.zone = room.zone;
-    this.setLabel(place, room);
-    if (fresh) this.showCard(place);
+    this.setLabel(this.places[room.place] || place, room);
+    if (fresh) this.showCard(this.places[room.place] || place, room);
     if (this.free) try { history.replaceState(null, '', '#' + id); } catch (e) { /* a hosted frame may not allow it */ }
     for (const b of document.querySelectorAll('#chips button[data-zone]')) b.classList.toggle('on', b.dataset.zone === room.zone);
     if (this.mapMode) this.drawMap();
@@ -196,15 +227,17 @@ export class WorldScene extends Phaser.Scene {
   }
 
   setLabel(place, room) {
-    const k = Math.max(1, Math.round(TILE / 22)) * 2, what = room.interior ? ' SIDE ROOM' : room.station ? ' LINE ' + room.station : room.terminus ? ' TERMINUS' : '';
-    this.label.setTexture(this.plate('w_label', [[place.name, k, place.color], [room.id + what + (room.dark ? ' UNLIT' : ''), k / 2, '#aab4c4']])).setVisible(true);
+    const k = Math.max(1, Math.round(TILE / 22)) * 2, what = room.interior ? ' SIDE ROOM' : room.relay ? ' RELAY' : room.gatehouse ? ' GATEHOUSE' : room.vault ? ' VAULT' : '';
+    this.label.setTexture(this.plate('w_label', [[place.name, k, place.color], [room.id + what + '  DEPTH ' + room.depth + (room.dark ? '  UNLIT' : ''), k / 2, '#aab4c4']])).setVisible(true);
   }
 
-  showCard(place) {
-    const k = Math.max(1, Math.round(TILE / 22)), opens = place.opensWith ? 'OPENS WITH ' + this.pack.abilities[place.opensWith] : 'OPEN FROM THE START';
-    this.card.setTexture(this.plate('w_card', [[place.name, 6 * k, place.color, true], [`TIER ${place.tier}  -  ${place.rooms} ROOM${place.rooms > 1 ? 'S' : ''}  -  ${opens}`, 2 * k, '#d8dee8', true]])).setVisible(true).setAlpha(0);
+  showCard(place, room) {
+    const k = Math.max(1, Math.round(TILE / 22)), deepest = Math.max(...this.pack.biomes.map(b => b.depth || 0));
+    const lines = room.relay ? [[place.name + ' RELAY', 4 * k, place.color, true], [`DEPTH ${room.depth} OF ${deepest}  -  ${room.home ? 'EVERY RUN STARTS HERE' : 'THE DOCK BANKS WHAT SHE CARRIES'}`, 2 * k, '#d8dee8', true]]
+      : [[place.name, 6 * k, place.color, true], [`DEPTH ${room.depth} OF ${deepest}`, 2 * k, '#d8dee8', true], ...(LORE[place.id] ? [[LORE[place.id], 2 * k, '#8f9bae', true]] : [])];
+    this.card.setTexture(this.plate('w_card', lines)).setVisible(true).setAlpha(0);
     this.tweens.killTweensOf(this.card);
-    this.tweens.add({ targets: this.card, alpha: 1, duration: 300, hold: 1900, yoyo: true, onComplete: () => this.card.setVisible(false) });
+    this.tweens.add({ targets: this.card, alpha: 1, duration: 300, hold: room.relay ? 1500 : 2400, yoyo: true, onComplete: () => this.card.setVisible(false) });
   }
 
   step(n) { const i = this.ids.indexOf(this.room.id); this.enter(this.ids[(i + n + this.ids.length) % this.ids.length], null); }
@@ -217,11 +250,11 @@ export class WorldScene extends Phaser.Scene {
       const bt = document.createElement('button'); bt.textContent = b.name; bt.dataset.zone = b.id; bt.style.setProperty('--c', b.color);
       bt.onclick = () => { this.enter(this.firstRoom(b.id), null); bt.blur(); }; el.appendChild(bt);
     }
-    let sure = 0; const again = e => { if (!sure++) { e.target.textContent = 'erase the run?'; return; } this.play.wipe(); this.play.save = () => {}; location.hash = ''; location.reload(); }, walk = () => { location.href = location.pathname + '?free'; };
-    for (const [name, fn] of this.free ? [['next room', () => this.step(1)], ['map', () => this.toggleMap()], ['play', () => { location.href = location.pathname; }]] : [['map', () => this.toggleMap()], ['back to bench', () => { this.hp = this.play.hpMax; this.home(); this.say([['BACK AT THE BENCH', 3, '#9fffd8']], 1400); }], ['walk freely', walk], ['new run', again], [FLAGS.get('world') === 'web' ? 'new world' : 'first world', () => { location.href = location.pathname + (FLAGS.get('world') === 'web' ? '' : '?world=web'); }]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = e => { fn(e); bt.blur(); }; el.appendChild(bt); }
+    let sure = 0; const erase = e => { if (!sure++) { e.target.textContent = 'erase tools, bank and run?'; return; } this.play.wipe(); this.play.saveRun = this.play.saveMeta = () => {}; location.hash = ''; location.reload(); }, walk = () => { location.href = location.pathname + '?free'; };
+    for (const [name, fn] of this.free ? [['next room', () => this.step(1)], ['map', () => this.toggleMap()], ['play', () => { location.href = location.pathname; }]] : [['map', () => this.toggleMap()], ['walk freely', walk], ['erase everything', erase]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = e => { fn(e); bt.blur(); }; el.appendChild(bt); }
     const help = document.getElementById('help');
-    if (help) help.innerHTML = 'move ← → / A D · jump Z / Space · dash X / Shift · attack C / J · sword E / I · grapple Q / U · shoot V / F · down S / ↓<br>walk out through a gate to change room · ↓ at a door to go in · N next room · B next place · M map (caves, then the whole world) · R back to the last safe spot<br>five health (white pips): enemies and spikes take one, a bench gives them all back · strike the gold caches and chests';
-    if (help && !this.free) help.innerHTML = 'move ← → / A D · jump Z / Space · attack C / J · sword E / I · shoot V / F · down S / ↓ · map M<br>find the eight abilities, open the sealed gates, break the core · rest at a bench to save · falling costs a quarter of what she carries · stuck? R goes back to the last safe ground, the button above to the last bench';
+    if (help) help.innerHTML = 'move ← → / A D · jump Z / Space · dash X / Shift · attack C / J · sword E / I · grapple Q / U · shoot V / F · down S / ↓<br>walk out through a gate to change room · ↓ at a door to go in · N next room · B next place · M map (caves, then the whole world) · R back to the last safe spot<br>walk-anywhere mode: every tool held, nothing sealed, nothing kept';
+    if (help && !this.free) help.innerHTML = 'move ← → / A D · jump Z / Space · attack C / J · sword E / I · shoot V / F · patch H / G · down S / ↓ · map M<br>get down and break the core · each level ends at a gatehouse: put its warden down and take a lift (↓) · kills drop charge: a relay dock banks it, the first relay spends it<br>when her health is gone the run is over and starts again from the top · tools, the bank and what it bought stay · stuck? R goes back to the last safe ground';
   }
 
   // M turns the map over: the caves around her, then the whole world as boxes, then away.
@@ -254,7 +287,7 @@ export class WorldScene extends Phaser.Scene {
     return (this.charts[id] = cv);
   }
   drawMap() {
-    const R = this.pack.rooms, all = this.ids.filter(id => !R[id].interior);
+    const R = this.pack.rooms, all = this.ids.filter(id => !R[id].interior && (this.free || this.seen.has(id) || id === this.room.id));      // a run's map is what the run has seen
     if (this.mapMode === 1) {
       const c = this.mapT.context, here = this.room.interior ? null : this.room, h = this.hero;
       if (here) this.mapAt = [here.map[0] + h.x, here.map[1] + h.y];
@@ -293,15 +326,13 @@ export class WorldScene extends Phaser.Scene {
     this.hp--; this.inv = INVULN; this.hitstop = 6; this.cameras.main.flash(110, 255, 70, 70); this.heroView.fx.shake(0.5, dir > 0 ? 0 : Math.PI);
     h.atk = null; h.dashing = 0; h.grap = null; h.charge = 0; h.vy = Math.max(h.vy, 9); h.recoilT = 7; h.recoilDir = dir;
   }
-  // Out of health: back to where she came into this room, whole again, with the room as it was.
+  // Out of health: the run is over. (Walking freely, she is put back where she came into the room.)
   die() {
-    this.hp = this.play.hpMax; this.cameras.main.flash(260, 255, 40, 60);
-    if (this.free) return this.enter(this.room.id, this.cameFrom);
-    const b = this.play.fell(); this.home(b);
-    this.say([['SHE FELL', 4, '#ff5a6e'], [b.lost ? `${b.lost} LOST ON THE WAY BACK` : 'NOTHING TO LOSE YET']], 2200);
+    const h = this.hero; this.cameras.main.flash(260, 255, 40, 60);
+    if (this.free) { this.hp = this.play.hpMax; return this.enter(this.room.id, this.cameFrom); }
+    this.fallen = true; this.hp = 0; this.foes.burst(h.x, h.y + 0.8, '#ff5fa8', 40); this.foes.burst(h.x, h.y + 0.8, '#ffffff', 16); this.heroView.fx.shake(1);
+    this.endRun(this.play.fell(), 4200);
   }
-  // Back to the last bench, or to where the run began if she has not rested yet.
-  home(b = this.play.s.bench || { room: this.pack.start }) { this.enter(b.room, b.x === undefined ? this.pack.startGate || null : null); if (b.x !== undefined) this.putAt(b.x, b.y); }
 
   respawn() {
     const h = this.hero; h.spawn = this.safe.slice(); h.reset(); this.heroView.reset(); this.bolts.reset(); this.lookY = 0; this.acc = 0;
@@ -311,12 +342,19 @@ export class WorldScene extends Phaser.Scene {
   update(time, delta) {
     const dt = Math.min(delta, 100) / 1000, h = this.hero, inp = this.input2, room = this.room;
     if (this.mapMode === 1 && (this.mapTick = (this.mapTick || 0) + 1) % 12 === 0) this.drawMap();
-    if (inp.respawn) { inp.respawn = false; this.respawn(); }
+    if (inp.respawn) { inp.respawn = false; if (!this.fallen) this.respawn(); }
+    if (this.ending) {
+      this.ending -= delta; if (!this.fallen) this.inv = 50;
+      if (this.ending < 520 && !this.fading) { this.fading = true; this.cameras.main.fadeOut(480, 0, 0, 0); }
+      if (this.ending <= 0) { this.ending = 0; this.newRun(); return; }
+    }
     this.acc += dt;
     while (this.acc >= MOVE.DT) {
       this.acc -= MOVE.DT;
       if (this.hitstop > 0) { this.hitstop--; continue; }
       const s = inp.sample(), wasDown = this.wasDown; this.wasDown = s.down;
+      if (this.fallen) { this.foes.step(h); continue; }               // she is down: the room goes on without her until the run restarts
+      if (s.healPressed) this.play.patch();
       h.step(s);
       const v = this.heroView;
       for (const b of h.shots) this.bolts.spawn(b);
@@ -342,9 +380,10 @@ export class WorldScene extends Phaser.Scene {
       v.step();
       // and they meet her
       const hit = this.foes.step(h);
-      this.loot.money += this.foes.bounty; this.foes.bounty = 0;
+      if (this.foes.bounty) { if (!this.free) this.play.run.charge += this.foes.bounty; this.foes.bounty = 0; }      // what a kill spills is charge
+      if (this.foes.fell.length) { for (const e of this.foes.fell) this.play.kill(room, e); this.foes.fell.length = 0; }
       if (this.foes.killed) { this.foes.killed = 0; this.hitstop = Math.max(this.hitstop, 5); this.heroView.fx.shake(0.3); }      // a kill lands: a held frame and a shake
-      for (const kind of this.loot.step(h)) { if (kind === 'health-shard') { this.hp = this.play.hpMax; this.cameras.main.flash(160, 255, 120, 150); } else if (kind === 'energy-shard') h.cell = GUN.cell; }
+      for (const kind of this.loot.step(h)) { if (kind === 'health-shard') { this.hp = this.play.hpMax; this.cameras.main.flash(160, 255, 120, 150); } else if (kind === 'energy-shard') h.cell = GUN.cell; else if (kind === 'charm' && !this.free) { this.play.run.charge += CELL; this.say([[`A CELL: ${CELL} CHARGE`, 3, CHARGE], ['BANK IT AT A DOCK']], 1600); } }
       if (this.inv > 0) this.inv--;
       if (this.grace > 0) this.grace--;
       if (hit && !this.inv && !this.grace && !(h.atk && h.atk.m.name === 'dashSlash')) { this.hurt(hit.dir); if (this.hp <= 0) { this.die(); break; } }
@@ -388,19 +427,24 @@ export class WorldScene extends Phaser.Scene {
     this.weather(dt, Math.abs(dsx) > W ? 0 : dsx, Math.abs(dsy) > H ? 0 : dsy, time);
 
     this.heroView.draw(x, y, a, time);
-    this.heroView.sprite.setAlpha(this.inv > 0 && Math.floor(this.inv / 3) % 2 ? 0.3 : 1);
+    this.heroView.sprite.setAlpha(this.fallen ? 0 : this.inv > 0 && !this.ending && Math.floor(this.inv / 3) % 2 ? 0.3 : 1);
     this.foes.draw(a, time); this.loot.draw(time); this.play.draw(time);
     const tipNow = this.play.hint ? this.play.hint.join('|') : null;
     if (tipNow !== this.tipText) { this.tipText = tipNow; if (tipNow) this.tip.setTexture(this.plate('w_tip', [[this.play.hint[0], 2 * Math.max(1, Math.round(TILE / 22)), this.play.hint[1], true]])); this.tip.setVisible(!!tipNow); }
-    if (this.goal === null) { const o = this.play.objective(); this.goal = o ? o[0] : ''; if (o) this.goalI.setTexture(this.plate('w_goal', [[o[0], 2 * Math.max(1, Math.round(TILE / 22)), o[1], true]])); this.goalI.setVisible(!!o); }
-    // her health: a row of pips under the gun's; under them, what she carries
-    const g = this.hud, p = Math.max(2, Math.round(TILE / 22 * 2)); g.clear();
-    if (this.shown !== this.loot.money + this.loot.charms * 1e6) { this.shown = this.loot.money + this.loot.charms * 1e6; this.purse.setTexture(this.plate('w_purse', [[String(this.loot.money) + (this.loot.charms ? '  +' + this.loot.charms : ''), p, '#e9c46a']])).setPosition(p * 8, p * 14 - 4).setVisible(true); }
+    // her health: a row of pips under the gun's, then her patches; under them, the credits and the charge she carries
+    const g = this.hud, p = Math.max(2, Math.round(TILE / 22 * 2)), run = this.play.run, bank = this.play.meta.bank, key = [this.loot.money, run.charge, bank, this.free].join(); g.clear();
+    if (this.shown !== key) { this.shown = key; this.purse.setTexture(this.plate('w_purse', this.free ? [[String(this.loot.money), p, GOLD]] : [[String(this.loot.money), p, GOLD], [String(run.charge) + (bank ? '   BANK ' + bank : ''), p, CHARGE]])).setPosition(p * 8, p * 14 - 4).setVisible(true); }
     g.fillStyle(0xe9c46a, 1); g.fillTriangle(p * 4, p * 18, p * 7, p * 18, p * 5.5, p * 14.5);
+    if (!this.free) { g.fillStyle(0x7ae8ff, 1); g.fillRect(p * 4.25, p * 21.5, p * 2.5, p * 2.5); g.fillStyle(0xffffff, 1); g.fillRect(p * 5, p * 22.25, p, p); }
     for (let k = 0; k < this.play.hpMax; k++) {
       const x0 = p * 4 + k * p * 5, y0 = p * 9;
       g.fillStyle(0x05060a, 0.7); g.fillRect(x0 - p / 2, y0 - p / 2, p * 5, p * 4);
       g.fillStyle(k < this.hp ? (this.inv > INVULN - 12 ? 0xff5a5a : 0xf2f5ff) : 0x3a3344, 1); g.fillRect(x0, y0, p * 4, p * 3);
+    }
+    for (let k = 0; k < (this.free ? 0 : this.play.patchMax); k++) {      // patches: a green cross each, dark when used
+      const x0 = p * 6 + this.play.hpMax * p * 5 + k * p * 4.5, y0 = p * 9;
+      g.fillStyle(0x05060a, 0.7); g.fillRect(x0 - p / 2, y0 - p / 2, p * 4, p * 4);
+      g.fillStyle(k < run.patches ? 0x7dffb0 : 0x2a3a34, 1); g.fillRect(x0 + p, y0, p, p * 3); g.fillRect(x0, y0 + p, p * 3, p);
     }
     this.anchorView.draw(time, h.aim, h.grap && h.grap.phase !== 'throw' ? h.grap.a : null);
   }

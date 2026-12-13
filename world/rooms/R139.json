@@ -1,4 +1,4 @@
-{"id":"R139","zone":"chargeworks","biome":"crystal-mines","tier":2,"w":40,"h":25,"grid":[
+{"id":"R139","zone":"furnace-rim","biome":"ash-edge","tier":0,"w":40,"h":25,"grid":[
 "########################################",
 "########################################",
 "########################################",
@@ -24,4 +24,4 @@
 "########################################",
 "########################################",
 "########################################"
-],"floaty":false,"gates":[{"id":"g309","side":"L","pos":3,"box":[-1,3,0,7],"to":"R112","entry":"g308"}],"objects":[{"kind":"map-seller","x":28,"y":3}],"respawns":[[2.5,3]],"cams":[[6,3,21,10],[21,3,36,12]],"chambers":[[6,3,20,9],[21,3,35,11]],"goal":[21,3,35,11],"seed":140000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g309:L@3>R112"}
+],"floaty":false,"gates":[{"id":"g295","side":"L","pos":3,"box":[-1,3,0,7],"to":"R118","entry":"g294"}],"objects":[{"kind":"chest","x":28,"y":3}],"respawns":[[2.5,3]],"cams":[[6,3,21,10],[21,3,36,12]],"chambers":[[6,3,20,9],[21,3,35,11]],"goal":[21,3,35,11],"seed":140000,"verify":{"ok":true,"problems":[],"tries":1},"dark":false,"interior":true,"sig":"40x25 g295:L@3>R118"}

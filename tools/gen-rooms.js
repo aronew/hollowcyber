@@ -29,19 +29,22 @@ const kit = require('./kit.js');
 const R = require(path.join(kit.dir, 'scripts', 'room.js'));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const flag = k => process.argv.includes('--' + k);
-const root = path.join(__dirname, '..'), dir = path.join(root, 'world', 'rooms'), reportFile = path.join(root, 'world', 'rooms-report.json');
-const world = JSON.parse(fs.readFileSync(path.join(root, 'world', 'world.json'), 'utf8'));
+const root = path.join(__dirname, '..'), WD = require('./paths.js').worldDir(), dir = path.join(WD, 'rooms'), reportFile = path.join(WD, 'rooms-report.json');      // `--world N` builds another world's rooms
+const world = JSON.parse(fs.readFileSync(path.join(WD, 'world.json'), 'utf8'));
 const byId = new Map(world.rooms.map(r => [r.id, r])), pinned = new Set(world.pinned || []);
 const file = id => path.join(dir, id + '.json');
 const overlayFile = path.join(root, 'design', 'overlay.json');
 const overlay = fs.existsSync(overlayFile) ? JSON.parse(fs.readFileSync(overlayFile, 'utf8')) : null;
 const hand = (overlay && overlay.seed === world.seed && overlay.handFinish && overlay.handFinish.rooms) || {};
 const ROUNDS = +arg('rounds', 6);
+// Rooms to cut from other seeds than their own: the QA bot (tools/qa/repair.mjs) counts a room up here when it can
+// neither pass it nor mend it, and that room alone is built again.
+const recutFile = path.join(WD, 'recut.json'), recut = fs.existsSync(recutFile) ? JSON.parse(fs.readFileSync(recutFile, 'utf8')) : {};
 
 // What a room's grid depends on: its size and its gates as the world has them. A built room carries this as `sig`,
 // and is stale once the world's no longer matches. (A room built before `sig` existed is read from its own gates.)
 const sigOf = r => `${r.w}x${r.h} ` + r.gates.map(g => `${g.id}:${g.side}@${g.pos}>${g.to}${g.lock ? '!' + g.lock : ''}`).sort().join(' ')
-  + (hand[r.id] ? ' hand:' + [...JSON.stringify(hand[r.id])].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381).toString(36) : '');
+  + (recut[r.id] ? ' recut:' + recut[r.id] : '') + (hand[r.id] ? ' hand:' + [...JSON.stringify(hand[r.id])].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381).toString(36) : '');
 
 // The kit's proof treats everything above the grid as open air, so once the hero can leave through one top gate the
 // search can land on the roof, walk along it and touch every other top gate. In the game a top gate leads to the
@@ -61,7 +64,7 @@ function buildRoom(id) {
   for (const g of spec.gates) if (g.side === 'D' || g.lock === 'light') delete g.lock;
   // a side room whose content is a dock already gets the dock from `bench`
   if (W.interior && spec.content === 'bench') spec.content = null;
-  const base = R.abilitiesForTier(spec.tier || 0), n = +id.slice(1) + 1, hf = hand[id];
+  const base = R.abilitiesForTier(spec.tier || 0), n = +id.slice(1) + 1 + (recut[id] || 0) * 100000, hf = hand[id];      // a re-cut room takes seeds no room of its own number would
   let room, proof, tries = 0;
   if (hf) { // one fixed seed, then the hand's rectangles (tile coordinates, y up)
     room = R.build(spec, hf.seed, 1); tries = 1;
@@ -82,12 +85,13 @@ function buildRoom(id) {
   if (hf) room.verify.hand = hf.note;
   if (proof.ok && !kit.ok) room.verify.roof = 'passes with the roof closed; with it open the search reports: ' + kit.problems[0];
   Object.assign(room, { id, zone: W.zone, biome: W.biome, tier: W.tier });
-  if (W.interior) { room.interior = true; room.objects = room.objects.filter(o => o.kind !== 'enemy'); } // shops and docks are safe rooms
+  if (W.interior) room.interior = true;
+  if (W.interior || W.relay) room.objects = room.objects.filter(o => o.kind !== 'enemy'); // side rooms and relays are safe
   if (W.terminus) room.terminus = true;
   if (W.station) room.station = W.station;
   // world facts the kit does not carry onto the room's gates. `pos` on a door is where the builder stood it.
   for (const g of room.gates) { const wg = W.gates.find(x => x.id === g.id);
-    for (const k of ['lockFar', 'oneWayOpen', 'trunk', 'secret']) if (wg[k] !== undefined) g[k] = wg[k];
+    for (const k of ['lockFar', 'oneWayOpen', 'trunk', 'secret', 'lift', 'arrival']) if (wg[k] !== undefined) g[k] = wg[k];
     if (wg.side === 'D' && wg.lock) { g.lock = wg.lock; g.lockAs = 'door'; }
     if (wg.lock === 'light') { g.lock = 'light'; g.lockAs = 'light'; }
     if (wg.lock && !g.lock) { g.lock = wg.lock; g.lockAs = 'gate'; }
@@ -169,7 +173,7 @@ else {
   const piles = Array.from({ length: jobs }, () => []); todo.slice().sort((a, b) => area(b) - area(a)).forEach((id, k) => piles[k % jobs].push(id));
   const built = []; let live = jobs;
   console.log(`building ${todo.length} rooms with ${jobs} workers`);
-  for (const pile of piles) { const child = cp.fork(__filename, ['--worker', pile.join(',')]);
+  for (const pile of piles) { const child = cp.fork(__filename, ['--worker', pile.join(',')], { env: { ...process.env, HC_WORLD: String(require('./paths.js').worldNo()) } });      // the workers build the same world
     child.on('message', m => { built.push(m); if (!m.ok) console.log(`  ${m.id} FAILED after ${m.tries} tries: ${m.problems.join('; ')}`); if (built.length % 10 === 0 || built.length === todo.length) console.log(`  ${built.length}/${todo.length} rooms, ${built.filter(x => x.ok).length} verified, ${((Date.now() - t0) / 1000).toFixed(0)}s`); });
     child.on('exit', code => { if (code) { console.error('a worker stopped with code', code); process.exitCode = 1; } if (--live === 0) finish(built); }); }
 }

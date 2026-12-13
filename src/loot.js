@@ -4,15 +4,16 @@
 //   chest           one blow                                           +40
 //   health-shard    touch: her health is made whole
 //   energy-shard    touch: the gun's cell is filled
-//   charm           touch: kept and counted (they do nothing yet)
-// What is taken stays taken for the session. Positions are tiles, y up; (x, y) is on the floor.
+//   charm           a cell of charge, at the end of a sealed branch or in a vault whose tool she already has
+// `money` is credits: they buy plating at a relay's stall, and go with the run. What is taken stays taken for the
+// run. Positions are tiles, y up; (x, y) is on the floor.
 import { TILE } from './config.js';
 
 export const LOOT = new Set(['pickup', 'currency-rock', 'chest', 'health-shard', 'energy-shard', 'charm']);
 const STRUCK = { 'currency-rock': 3, chest: 1 }, GOLD = 0xe9c46a;
 
 export class Loot {
-  constructor(scene) { this.scene = scene; this.taken = new Set(); this.money = 0; this.charms = 0; this.list = []; this.g = scene.add.graphics().setDepth(12); }
+  constructor(scene) { this.scene = scene; this.taken = new Set(); this.money = 0; this.list = []; this.g = scene.add.graphics().setDepth(12); }
 
   enter(room, glow, gloom) {
     this.room = room; this.glow = glow; this.g.setDepth(gloom ? 152 : 12);
@@ -37,7 +38,7 @@ export class Loot {
       if (o.flash > 0) o.flash--;
       if (o.gone || o.hits || o.kind === 'core' || Math.abs(h.x - o.x) > 0.75 || h.y > o.y + 1.5 || h.y + h.ht < o.y + 0.3) continue;
       o.gone = true; this.taken.add(o.key); got.push(o.kind); this.spark(o, 8);
-      if (o.kind === 'pickup') this.money += 5; else if (o.kind === 'charm') this.charms++;
+      if (o.kind === 'pickup') this.money += 5;
     }
     return got;
   }
@@ -57,7 +58,7 @@ export class Loot {
       } else if (o.kind === 'chest') {
         g.fillStyle(hot ? 0xffffff : 0x0b0a12, 1); g.fillRect(x - 7 * u, y - 8 * u, 14 * u, 8 * u); g.fillStyle(GOLD, 1); g.fillRect(x - 7 * u, y - 8 * u, 14 * u, 2 * u); g.fillRect(x - 7 * u, y - 8 * u, u, 8 * u); g.fillRect(x + 6 * u, y - 8 * u, u, 8 * u); g.fillStyle(0xffffff, 1); g.fillRect(x - u, y - 5 * u, 2 * u, 2 * u);
       } else {
-        const col = o.kind === 'pickup' ? parseInt(this.glow.slice(1), 16) : o.kind === 'health-shard' ? 0xff6a8a : o.kind === 'charm' ? 0xffe9a0 : 0x8ad8ff, big = o.kind === 'pickup' ? 1 : 1.6;
+        const col = o.kind === 'pickup' ? parseInt(this.glow.slice(1), 16) : o.kind === 'health-shard' ? 0xff6a8a : o.kind === 'charm' ? 0x7ae8ff : 0x8ad8ff, big = o.kind === 'pickup' ? 1 : 1.6;
         const yy = y - R(T * 0.9) + R(Math.sin(time / 300 + o.x) * 2 * u);
         g.fillStyle(col, 0.25); g.fillCircle(x, yy, 7 * u * big); g.fillStyle(col, 1); g.fillRect(x - u, yy - R(3 * u * big), 2 * u, R(6 * u * big)); g.fillRect(x - R(3 * u * big), yy - u, R(6 * u * big), 2 * u); g.fillStyle(0xffffff, 1); g.fillRect(x - u, yy - u, 2 * u, 2 * u);
       }
