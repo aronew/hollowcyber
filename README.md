@@ -48,6 +48,54 @@ the Proving Stack, the core takes eight blows; then the run is over and the worl
 the browser's local storage. `?free` (or a room in the address, `#R57`) is the old walk-anywhere mode with
 everything owned and nothing sealed; the test scripts use it.
 
+## Proving it can be played
+
+The kit proves each room only from gate to gate. It never proved the dead-end rooms (every ability lies in one),
+the pits, or where the run begins, and the game as first shipped could not be left from its opening spot. So the
+game has a QA bot of its own (`tools/qa`). It plays each room with the game's own hero code (`src/hero.js`), room
+rules (`src/room.js`) and exit rule, using only plain inputs: runs, jumps of three lengths steered in the air, a
+jump off the lip, dashes, the slide, the second jump, wall kicks. It ignores the grapple and the enemies. It starts
+with nothing, takes each ability it can touch, opens what that opens, and goes on until nothing changes.
+
+```bash
+node tools/qa/walk.mjs
+```
+
+prints the order the abilities fall in, the rooms never reached, everything open by the rules that she cannot get
+to (`stuck`) and every place she can get into and not out of (`traps`), and writes `world/qa-report.json`. It exits
+1 if any of those is not empty. `node tools/qa/walk.mjs R28 dash` plays one room with some abilities.
+
+```bash
+node tools/qa/repair.mjs
+```
+
+mends what the bot finds: for each stuck goal or trap it plans thin ledges (or, under low ceilings, opens a few
+cells of rock), keeps a change only if the bot then gets further and nothing it could do before is lost, and
+writes the result to `world/ledges.json`. `tools/pack-world.js` applies those to the room (only while the room is
+the one they were proved on) so the kit's room files stay as generated. Today: 34 ledges and 5 opened cells in 26
+rooms; with them the bot takes all eight abilities, enters all 188 rooms and reaches the core, with no trap left.
+
+Four things in the game changed with it. The run begins by dropping in through the roof gate of the first room
+(`startGate` in the pack) instead of in a pit. A gate in the ceiling is taken when her head goes up into it, as the
+kit measures it, not when her feet clear the room. A sealed gate in the floor is plugged at the top of its shaft,
+so the shaft is not a hole to be lost in. And the Ceramic Coat now does something: acid stops hurting.
+
+To see the bot's route played by the real game in a browser (needs Playwright, and the game served by
+`npx vite preview`):
+
+```bash
+node tools/qa/route.mjs world/qa-route.json dash
+```
+
+```bash
+node tools/qa/replay.cjs "http://localhost:4173/?foe=none" world/qa-route.json
+```
+
+The first writes the inputs of every tick from the start to an ability with nothing in hand, the second feeds them
+to the game. From the start to Burst is 14 rooms and about 140 seconds of input. The game also has a way out of
+anything the bot missed: R puts her back on the last safe ground, and `back to bench` above the picture takes her
+to the last bench.
+
 ## The world
 
 ![Twelve of the thirteen places](docs/world-places.jpg)

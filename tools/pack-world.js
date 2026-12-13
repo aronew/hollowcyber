@@ -202,20 +202,33 @@ function tidy(r) {
   r.grid = g.map(row => row.join('')); r.objects = objects;
 }
 
+// Ledges the QA bot added (tools/qa/repair.mjs) where a room could not be crossed, or held her for good: thin slabs
+// of platform, each proven by the bot with the game's own movement. They are kept for a room only while the room
+// under them is the same.
+const ledgeFile = 'world/ledges.json', ledges = fs.existsSync(ledgeFile) ? JSON.parse(fs.readFileSync(ledgeFile, 'utf8')) : { rooms: {} };
+function ledge(r) {
+  const L = ledges.rooms[r.id], key = hash(r.grid.join('') + JSON.stringify(r.gates)); r.ledgeKey = key;
+  if (!L || L.key !== key) return;
+  const g = r.grid.map(row => row.split('')), taken = new Set();
+  for (const [x, y] of L.cuts || []) { g[r.h - 1 - y][x] = '.'; fixed.cuts = (fixed.cuts || 0) + 1; }
+  for (const [x, y, w] of L.slabs) for (let i = 0; i < w; i++) { g[r.h - 1 - y][x + i] = 'p'; taken.add((x + i) + ',' + y); fixed.ledges = (fixed.ledges || 0) + 1; }
+  r.grid = g.map(row => row.join('')); r.objects = r.objects.filter(o => !taken.has(Math.floor(o.x) + ',' + Math.floor(o.y)));
+}
+
 for (const wr of world.rooms) {
   const r = JSON.parse(fs.readFileSync(`world/rooms/${wr.id}.json`, 'utf8'));
-  tidy(r);
+  tidy(r); ledge(r);
   count[r.zone] = (count[r.zone] || 0) + 1;
   rooms[r.id] = {
     zone: r.zone, tier: r.tier, w: r.w, h: r.h, seed: r.seed, dark: !!r.dark, grid: r.grid.map(rle),
     gates: r.gates, objects: r.objects.map(o => (o.fit ? [o.kind, o.x, o.y, o.fit] : [o.kind, o.x, o.y])), respawns: r.respawns,
-    map: [wr.x, wr.y], interior: r.interior || undefined, station: r.station || undefined, terminus: r.terminus || undefined,
+    map: [wr.x, wr.y], ledgeKey: r.ledgeKey, interior: r.interior || undefined, station: r.station || undefined, terminus: r.terminus || undefined,
   };
 }
 const biomes = plan.tiers.flatMap((t, tier) => t.biomes.map(b => ({ id: b.id, name: b.name, color: b.color, role: b.role, tier, opensWith: t.opensWith, rooms: count[b.id] || 0 })));
 const abilities = Object.fromEntries(Object.entries(plan.abilities).map(([k, a]) => [k, a.name]));
 fs.mkdirSync('public/world', { recursive: true });
-fs.writeFileSync('public/world/pack.json', JSON.stringify({ start: world.start, biomes, abilities, abilityAt: world.abilityAt, rooms }));
+fs.writeFileSync('public/world/pack.json', JSON.stringify({ start: world.start, startGate: ledges.startGate || undefined, biomes, abilities, abilityAt: world.abilityAt, rooms }));
 console.log(Object.keys(rooms).length, 'rooms,', biomes.length, 'biomes,', (fs.statSync('public/world/pack.json').size / 1024 | 0) + ' kB');
 if (trimsChanged) fs.writeFileSync(trimFile, JSON.stringify(trims));
 console.log('tidied:', JSON.stringify(fixed));

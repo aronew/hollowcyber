@@ -2,7 +2,7 @@
 // in the colours and furniture of its place (src/world/biomes.js). Walk out through a gate and the next room is built.
 import * as Phaser from 'phaser';
 import { TILE, W, H, VIEW_TW, VIEW_TH, MOVE, CAM, QUERY } from '../config.js';
-import { Room } from '../room.js';
+import { WorldRoom, arrive } from '../room.js';
 import { Hero } from '../hero.js';
 import { HeroView, preloadHero } from '../heroView.js';
 import { Bolts } from '../gun.js';
@@ -24,10 +24,6 @@ const FLAGS = new URLSearchParams(location.search);
 const unpack = row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n));
 
 // Locks stand open here: the walk-through is for seeing every room, so barriers are drawn but do not stop her.
-class WorldRoom extends Room {
-  solid(x, y) { const c = this.ch(x, y); if (c === null) { const g = this.gateAt(x, y); return !g || !!(this.shut && this.shut.has(g.id)); } return c === '#' || c === 'p'; }
-}
-
 export class WorldScene extends Phaser.Scene {
   constructor() { super('world'); }
 
@@ -99,8 +95,9 @@ export class WorldScene extends Phaser.Scene {
     if (free) { this.input.keyboard.on('keydown-N', () => this.step(1)); this.input.keyboard.on('keydown-B', () => this.nextPlace(1)); }
     this.input.keyboard.on('keydown-M', () => this.toggleMap());
     this.chips();
-    this.enter(this.room.id, null);
-    const b = this.play.s.bench; if (b && !free) this.putAt(b.x, b.y);
+    const b = free ? null : this.play.s.bench;            // a new run drops her in through the roof of the first room
+    this.enter(this.room.id, !free && !b && this.room.id === pack.start ? pack.startGate || null : null);
+    if (b) this.putAt(b.x, b.y);
     if (!free && !this.play.s.begun) { this.play.s.begun = true; this.say([['HOLLOWCYBER', 6, '#5fd0ff'], ['THE CORE BELOW IS STILL RUNNING'], ['GO DOWN AND BREAK IT'], ], 5200); }
   }
 
@@ -164,7 +161,7 @@ export class WorldScene extends Phaser.Scene {
     this.dark.setVisible(gloom > 0).setAlpha(gloom).setScale(unlit && !this.free && this.play.s.has.light ? 1.8 : 1);
 
     // her, where she came in
-    room.shut = null; const h = this.hero, at = this.arrive(room, gateId);
+    room.seal([]); room.coat = this.play.has('swim'); const h = this.hero, at = this.arrive(room, gateId);
     h.room = room; h.spawn = [at.x, at.y]; h.anchors = room.objects.filter(o => o[0] === 'anchor').map(o => ({ x: o[1], y: o[2] }));
     h.reset(); h.facing = at.facing || 1; if (at.vy) h.vy = at.vy;
     this.safe = [at.x, at.y]; this.cameFrom = gateId; this.inv = 0; this.grace = 50;       // a second's peace as she comes in
@@ -186,24 +183,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // Where she stands when she comes in through a gate (or starts in a room with no gate named).
-  arrive(room, gateId) {
-    const g = room.gates.find(x => x.id === gateId), stand = (x, y) => room.solid(Math.floor(x), Math.floor(y) - 1) && !room.boxHit(x - 0.3, y, x + 0.3, y + 1.4);
-    const near = (x, y, reach = 8) => {
-      let best = null;
-      for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
-        const sx = Math.floor(x) + dx + 0.5, sy = Math.floor(y) + dy, far = Math.abs(dx) + Math.abs(dy) * 1.5;
-        if (sx > 1 && sx < room.w - 1 && sy >= 0 && sy < room.h - 2 && stand(sx, sy) && !room.hazard(Math.floor(sx), sy) && (!best || far < best.far)) best = { x: sx, y: sy, far };
-      }
-      return best;
-    };
-    if (!g) { const r = room.respawns?.[0]; return (r && near(r[0], r[1], 3)) || near(room.w / 2, room.h / 2, 40) || { x: 2, y: 2 }; }
-    const [x0, y0, x1, y1] = g.box;
-    if (g.side === 'L') return { x: 0.9, y: y0, facing: 1 };
-    if (g.side === 'R') return { x: room.w - 0.9, y: y0, facing: -1 };
-    if (g.side === 'T') return { x: (x0 + x1) / 2, y: room.h - 1.6, vy: -4 };
-    if (g.side === 'B') return near(x0 - 1, 2, 7) || near((x0 + x1) / 2, 3, 12) || { x: (x0 + x1) / 2, y: 1 };
-    return { x: (x0 + x1) / 2, y: y0 };
-  }
+  arrive(room, gateId) { return arrive(room, gateId); }
 
   // ---- the corner label, the place card, the map and the chips ---------------------------------------------------
   plate(key, lines) {                                                // lines: [text, scale, colour]
@@ -238,10 +218,10 @@ export class WorldScene extends Phaser.Scene {
       bt.onclick = () => { this.enter(this.firstRoom(b.id), null); bt.blur(); }; el.appendChild(bt);
     }
     let sure = 0; const again = e => { if (!sure++) { e.target.textContent = 'erase the run?'; return; } this.play.wipe(); this.play.save = () => {}; location.hash = ''; location.reload(); }, walk = () => { location.href = location.pathname + '?free'; };
-    for (const [name, fn] of this.free ? [['next room', () => this.step(1)], ['map', () => this.toggleMap()], ['play', () => { location.href = location.pathname; }]] : [['map', () => this.toggleMap()], ['walk freely', walk], ['new run', again]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = e => { fn(e); bt.blur(); }; el.appendChild(bt); }
+    for (const [name, fn] of this.free ? [['next room', () => this.step(1)], ['map', () => this.toggleMap()], ['play', () => { location.href = location.pathname; }]] : [['map', () => this.toggleMap()], ['back to bench', () => { this.hp = this.play.hpMax; this.home(); this.say([['BACK AT THE BENCH', 3, '#9fffd8']], 1400); }], ['walk freely', walk], ['new run', again]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = e => { fn(e); bt.blur(); }; el.appendChild(bt); }
     const help = document.getElementById('help');
     if (help) help.innerHTML = 'move ← → / A D · jump Z / Space · dash X / Shift · attack C / J · sword E / I · grapple Q / U · shoot V / F · down S / ↓<br>walk out through a gate to change room · ↓ at a door to go in · N next room · B next place · M map (caves, then the whole world) · R back to the last safe spot<br>five health (white pips): enemies and spikes take one, a bench gives them all back · strike the gold caches and chests';
-    if (help && !this.free) help.innerHTML = 'move ← → / A D · jump Z / Space · attack C / J · sword E / I · shoot V / F · down S / ↓ · map M<br>find the eight abilities, open the sealed gates, break the core · rest at a bench to save · falling costs a quarter of what she carries';
+    if (help && !this.free) help.innerHTML = 'move ← → / A D · jump Z / Space · attack C / J · sword E / I · shoot V / F · down S / ↓ · map M<br>find the eight abilities, open the sealed gates, break the core · rest at a bench to save · falling costs a quarter of what she carries · stuck? R goes back to the last safe ground, the button above to the last bench';
   }
 
   // M turns the map over: the caves around her, then the whole world as boxes, then away.
@@ -317,9 +297,11 @@ export class WorldScene extends Phaser.Scene {
   die() {
     this.hp = this.play.hpMax; this.cameras.main.flash(260, 255, 40, 60);
     if (this.free) return this.enter(this.room.id, this.cameFrom);
-    const b = this.play.fell(); this.enter(b.room, null); if (b.x !== undefined) this.putAt(b.x, b.y);
+    const b = this.play.fell(); this.home(b);
     this.say([['SHE FELL', 4, '#ff5a6e'], [b.lost ? `${b.lost} LOST ON THE WAY BACK` : 'NOTHING TO LOSE YET']], 2200);
   }
+  // Back to the last bench, or to where the run began if she has not rested yet.
+  home(b = this.play.s.bench || { room: this.pack.start }) { this.enter(b.room, b.x === undefined ? this.pack.startGate || null : null); if (b.x !== undefined) this.putAt(b.x, b.y); }
 
   respawn() {
     const h = this.hero; h.spawn = this.safe.slice(); h.reset(); this.heroView.reset(); this.bolts.reset(); this.lookY = 0; this.acc = 0;

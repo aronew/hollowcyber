@@ -357,8 +357,11 @@ export class Hero {
     this.falling = !this.onGround && this.vy < -1 && !this.wall ? this.falling + 1 : 0;
     this.coyote = this.onGround ? M.COYOTE : Math.max(0, this.coyote - 1);
 
-    // left the room through a gate, or fell out of the world
-    if (this.x < -0.5 || this.x > r.w + 0.5 || this.y < -2 || this.y > r.h + 1) {
+    // left the room through a gate, or fell out of the world. A gate in the ceiling is taken as her head goes up into
+    // it, which is how the builder proved those gates can be reached.
+    const up = this.vy > 0 && this.y + this.ht > r.h - 0.2 && r.gateAt ? r.gateAt(Math.floor(this.x), r.h) : null;
+    if (up && !(r.shut && r.shut.has(up.id))) this.exit = up;
+    else if (this.x < -0.5 || this.x > r.w + 0.5 || this.y < -2 || this.y > r.h + 1) {
       this.exit = r.gateAt(Math.floor(this.x), Math.floor(this.y + 0.5)) || { id: 'void' };
     }
   }

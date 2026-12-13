@@ -1,0 +1,50 @@
+{
+ "abilities": [
+  {
+   "ability": "dash",
+   "room": "R28",
+   "roomsSoFar": 34
+  },
+  {
+   "ability": "light",
+   "room": "R46",
+   "roomsSoFar": 76
+  },
+  {
+   "ability": "wall",
+   "room": "R45",
+   "roomsSoFar": 76
+  },
+  {
+   "ability": "longdash",
+   "room": "R85",
+   "roomsSoFar": 116
+  },
+  {
+   "ability": "dive",
+   "room": "R107",
+   "roomsSoFar": 130
+  },
+  {
+   "ability": "doublejump",
+   "room": "R109",
+   "roomsSoFar": 134
+  },
+  {
+   "ability": "swim",
+   "room": "R135",
+   "roomsSoFar": 161
+  },
+  {
+   "ability": "shadowdash",
+   "room": "R121",
+   "roomsSoFar": 165
+  }
+ ],
+ "roomsReached": 188,
+ "roomsTotal": 188,
+ "notReached": [],
+ "coreReached": true,
+ "stuck": [],
+ "traps": []
+}

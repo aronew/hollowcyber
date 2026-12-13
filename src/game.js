@@ -8,7 +8,7 @@ export const ORDER = ['dash', 'wall', 'light', 'longdash', 'dive', 'doublejump',
 export const HUE = { dash: '#ffb14a', wall: '#5fd0ff', light: '#fff2a8', longdash: '#ff7a5a', dive: '#c58bff', doublejump: '#7dffb0', swim: '#6fe3e0', shadowdash: '#ff5fa8', lever: '#aab4c4' };
 const TELL = {
   dash: ['DASH: X / SHIFT   SLIDE: DOWN + DASH', 'GRAPPLE: Q / U'], wall: ['HOLD INTO A WALL TO CLING', 'JUMP TO KICK OFF IT'], doublejump: ['JUMP AGAIN IN THE AIR'],
-  light: ['UNLIT ROOMS OPEN UP AROUND HER'], longdash: ['OPENS THE RAIL SEALS'], dive: ['OPENS THE DRIVER SEALS'], swim: ['OPENS THE FLOODED SEALS'], shadowdash: ['OPENS THE PHASE SEALS'],
+  light: ['UNLIT ROOMS OPEN UP AROUND HER'], longdash: ['OPENS THE RAIL SEALS'], dive: ['OPENS THE DRIVER SEALS'], swim: ['ACID NO LONGER BURNS HER', 'OPENS THE FLOODED SEALS'], shadowdash: ['OPENS THE PHASE SEALS'],
 };
 const KEY = 'hollowcyber.save.v1', CORE_ROOM = 'R150', CORE_HITS = 8, PLATING = [150, 250, 400, 600, 900];
 
@@ -54,7 +54,7 @@ export class Game {
     this.save();
   }
   seal(room) {
-    room.shut = new Set(room.gates.filter(g => g.side !== 'D' && this.locked(g)).map(g => g.id));
+    room.seal(room.gates.filter(g => g.side !== 'D' && this.locked(g)).map(g => g.id)); room.coat = this.has('swim');
     this.shutGates = room.gates.filter(g => this.locked(g));
   }
   grant(a) {
@@ -74,7 +74,7 @@ export class Game {
     const sc = this.scene, room = sc.room; this.s.ticks++; let hint = null;
     if (this.shrine && Math.abs(h.x - this.shrine.x) < 0.9 && h.y < this.shrine.y + 2 && h.y + h.ht > this.shrine.y) this.grant(this.shrine.a);
     for (const g of this.shutGates) {
-      const [x0, y0, x1, y1] = g.box, cx = Math.max(0, Math.min(room.w, (x0 + x1) / 2)), cy = Math.max(0, Math.min(room.h, (y0 + y1) / 2));
+      const [x0, y0, x1, y1] = g.box, cx = Math.max(0, Math.min(room.w, (x0 + x1) / 2)), cy = room.lid && room.lid[g.id] !== undefined ? room.lid[g.id] + 1 : Math.max(0, Math.min(room.h, (y0 + y1) / 2));
       if (Math.abs(h.x - cx) < 4 && Math.abs(h.y + 1 - cy) < 4) hint = [g.lock === 'lever' ? 'SEALED: OPENS FROM THE OTHER SIDE' : 'SEALED: NEEDS ' + this.pack.abilities[g.lock], HUE[g.lock]];
     }
     for (const [kind, bx, by] of room.objects) {
@@ -100,7 +100,8 @@ export class Game {
     for (const q of this.shutGates || []) {
       const [x0, y0, x1, y1] = q.box, col = num(HUE[q.lock]);
       if (q.side === 'D') { g.fillStyle(col, 0.5 + 0.3 * pulse); for (let k = 0; k < 3; k++) g.fillRect(R(x0 * T) + 4, R((H - y0) * T) - 12 - k * 12, R((x1 - x0) * T) - 8, 3); continue; }
-      const vert = q.side === 'L' || q.side === 'R', x = q.side === 'L' ? 0 : q.side === 'R' ? room.w * T - 6 : x0 * T, y = q.side === 'T' ? 0 : q.side === 'B' ? H * T - 6 : (H - y1) * T, w = vert ? 6 : (x1 - x0) * T, hh = vert ? (y1 - y0) * T : 6;
+      const lid = room.lid && room.lid[q.id], vert = q.side === 'L' || q.side === 'R', x = q.side === 'L' ? 0 : q.side === 'R' ? room.w * T - 6 : x0 * T, y = q.side === 'T' ? 0 : q.side === 'B' ? (lid !== undefined ? (H - lid - 1) * T : H * T - 6) : (H - y1) * T, w = vert ? 6 : (x1 - x0) * T, hh = vert ? (y1 - y0) * T : 6;
+      if (lid !== undefined) { g.fillStyle(0x05060a, 1); g.fillRect(x, y, w, T); }
       g.fillStyle(0x05060a, 0.85); g.fillRect(x, y, w, hh); g.fillStyle(col, 0.35 + 0.45 * pulse);
       if (vert) for (let k = 3; k < hh - 3; k += 9) g.fillRect(x + 1, y + k, 4, 5); else for (let k = 3; k < w - 3; k += 9) g.fillRect(x + k, y + 1, 5, 4);
       g.fillStyle(col, 0.12 * pulse); g.fillRect(x - (vert ? 10 : 0), y - (vert ? 0 : 10), w + (vert ? 20 : 0), hh + (vert ? 0 : 20));
