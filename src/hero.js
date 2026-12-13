@@ -36,6 +36,7 @@ export class Hero {
     this.falling = 0;                            // steps spent falling, for the hard landing
     this.events = [];
     this.exit = null;
+    this.has = this.has || { dash: ABIL >= 1, wall: ABIL >= 2, doublejump: ABIL >= 3 };
   }
 
   touching(side) {
@@ -176,7 +177,7 @@ export class Hero {
     // the grapple: a press takes the anchor in reach. Not in a dash or a slide; it breaks off a punch or a cut.
     if (inp.grapplePressed) this.grapBuffer = GR.buffer + 1;
     if (this.grapCd > 0) this.grapCd--;
-    this.aim = ABIL >= 1 && !this.grap ? this.pickAnchor(inp.dir) : null;
+    this.aim = this.has.dash && !this.grap ? this.pickAnchor(inp.dir) : null;
     if (this.grapBuffer > 0 && this.aim && this.grapCd === 0 && this.dashing === 0 && this.sliding === 0) {
       this.grap = { a: this.aim, phase: 'throw', t: 0, v: 0 }; this.grapBuffer = 0; this.atk = null; this.charge = 0; this.recoilT = 0;
       this.facing = this.aim.x >= this.x ? 1 : -1; this.onGround = false; this.coyote = 0; this.aim = null; ev.push('grapThrow');
@@ -207,7 +208,7 @@ export class Hero {
     else if (this.cell < GUN.cell && ++this.regenC >= GUN.regenEvery) { this.cell++; this.regenC = 0; ev.push('cellUp'); }
 
     // slide: down + dash on the ground. Lower while it lasts; it runs on until there is room to stand.
-    if (ABIL >= 1 && dn && !this.grap && this.dashBuffer > 0 && this.onGround && this.sliding === 0 && this.dashing === 0 && this.dashCd <= 0 && (!this.atk || open)) {
+    if (this.has.dash && dn && !this.grap && this.dashBuffer > 0 && this.onGround && this.sliding === 0 && this.dashing === 0 && this.dashCd <= 0 && (!this.atk || open)) {
       this.sliding = SLIDE.steps; this.slideId = ++this.swings; this.facing = inp.dir || this.facing; this.dashBuffer = 0; this.dashCd = M.DASH_CD;
       this.atk = null; this.ht = SLIDE.ht; ev.push('slide');
     }
@@ -215,7 +216,7 @@ export class Hero {
 
     // dash: off the ground, once in the air, away from a wall she is holding
     if (this.grap && !this.grapple(inp, ev)) { this.grap = null; this.grapCd = GR.cd; }
-    if (ABIL >= 1 && this.dashBuffer > 0 && !this.grap && this.dashing === 0 && this.sliding === 0 && this.dashCd <= 0 && (this.onGround || !this.airDashed)) {
+    if (this.has.dash && this.dashBuffer > 0 && !this.grap && this.dashing === 0 && this.sliding === 0 && this.dashCd <= 0 && (this.onGround || !this.airDashed)) {
       this.dashing = M.DASH_STEPS; this.dashDir = this.wall ? -this.wall : inp.dir || this.facing; this.facing = this.dashDir;
       if (!this.onGround) this.airDashed = true;
       this.jumping = false; this.doubling = false; this.kick = 0; this.wall = 0; this.dashCd = M.DASH_CD; this.dashBuffer = 0; this.atk = null;
@@ -265,12 +266,12 @@ export class Hero {
       if (this.buffer > 0) {
         if (this.onGround || this.coyote > 0) {
           this.jumping = true; this.js = 0; this.buffer = 0; this.coyote = 0; ev.push('jump');
-        } else if (ABIL >= 2 && (this.wall || this.wallCoyote > 0)) {
+        } else if (this.has.wall && (this.wall || this.wallCoyote > 0)) {
           const side = this.wall || this.wallSide;
           this.jumping = true; this.js = 0; this.buffer = 0; this.wallCoyote = 0; this.wall = 0;
           this.kick = M.KICK_STEPS; this.kickDir = -side; this.facing = -side; this.vx = -side * M.KICK;
           this.doubling = false; ev.push('kick');
-        } else if (ABIL >= 3 && !this.doubled && inp.jumpPressed && !(this.vy < 0 && !this.free(this.x, this.y + this.vy * M.DT * M.BUFFER))) {
+        } else if (this.has.doublejump && !this.doubled && inp.jumpPressed && !(this.vy < 0 && !this.free(this.x, this.y + this.vy * M.DT * M.BUFFER))) {
           // (a press just above the ground is kept for the landing instead: the ground jump is the bigger one)
           this.doubled = true; this.doubling = true; this.ds = 0; this.jumping = false; this.buffer = 0; ev.push('double');
         }
@@ -294,7 +295,7 @@ export class Hero {
       if (this.vy < -M.FALL) this.vy = -M.FALL;
 
       // wall: push into it while falling to catch it; she lets go after holding away for a few steps
-      if (ABIL >= 2 && !this.onGround && this.kick === 0 && !this.atk) {
+      if (this.has.wall && !this.onGround && this.kick === 0 && !this.atk) {
         if (this.wall) {
           if (!this.touching(this.wall)) this.wall = 0;
           else if (inp.dir === -this.wall) { if (++this.wallStick > M.WALL_STICK) { this.wall = 0; this.wallCoyote = M.WALL_COYOTE; } }

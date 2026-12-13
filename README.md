@@ -35,6 +35,19 @@ grid for every room, the whole world walkable in one simple style, and an older 
 
 ![World map](world/map.svg)
 
+## The point of it
+
+`src/game.js`. She starts with fists, sword and gun and nothing else. The world pack already says where the eight
+abilities lie (`abilityAt`) and which gates each one opens (`lock` on a gate); the game now keeps to it. A sealed
+gate is solid and shows bars in its ability's colour; a one-way gate opens once she has come through from its far
+side. Burst gives the dash, slide and grapple, Mag-Grip the wall cling, Thruster the second jump; the Fibre Lantern
+widens what she sees in unlit rooms; the other four only open their seals so far. A bench saves the run and is
+where she comes back to when she falls, a quarter of her currency lighter. Shops sell plating (+1 health, five
+times, rising price). The line at the top of the screen names the next thing to find. In R150, at the bottom of
+the Proving Stack, the core takes eight blows; then the run is over and the world stays open. The run is kept in
+the browser's local storage. `?free` (or a room in the address, `#R57`) is the old walk-anywhere mode with
+everything owned and nothing sealed; the test scripts use it.
+
 ## The world
 
 ![Twelve of the thirteen places](docs/world-places.jpg)

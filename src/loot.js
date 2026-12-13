@@ -22,8 +22,10 @@ export class Loot {
   targets() { return this.list.filter(o => o.take && !o.gone); }
   spark(o, n) { this.scene.foes.burst(o.x, o.y + 0.5, '#e9c46a', n); }
   strike(o, box) {
-    if (o.gone || !box || box.id === o.lastId || box.x1 < o.x - 0.7 || box.x0 > o.x + 0.7 || box.y1 < o.y || box.y0 > o.y + 1) return false;
+    const big = o.kind === 'core' ? 1.6 : 0;
+    if (o.gone || !box || box.id === o.lastId || box.x1 < o.x - 0.7 - big || box.x0 > o.x + 0.7 + big || box.y1 < o.y || box.y0 > o.y + 1 + big * 2) return false;
     o.lastId = box.id; o.flash = 5; o.hits--;
+    if (o.kind === 'core') { this.scene.foes.burst(o.x, o.y + 1.4, '#ff5fa8', o.hits ? 10 : 60); this.scene.heroView.fx.shake(0.4); if (!o.hits) { o.gone = true; o.done(); } return true; }
     this.money += o.kind === 'chest' ? 40 : o.hits ? 5 : 10; this.spark(o, o.hits ? 5 : 14);
     if (!o.hits) { o.gone = true; this.taken.add(o.key); }
     return true;
@@ -33,7 +35,7 @@ export class Loot {
     const got = [];
     for (const o of this.list) {
       if (o.flash > 0) o.flash--;
-      if (o.gone || o.hits || Math.abs(h.x - o.x) > 0.75 || h.y > o.y + 1.5 || h.y + h.ht < o.y + 0.3) continue;
+      if (o.gone || o.hits || o.kind === 'core' || Math.abs(h.x - o.x) > 0.75 || h.y > o.y + 1.5 || h.y + h.ht < o.y + 0.3) continue;
       o.gone = true; this.taken.add(o.key); got.push(o.kind); this.spark(o, 8);
       if (o.kind === 'pickup') this.money += 5; else if (o.kind === 'charm') this.charms++;
     }
@@ -44,7 +46,13 @@ export class Loot {
     for (const o of this.list) {
       if (o.gone) continue;
       const x = R(o.x * T), y = R((H - o.y) * T), hot = o.flash > 0;
-      if (o.kind === 'currency-rock') {
+      if (o.kind === 'core') {                                           // the core: a dark heart in rings, brighter each blow
+        const yy = y - R(T * 1.6), beat = 0.6 + 0.4 * Math.sin(time / (90 + o.hits * 22)), col = hot ? 0xffffff : 0xff5fa8;
+        g.fillStyle(col, 0.08 + 0.06 * beat); g.fillCircle(x, yy, 46); g.lineStyle(2, col, 0.5 * beat); g.strokeCircle(x, yy, 30 + 4 * beat); g.lineStyle(1, col, 0.35); g.strokeCircle(x, yy, 22);
+        g.fillStyle(0x05060a, 1); g.fillTriangle(x - 16, yy, x + 16, yy, x, yy - 22); g.fillTriangle(x - 16, yy, x + 16, yy, x, yy + 22);
+        g.fillStyle(col, 1); g.fillTriangle(x - 8, yy, x + 8, yy, x, yy - 11); g.fillTriangle(x - 8, yy, x + 8, yy, x, yy + 11);
+        g.fillStyle(0x05060a, 1); g.fillRect(x - 3, y - R(T * 0.6), 6, R(T * 0.6));
+      } else if (o.kind === 'currency-rock') {
         for (let i = 0; i < o.hits; i++) { const hh = R(T * (0.5 + 0.25 * (i % 2))), xx = x + (i - 1) * 5 * u; g.fillStyle(hot ? 0xffffff : GOLD, 1); g.fillTriangle(xx - 3 * u, y, xx + 3 * u, y, xx, y - hh); g.fillStyle(0xffffff, 0.8); g.fillRect(xx - u / 2, y - hh + 2 * u, u, 3 * u); }
       } else if (o.kind === 'chest') {
         g.fillStyle(hot ? 0xffffff : 0x0b0a12, 1); g.fillRect(x - 7 * u, y - 8 * u, 14 * u, 8 * u); g.fillStyle(GOLD, 1); g.fillRect(x - 7 * u, y - 8 * u, 14 * u, 2 * u); g.fillRect(x - 7 * u, y - 8 * u, u, 8 * u); g.fillRect(x + 6 * u, y - 8 * u, u, 8 * u); g.fillStyle(0xffffff, 1); g.fillRect(x - u, y - 5 * u, 2 * u, 2 * u);

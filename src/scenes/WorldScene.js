@@ -13,7 +13,8 @@ import { heroTexture } from './RoomScene.js';
 import { styleOf, backLight, enclosed, wallPlates, MIST } from '../world/biomes.js';
 import { paintRoom, paintBackdrop, tintBackdrop, paintWall } from '../world/paint.js';
 import { text, textWidth } from '../world/font.js';
-import { Enemies, preloadEnemies, HEALTH, INVULN } from '../enemies.js';
+import { Enemies, preloadEnemies, INVULN } from '../enemies.js';
+import { Game } from '../game.js';
 import { Loot } from '../loot.js';
 import { GUN } from '../gun.js';
 
@@ -24,7 +25,7 @@ const unpack = row => row.replace(/(\d+)(\D)/g, (m, n, c) => c.repeat(+n));
 
 // Locks stand open here: the walk-through is for seeing every room, so barriers are drawn but do not stop her.
 class WorldRoom extends Room {
-  solid(x, y) { const c = this.ch(x, y); return c === null ? !this.gateAt(x, y) : c === '#' || c === 'p'; }
+  solid(x, y) { const c = this.ch(x, y); if (c === null) { const g = this.gateAt(x, y); return !g || !!(this.shut && this.shut.has(g.id)); } return c === '#' || c === 'p'; }
 }
 
 export class WorldScene extends Phaser.Scene {
@@ -78,23 +79,38 @@ export class WorldScene extends Phaser.Scene {
     this.mapG = this.add.graphics().setScrollFactor(0).setDepth(300).setVisible(false);
     this.charts = {}; this.mapMode = 0; this.mapT = this.textures.createCanvas('w_map', W, H); this.mapI = this.add.image(0, 0, 'w_map').setOrigin(0).setScrollFactor(0).setDepth(300).setVisible(false);
 
-    const id = (location.hash.match(/R\d+/) || [QUERY.get('at') || pack.start])[0];
+    const free = this.free = FLAGS.has('free') || /R\d+/.test(location.hash) || FLAGS.has('at');
+    this.note = this.add.image(W / 2, Math.round(H * 0.7), '__WHITE').setScrollFactor(0).setDepth(211).setVisible(false);
+    this.tip = this.add.image(W / 2, Math.round(H * 0.84), '__WHITE').setScrollFactor(0).setDepth(206).setVisible(false); this.tipText = null;
+    this.goalI = this.add.image(W / 2, 5, '__WHITE').setOrigin(0.5, 0).setScrollFactor(0).setDepth(204).setVisible(false); this.goal = null;
+    this.play = new Game(this, pack, free);
+    const id = free ? (location.hash.match(/R\d+/) || [QUERY.get('at') || pack.start])[0] : (this.play.s.bench || {}).room || pack.start;
     this.room = this.roomOf(pack.rooms[id] ? id : pack.start);
     const pal = palette('trunkways');
-    this.hero = new Hero(this.room, 2, 2);
+    this.hero = new Hero(this.room, 2, 2); this.hero.has = this.play.heroHas();
     for (const pose of ['a', 'b', 'j']) heroTexture(this, pal, 'hero_' + pose, pose);
     this.heroView = new HeroView(this, this.hero, { a: 'hero_a', b: 'hero_b', j: 'hero_j' });
     this.foes = new Enemies(this); this.loot = new Loot(this); this.purse = this.add.image(0, 0, '__WHITE').setOrigin(0, 0).setScrollFactor(0).setDepth(201).setVisible(false); this.shown = -1;
-    this.hp = HEALTH; this.inv = 0; this.grace = 0;     // her health, ticks she cannot be hurt, ticks after a bounce that touching is forgiven
+    for (const k of this.play.s.taken) this.loot.taken.add(k); this.loot.money = this.play.s.money; this.loot.charms = this.play.s.charms; for (const k of this.play.s.seen) this.seen.add(k);
+    this.hp = this.play.hpMax; this.inv = 0; this.grace = 0;     // her health, ticks she cannot be hurt, ticks after a bounce that touching is forgiven
     this.hud = this.add.graphics().setScrollFactor(0).setDepth(201);
     this.bolts = new Bolts(); this.hitstop = 0; this.acc = 0; this.lookX = 0; this.lookY = 0;
     this.input2 = makeInput(this);
-    this.input.keyboard.on('keydown-N', () => this.step(1));
-    this.input.keyboard.on('keydown-B', () => this.nextPlace(1));
+    if (free) { this.input.keyboard.on('keydown-N', () => this.step(1)); this.input.keyboard.on('keydown-B', () => this.nextPlace(1)); }
     this.input.keyboard.on('keydown-M', () => this.toggleMap());
     this.chips();
     this.enter(this.room.id, null);
+    const b = this.play.s.bench; if (b && !free) this.putAt(b.x, b.y);
+    if (!free && !this.play.s.begun) { this.play.s.begun = true; this.say([['HOLLOWCYBER', 6, '#5fd0ff'], ['THE CORE BELOW IS STILL RUNNING'], ['GO DOWN AND BREAK IT'], ], 5200); }
   }
+
+  // A few lines in the middle of the screen for a while (an ability, a rest, the end).
+  say(lines, ms) {
+    const k = Math.max(1, Math.round(TILE / 22));
+    this.note.setTexture(this.plate('w_note', lines.map(([t, sz = 2, col = '#aab4c4']) => [t, sz * k, col, true]))).setVisible(true).setAlpha(0);
+    this.tweens.killTweensOf(this.note); this.tweens.add({ targets: this.note, alpha: 1, duration: 250, hold: ms, yoyo: true, onComplete: () => this.note.setVisible(false) });
+  }
+  putAt(x, y) { const h = this.hero; h.spawn = [x, y]; this.safe = [x, y]; h.reset(); this.heroView.reset(); const t = this.camTarget(); this.cx = t.x; this.cy = t.y; }
 
   roomOf(id) {
     if (this.cache2[id]) return this.cache2[id];
@@ -145,14 +161,14 @@ export class WorldScene extends Phaser.Scene {
       const im = this.add.image(l.x, l.y, 'w_glow').setBlendMode(ADD).setTint(num(l.col)).setAlpha(l.a).setDisplaySize(l.r * 2, l.r * 2).setDepth(gloom ? 151 : 20);
       im.base = l.a; im.ph = (l.x * 0.37 + l.y * 0.11) % 6.28; this.built.push(im); this.lights.push(im);
     }
-    this.dark.setVisible(gloom > 0).setAlpha(gloom);
+    this.dark.setVisible(gloom > 0).setAlpha(gloom).setScale(unlit && !this.free && this.play.s.has.light ? 1.8 : 1);
 
     // her, where she came in
-    const h = this.hero, at = this.arrive(room, gateId);
+    room.shut = null; const h = this.hero, at = this.arrive(room, gateId);
     h.room = room; h.spawn = [at.x, at.y]; h.anchors = room.objects.filter(o => o[0] === 'anchor').map(o => ({ x: o[1], y: o[2] }));
     h.reset(); h.facing = at.facing || 1; if (at.vy) h.vy = at.vy;
     this.safe = [at.x, at.y]; this.cameFrom = gateId; this.inv = 0; this.grace = 50;       // a second's peace as she comes in
-    this.foes.enter(room, [at.x, at.y], gloom > 0, QUERY.get('foe')); this.loot.enter(room, S.glow, gloom > 0);
+    this.play.claim(room); this.foes.enter(room, [at.x, at.y], gloom > 0, QUERY.get('foe')); this.loot.enter(room, S.glow, gloom > 0); this.seen.add(room.id); this.play.enter(room, gateId);
     this.heroView.reset(); this.bolts.reset(); this.acc = 0; this.hitstop = 0; this.lookY = 0;
     if (this.anchorView) for (const o of this.anchorView.objects) o.destroy();
     this.anchorView = new AnchorView(this, h.anchors);
@@ -163,7 +179,7 @@ export class WorldScene extends Phaser.Scene {
     const fresh = this.zone !== room.zone; this.zone = room.zone;
     this.setLabel(place, room);
     if (fresh) this.showCard(place);
-    try { history.replaceState(null, '', '#' + id); } catch (e) { /* a hosted frame may not allow it */ }
+    if (this.free) try { history.replaceState(null, '', '#' + id); } catch (e) { /* a hosted frame may not allow it */ }
     for (const b of document.querySelectorAll('#chips button[data-zone]')) b.classList.toggle('on', b.dataset.zone === room.zone);
     if (this.mapMode) this.drawMap();
     window.__hc = { scene: this, hero: h, room, roomId: id, style: S, foes: this.foes };
@@ -217,13 +233,15 @@ export class WorldScene extends Phaser.Scene {
 
   chips() {
     const el = document.getElementById('chips'); if (!el) return; el.innerHTML = '';
-    for (const b of this.pack.biomes) {
+    for (const b of this.free ? this.pack.biomes : []) {
       const bt = document.createElement('button'); bt.textContent = b.name; bt.dataset.zone = b.id; bt.style.setProperty('--c', b.color);
       bt.onclick = () => { this.enter(this.firstRoom(b.id), null); bt.blur(); }; el.appendChild(bt);
     }
-    for (const [name, fn] of [['next room', () => this.step(1)], ['map', () => this.toggleMap()]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = () => { fn(); bt.blur(); }; el.appendChild(bt); }
+    let sure = 0; const again = e => { if (!sure++) { e.target.textContent = 'erase the run?'; return; } this.play.wipe(); this.play.save = () => {}; location.hash = ''; location.reload(); }, walk = () => { location.href = location.pathname + '?free'; };
+    for (const [name, fn] of this.free ? [['next room', () => this.step(1)], ['map', () => this.toggleMap()], ['play', () => { location.href = location.pathname; }]] : [['map', () => this.toggleMap()], ['walk freely', walk], ['new run', again]]) { const bt = document.createElement('button'); bt.textContent = name; bt.onclick = e => { fn(e); bt.blur(); }; el.appendChild(bt); }
     const help = document.getElementById('help');
     if (help) help.innerHTML = 'move ← → / A D · jump Z / Space · dash X / Shift · attack C / J · sword E / I · grapple Q / U · shoot V / F · down S / ↓<br>walk out through a gate to change room · ↓ at a door to go in · N next room · B next place · M map (caves, then the whole world) · R back to the last safe spot<br>five health (white pips): enemies and spikes take one, a bench gives them all back · strike the gold caches and chests';
+    if (help && !this.free) help.innerHTML = 'move ← → / A D · jump Z / Space · attack C / J · sword E / I · shoot V / F · down S / ↓ · map M<br>find the eight abilities, open the sealed gates, break the core · rest at a bench to save · falling costs a quarter of what she carries';
   }
 
   // M turns the map over: the caves around her, then the whole world as boxes, then away.
@@ -296,7 +314,12 @@ export class WorldScene extends Phaser.Scene {
     h.atk = null; h.dashing = 0; h.grap = null; h.charge = 0; h.vy = Math.max(h.vy, 9); h.recoilT = 7; h.recoilDir = dir;
   }
   // Out of health: back to where she came into this room, whole again, with the room as it was.
-  die() { this.hp = HEALTH; this.cameras.main.flash(260, 255, 40, 60); this.enter(this.room.id, this.cameFrom); }
+  die() {
+    this.hp = this.play.hpMax; this.cameras.main.flash(260, 255, 40, 60);
+    if (this.free) return this.enter(this.room.id, this.cameFrom);
+    const b = this.play.fell(); this.enter(b.room, null); if (b.x !== undefined) this.putAt(b.x, b.y);
+    this.say([['SHE FELL', 4, '#ff5a6e'], [b.lost ? `${b.lost} LOST ON THE WAY BACK` : 'NOTHING TO LOSE YET']], 2200);
+  }
 
   respawn() {
     const h = this.hero; h.spawn = this.safe.slice(); h.reset(); this.heroView.reset(); this.bolts.reset(); this.lookY = 0; this.acc = 0;
@@ -339,11 +362,11 @@ export class WorldScene extends Phaser.Scene {
       const hit = this.foes.step(h);
       this.loot.money += this.foes.bounty; this.foes.bounty = 0;
       if (this.foes.killed) { this.foes.killed = 0; this.hitstop = Math.max(this.hitstop, 5); this.heroView.fx.shake(0.3); }      // a kill lands: a held frame and a shake
-      for (const kind of this.loot.step(h)) { if (kind === 'health-shard') { this.hp = HEALTH; this.cameras.main.flash(160, 255, 120, 150); } else if (kind === 'energy-shard') h.cell = GUN.cell; }
+      for (const kind of this.loot.step(h)) { if (kind === 'health-shard') { this.hp = this.play.hpMax; this.cameras.main.flash(160, 255, 120, 150); } else if (kind === 'energy-shard') h.cell = GUN.cell; }
       if (this.inv > 0) this.inv--;
       if (this.grace > 0) this.grace--;
       if (hit && !this.inv && !this.grace && !(h.atk && h.atk.m.name === 'dashSlash')) { this.hurt(hit.dir); if (this.hp <= 0) { this.die(); break; } }
-      if (this.hp < HEALTH) for (const [kind, bx, by] of room.objects) if (kind === 'bench' && Math.abs(h.x - bx) < 1 && Math.abs(h.y - by) < 1.5) { this.hp = HEALTH; this.cameras.main.flash(160, 120, 255, 210); }
+      this.play.step(h, s.down && !wasDown && h.onGround);
       if (h.exit) { if (h.exit.to) this.enter(h.exit.to, h.exit.entry); else this.respawn(); break; }
       // a hazard sends her back to the last safe ground
       let hurt = false;
@@ -353,7 +376,8 @@ export class WorldScene extends Phaser.Scene {
       // a door to a side room: stand at it and press down
       if (s.down && !wasDown && h.onGround) {
         const dgate = room.gates.find(g => g.side === 'D' && h.x >= g.box[0] - 0.3 && h.x <= g.box[2] + 0.3 && Math.abs(h.y - g.box[1]) < 0.6);
-        if (dgate) { this.enter(dgate.to, dgate.entry); break; }
+        const why = dgate && this.play.door(dgate);
+        if (why) this.say([[why[0], 2, why[1]]], 1400); else if (dgate) { this.enter(dgate.to, dgate.entry); break; }
       }
     }
     this.seen.add(room.id);
@@ -383,12 +407,15 @@ export class WorldScene extends Phaser.Scene {
 
     this.heroView.draw(x, y, a, time);
     this.heroView.sprite.setAlpha(this.inv > 0 && Math.floor(this.inv / 3) % 2 ? 0.3 : 1);
-    this.foes.draw(a, time); this.loot.draw(time);
+    this.foes.draw(a, time); this.loot.draw(time); this.play.draw(time);
+    const tipNow = this.play.hint ? this.play.hint.join('|') : null;
+    if (tipNow !== this.tipText) { this.tipText = tipNow; if (tipNow) this.tip.setTexture(this.plate('w_tip', [[this.play.hint[0], 2 * Math.max(1, Math.round(TILE / 22)), this.play.hint[1], true]])); this.tip.setVisible(!!tipNow); }
+    if (this.goal === null) { const o = this.play.objective(); this.goal = o ? o[0] : ''; if (o) this.goalI.setTexture(this.plate('w_goal', [[o[0], 2 * Math.max(1, Math.round(TILE / 22)), o[1], true]])); this.goalI.setVisible(!!o); }
     // her health: a row of pips under the gun's; under them, what she carries
     const g = this.hud, p = Math.max(2, Math.round(TILE / 22 * 2)); g.clear();
     if (this.shown !== this.loot.money + this.loot.charms * 1e6) { this.shown = this.loot.money + this.loot.charms * 1e6; this.purse.setTexture(this.plate('w_purse', [[String(this.loot.money) + (this.loot.charms ? '  +' + this.loot.charms : ''), p, '#e9c46a']])).setPosition(p * 8, p * 14 - 4).setVisible(true); }
     g.fillStyle(0xe9c46a, 1); g.fillTriangle(p * 4, p * 18, p * 7, p * 18, p * 5.5, p * 14.5);
-    for (let k = 0; k < HEALTH; k++) {
+    for (let k = 0; k < this.play.hpMax; k++) {
       const x0 = p * 4 + k * p * 5, y0 = p * 9;
       g.fillStyle(0x05060a, 0.7); g.fillRect(x0 - p / 2, y0 - p / 2, p * 5, p * 4);
       g.fillStyle(k < this.hp ? (this.inv > INVULN - 12 ? 0xff5a5a : 0xf2f5ff) : 0x3a3344, 1); g.fillRect(x0, y0, p * 4, p * 3);

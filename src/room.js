@@ -24,7 +24,7 @@ export class Room {
 
   solid(x, y) {
     const c = this.ch(x, y);
-    if (c === null) return !this.gateAt(x, y);
+    if (c === null) { const g = this.gateAt(x, y); return !g || !!(this.shut && this.shut.has(g.id)); }
     return SOLID.has(c);
   }
 
